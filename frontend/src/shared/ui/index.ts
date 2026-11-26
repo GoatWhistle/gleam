@@ -1,5 +1,10 @@
 export { DataText, type DataTextProps } from "./data-display/data-text/data-text"
 export {
+  type ChartPoint,
+  LineChart,
+  type LineChartProps,
+} from "./data-display/line-chart/line-chart"
+export {
   Meter,
   type MeterMark,
   type MeterProps,
@@ -11,6 +16,7 @@ export {
   type StatusSize,
   type StatusTone,
 } from "./data-display/status-badge/status-badge"
+export { Checkbox, type CheckboxProps } from "./forms/checkbox/checkbox"
 export {
   type RadioCardOption,
   RadioCards,
@@ -46,3 +52,4 @@ export { EmptyState, type EmptyStateProps } from "./states/empty-state/empty-sta
 export { ErrorState, type ErrorStateProps } from "./states/error-state/error-state"
 export { Skeleton, type SkeletonProps, type SkeletonShape } from "./states/skeleton/skeleton"
 export { Spinner, type SpinnerProps } from "./states/spinner/spinner"
+export { WaitingNote, type WaitingNoteProps } from "./states/waiting-note/waiting-note"

@@ -5,6 +5,7 @@ import enHealth from "./locales/en/health.json"
 import enHome from "./locales/en/home.json"
 import enInspection from "./locales/en/inspection.json"
 import enManual from "./locales/en/manual.json"
+import enTicket from "./locales/en/ticket.json"
 import enVehicle from "./locales/en/vehicle.json"
 import enWorkspace from "./locales/en/workspace.json"
 import ruCommon from "./locales/ru/common.json"
@@ -13,6 +14,7 @@ import ruHealth from "./locales/ru/health.json"
 import ruHome from "./locales/ru/home.json"
 import ruInspection from "./locales/ru/inspection.json"
 import ruManual from "./locales/ru/manual.json"
+import ruTicket from "./locales/ru/ticket.json"
 import ruVehicle from "./locales/ru/vehicle.json"
 import ruWorkspace from "./locales/ru/workspace.json"
 
@@ -23,6 +25,7 @@ export const NAMESPACES = [
   "home",
   "inspection",
   "manual",
+  "ticket",
   "vehicle",
   "workspace",
 ] as const
@@ -38,6 +41,7 @@ const en = {
   home: enHome,
   inspection: enInspection,
   manual: enManual,
+  ticket: enTicket,
   vehicle: enVehicle,
   workspace: enWorkspace,
 }
@@ -49,6 +53,7 @@ const ru = {
   home: ruHome,
   inspection: ruInspection,
   manual: ruManual,
+  ticket: ruTicket,
   vehicle: ruVehicle,
   workspace: ruWorkspace,
 }

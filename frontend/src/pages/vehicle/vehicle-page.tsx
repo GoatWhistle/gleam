@@ -1,5 +1,6 @@
 import { useMatch, useParams } from "react-router"
 import { Garage } from "@/features/garage"
+import { TicketDialog } from "@/features/ticket"
 import { VehicleWorkspace, type WorkspacePanel } from "@/features/vehicle-workspace"
 import { useDocumentTitle, useTranslation } from "@/shared/i18n"
 import { EmptyState, ScrollArea } from "@/shared/ui"
@@ -9,8 +10,9 @@ export function VehiclePage() {
   const { vehicleId = "" } = useParams()
   const { t } = useTranslation()
   const route = useMatch("/vehicles/:vehicleId/:panel")
-  const panel: WorkspacePanel = route?.params.panel === "checks" ? "checks" : "chat"
-  useDocumentTitle(t(`workspace:tabs.${panel}`))
+  const section = route?.params.panel
+  const panel: WorkspacePanel = section === "checks" ? "checks" : "chat"
+  useDocumentTitle(section === "order" ? t("ticket:title") : t(`workspace:tabs.${panel}`))
   return (
     <div className={styles.page}>
       <ScrollArea className={styles.rail} aria-label={t("home:list")} role="region" tabIndex={0}>
@@ -21,6 +23,7 @@ export function VehiclePage() {
         id={vehicleId}
         panel={panel}
         history={<EmptyState icon="history" title={t("workspace:tabs.checks")} />}
+        layer={<TicketDialog vehicleId={vehicleId} open={section === "order"} />}
       />
     </div>
   )
