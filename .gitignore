@@ -39,3 +39,5 @@ models/
 *.pt
 *.gguf
 var/
+
+data/manuals/*.pdf
