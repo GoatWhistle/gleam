@@ -4,7 +4,7 @@
     "tagline": "Diagnosis starts with a conversation"
   },
   "meta": {
-    "description": "A technician’s workspace: the vehicle, OBD scanner data, camera and repair knowledge in one conversation.",
+    "description": "A fleet mechanic’s workspace: the acoustic engine check result, answers from the engine manual with page references and a defect inspection ticket.",
     "visual": {
       "fault": "Cylinder 1 misfire"
     }
