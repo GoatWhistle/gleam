@@ -188,6 +188,7 @@ class PassageHit:
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ReferenceRecord:
     manual: str
+    slug: str
     pdf_page: int
 
 
@@ -213,4 +214,6 @@ class TicketRecord:
     ticket_id: str
     vehicle_id: str
     session_id: str
+    anomaly_type: str
+    urgency: str
     created_at: datetime

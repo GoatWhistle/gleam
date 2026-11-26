@@ -88,7 +88,10 @@ def test_c1_anomaly_is_explained_from_the_engine_manual_and_ticketed(stand: Test
     assert "rising_score" in body["draft"]["urgency_reasons"]
     assert ticket.status_code == 200
     assert ticket.json()["ticket_id"].startswith("TKT-")
-    assert [t["ticket_id"] for t in detail["tickets"]] == [ticket.json()["ticket_id"]]
+    assert {r["slug"] for r in body["draft"]["references"]} <= {"yamz-236m2-re", "yamz-236m2-rk"}
+    assert [(t["ticket_id"], t["urgency"], t["anomaly_type"]) for t in detail["tickets"]] == [
+        (ticket.json()["ticket_id"], "high", "F01")
+    ]
 
 
 def test_fault_without_instruction_is_refused_with_a_recommendation(stand: TestClient) -> None:

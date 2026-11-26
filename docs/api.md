@@ -9,12 +9,12 @@
 |---|---|---|
 | `GET /health` | Проверка контейнера | `{"status": "ok"}` |
 | `GET /vehicles` | Гараж: 50 машин заказчика и результат последней проверки каждой | Список машин |
-| `GET /vehicles/{vehicle_id}` | Карточка: проверки по времени, переписка, текущий черновик заявки, номера заявок | Карточка машины |
+| `GET /vehicles/{vehicle_id}` | Карточка: проверки по времени, переписка, текущий черновик заявки, заявки машины с типом неисправности и приоритетом | Карточка машины |
 | `POST /vehicles/{vehicle_id}/checks/{session_id}/diagnosis` | Кнопка «Получить результат диагностики»: запрос в сервис диагностики и вердикт по правилам, без языковой модели, сразу | Сообщение |
 | `POST /vehicles/{vehicle_id}/checks/{session_id}/explanation` | Объяснение полученного отклонения по руководству на двигатель машины. Интерфейс вызывает его сразу после вердикта | Сообщение агента |
 | `POST /vehicles/{vehicle_id}/messages` | Вопрос механика агенту. Тело `{"text", "session_id"?}` | Сообщение агента |
 | `POST /vehicles/{vehicle_id}/ticket-draft` | Черновик заявки на дефектовку по проверке. Тело `{"session_id"}` | `{"kind": "draft", "draft"}` или `{"kind": "refusal", "reason"}` |
-| `POST /vehicles/{vehicle_id}/tickets` | Отправка показанного черновика в ТОиР. Тело `{"draft_id"}` | `{"ticket_id", "draft_id", "session_id", "created_at"}` |
+| `POST /vehicles/{vehicle_id}/tickets` | Отправка показанного черновика в ТОиР. Тело `{"draft_id", "acknowledged_warning"?}` | `{"ticket_id", "draft_id", "session_id", "anomaly_type", "urgency", "created_at"}` |
 
 Госномер (`vehicle_id`) пишется латиницей, регистр важен: так его задаёт заказчик.
 
@@ -35,8 +35,8 @@
 ## Черновик заявки и отказ
 
 Черновик содержит поля заявки ТОиР из ТЗ: `anomaly_type`, `conclusion`, `urgency` (`low`, `medium`,
-`high`), `operations`, `spare_parts`, `references` (`manual`, `pdf_page`). Дополнительно —
-`urgency_reasons`: на чём основан приоритет (`failure_risk`, `routine_fault`, `rising_score`,
+`high`), `operations`, `spare_parts`, `references` (`manual`, `pdf_page`). Дополнительно — `slug`
+документа в каждой ссылке, по нему интерфейс открывает страницу, и `urgency_reasons`: на чём основан приоритет (`failure_risk`, `routine_fault`, `rising_score`,
 `noisy_recording`, `low_confidence`).
 
 Причины отказа: `no_diagnosis` — результат проверки ещё не получен; `check_failed` — сбой записи;
@@ -44,7 +44,7 @@
 по неисправности; `no_references` — не набралось работ или ссылок.
 
 В ТОиР уходит ровно тот черновик, который механик видел: метод отправки принимает только
-`draft_id`. Повторная отправка того же черновика возвращает уже созданную заявку.
+`draft_id`. Ссылки уходят в ТОиР полями из ТЗ, `manual` и `pdf_page`, без `slug`. Повторная отправка того же черновика возвращает уже созданную заявку.
 
 ## Ошибки
 

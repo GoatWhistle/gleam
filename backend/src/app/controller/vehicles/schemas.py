@@ -86,6 +86,7 @@ class TicketOutcome(BaseModel):
 
 class Reference(BaseModel):
     manual: str
+    slug: str
     pdf_page: int
 
 
@@ -123,6 +124,8 @@ class Ticket(BaseModel):
     ticket_id: str
     draft_id: str
     session_id: str
+    anomaly_type: str
+    urgency: Literal["low", "medium", "high"]
     created_at: datetime
 
 
@@ -276,16 +279,23 @@ def draft_out(draft: TicketDraftRecord) -> TicketDraft:
             "urgency_reasons": list(draft.urgency_reasons),
             "operations": list(draft.operations),
             "spare_parts": list(draft.spare_parts),
-            "references": [{"manual": r.manual, "pdf_page": r.pdf_page} for r in draft.references],
+            "references": [
+                {"manual": r.manual, "slug": r.slug, "pdf_page": r.pdf_page}
+                for r in draft.references
+            ],
             "created_at": draft.created_at,
         }
     )
 
 
 def ticket_out(ticket: TicketRecord) -> Ticket:
-    return Ticket(
-        ticket_id=ticket.ticket_id,
-        draft_id=ticket.draft_id,
-        session_id=ticket.session_id,
-        created_at=ticket.created_at,
+    return Ticket.model_validate(
+        {
+            "ticket_id": ticket.ticket_id,
+            "draft_id": ticket.draft_id,
+            "session_id": ticket.session_id,
+            "anomaly_type": ticket.anomaly_type,
+            "urgency": ticket.urgency,
+            "created_at": ticket.created_at,
+        }
     )

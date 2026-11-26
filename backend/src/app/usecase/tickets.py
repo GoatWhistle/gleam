@@ -188,6 +188,8 @@ class SubmitTicket:
             ticket_id=ticket_id,
             vehicle_id=vehicle_id,
             session_id=draft.session_id,
+            anomaly_type=draft.anomaly_type,
+            urgency=draft.urgency,
             created_at=self._clock(),
         )
         async with self._uow() as uow:
@@ -239,5 +241,7 @@ def _references(passages: Sequence[PassageHit]) -> tuple[ReferenceRecord, ...]:
         key = (hit.designation, hit.pdf_page)
         if key not in seen:
             seen.add(key)
-            result.append(ReferenceRecord(manual=hit.designation, pdf_page=hit.pdf_page))
+            result.append(
+                ReferenceRecord(manual=hit.designation, slug=hit.slug, pdf_page=hit.pdf_page)
+            )
     return tuple(result)

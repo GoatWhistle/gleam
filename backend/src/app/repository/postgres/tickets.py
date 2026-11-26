@@ -31,19 +31,29 @@ LIMIT 1
 
 TICKET_COLUMNS = "id, draft_id, ticket_id, vehicle_id, session_id, created_at"
 
-SAVE_TICKET = f"""
-INSERT INTO tickets ({TICKET_COLUMNS})
-VALUES (%(id)s, %(draft_id)s, %(ticket_id)s, %(vehicle_id)s, %(session_id)s, %(created_at)s)
-ON CONFLICT ON CONSTRAINT tickets_draft_key DO NOTHING
-RETURNING {TICKET_COLUMNS}
+TICKET_VIEW = """
+t.id, t.draft_id, t.ticket_id, t.vehicle_id, t.session_id, d.anomaly_type, d.urgency, t.created_at
 """
 
-TICKET_FOR_DRAFT = f"SELECT {TICKET_COLUMNS} FROM tickets WHERE draft_id = %(draft_id)s"
+SAVE_TICKET = f"""
+WITH saved AS (
+    INSERT INTO tickets ({TICKET_COLUMNS})
+    VALUES (%(id)s, %(draft_id)s, %(ticket_id)s, %(vehicle_id)s, %(session_id)s, %(created_at)s)
+    ON CONFLICT ON CONSTRAINT tickets_draft_key DO NOTHING
+    RETURNING {TICKET_COLUMNS}
+)
+SELECT {TICKET_VIEW} FROM saved t JOIN ticket_drafts d ON d.id = t.draft_id
+"""
+
+TICKET_FOR_DRAFT = f"""
+SELECT {TICKET_VIEW} FROM tickets t JOIN ticket_drafts d ON d.id = t.draft_id
+WHERE t.draft_id = %(draft_id)s
+"""
 
 LIST_TICKETS = f"""
-SELECT {TICKET_COLUMNS} FROM tickets
-WHERE vehicle_id = %(vehicle_id)s
-ORDER BY created_at, id
+SELECT {TICKET_VIEW} FROM tickets t JOIN ticket_drafts d ON d.id = t.draft_id
+WHERE t.vehicle_id = %(vehicle_id)s
+ORDER BY t.created_at, t.id
 """
 
 
@@ -66,7 +76,10 @@ class PostgresTicketRepository:
                     "operations": Jsonb(list(draft.operations)),
                     "spare_parts": Jsonb(list(draft.spare_parts)),
                     "references": Jsonb(
-                        [{"manual": r.manual, "pdf_page": r.pdf_page} for r in draft.references]
+                        [
+                            {"manual": r.manual, "slug": r.slug, "pdf_page": r.pdf_page}
+                            for r in draft.references
+                        ]
                     ),
                     "created_at": draft.created_at,
                 },
@@ -129,7 +142,8 @@ def _draft(row: Mapping[str, Any]) -> TicketDraftRecord:
         operations=tuple(row["operations"]),
         spare_parts=tuple(row["spare_parts"]),
         references=tuple(
-            ReferenceRecord(manual=r["manual"], pdf_page=r["pdf_page"]) for r in row["references"]
+            ReferenceRecord(manual=r["manual"], slug=r["slug"], pdf_page=r["pdf_page"])
+            for r in row["references"]
         ),
         created_at=row["created_at"],
     )
@@ -143,5 +157,7 @@ def _ticket(row: Mapping[str, Any]) -> TicketRecord:
         ticket_id=row["ticket_id"],
         vehicle_id=row["vehicle_id"],
         session_id=row["session_id"],
+        anomaly_type=row["anomaly_type"],
+        urgency=row["urgency"],
         created_at=created,
     )

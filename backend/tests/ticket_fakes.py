@@ -18,7 +18,7 @@ def draft(
         urgency_reasons=("routine_fault",),
         operations=("Проверить прогиб ремня", "Отрегулировать натяжение"),
         spare_parts=(),
-        references=(ReferenceRecord(manual="536.01.02 РК", pdf_page=112),),
+        references=(ReferenceRecord(manual="536.01.02 РК", slug="yamz-536-rk", pdf_page=112),),
         created_at=CREATED,
     )
 
@@ -30,5 +30,7 @@ def ticket(record_id: str, draft_id: str, ticket_id: str = "TKT-0001") -> Ticket
         ticket_id=ticket_id,
         vehicle_id="A1",
         session_id="S-2",
+        anomaly_type="F04",
+        urgency="medium",
         created_at=CREATED,
     )
