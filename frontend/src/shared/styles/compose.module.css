@@ -25,7 +25,8 @@
   font-family: var(--font-mono);
   font-size: var(--font-size-mono);
   font-variant-numeric: var(--font-numeric);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-mono);
 }
 
 .controlTrack {
@@ -59,9 +60,15 @@
 
 .subheadingText {
   font-size: var(--font-size-subheading);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
   line-height: var(--line-height-subheading);
+  letter-spacing: var(--tracking-subheading);
   text-wrap: balance;
+}
+
+.pageTitle {
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-display);
 }
 
 .pressable {

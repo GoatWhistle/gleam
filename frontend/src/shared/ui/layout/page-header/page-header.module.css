@@ -13,6 +13,7 @@
 }
 
 .title {
+  composes: pageTitle from "../../../styles/compose.module.css";
   font-size: var(--font-size-heading-lg);
   line-height: var(--line-height-heading-lg);
 }

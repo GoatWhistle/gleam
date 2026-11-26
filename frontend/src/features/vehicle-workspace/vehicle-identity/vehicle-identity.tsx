@@ -58,7 +58,7 @@ export function VehicleIdentity({ vehicle }: VehicleIdentityProps) {
     <header className={styles.identity}>
       <VehicleIcon vehicleType={vehicle.vehicle_type} size="large" />
       <div className={styles.name}>
-        <h1>
+        <h1 className={styles.title}>
           <DataText tagged={false}>{vehicleName(vehicle)}</DataText>
         </h1>
         <p className={styles.position}>
