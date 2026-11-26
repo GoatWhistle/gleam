@@ -29,6 +29,8 @@ class VehicleSummary(BaseModel):
     engine_model: str
     fuel: str
     latest_check: CheckSummary | None
+    fleet_status: Literal["normal", "attention", "quarantine"]
+    fleet_reasons: list[str]
 
 
 class Verdict(BaseModel):

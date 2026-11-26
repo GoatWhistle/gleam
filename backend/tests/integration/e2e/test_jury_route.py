@@ -1,6 +1,7 @@
 import asyncio
 import shutil
 import subprocess
+from collections import Counter
 from collections.abc import Iterator
 from dataclasses import replace
 from pathlib import Path
@@ -64,6 +65,18 @@ def test_garage_has_the_customer_fleet(stand: TestClient) -> None:
         25,
         23,
         2,
+    )
+
+
+def test_c4_fleet_summary_puts_high_priority_vehicles_in_quarantine(stand: TestClient) -> None:
+    vehicles = stand.get("/api/v1/vehicles").json()
+    statuses = Counter(v["fleet_status"] for v in vehicles)
+    detail = stand.get("/api/v1/vehicles/T792HO98").json()
+
+    assert statuses == {"normal": 25, "attention": 8, "quarantine": 17}
+    assert (detail["fleet_status"], detail["fleet_reasons"]) == (
+        "quarantine",
+        ["failure_risk", "rising_score"],
     )
 
 

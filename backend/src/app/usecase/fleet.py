@@ -1,10 +1,13 @@
-from collections.abc import Callable
+from collections import defaultdict
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
 from app.domain.diagnosis import Diagnosis
 from app.domain.errors import NotFound
 from app.domain.fleet import engine_family
+from app.domain.fleet_status import FleetPosition, fleet_position
+from app.usecase.diagnosis_records import diagnosis_from_record
 from app.usecase.dto import (
     CheckView,
     DiagnosisRecord,
@@ -21,6 +24,8 @@ from app.usecase.interface import DiagnosticsService, FleetRegistry, UnitOfWorkF
 class VehicleOverview:
     vehicle: VehicleRecord
     latest: CheckView | None
+    fleet_status: str
+    fleet_reasons: tuple[str, ...]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -30,6 +35,8 @@ class VehicleDetails:
     messages: tuple[MessageRecord, ...]
     ticket_draft: TicketDraftRecord | None
     tickets: tuple[TicketRecord, ...]
+    fleet_status: str
+    fleet_reasons: tuple[str, ...]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -47,10 +54,32 @@ class ListVehicles:
         async with self._uow() as uow:
             vehicles = await uow.fleet.list_vehicles()
             checks = await uow.fleet.list_checks([v.vehicle_id for v in vehicles])
-        latest: dict[str, CheckView] = {}
+        history: dict[str, list[CheckView]] = defaultdict(list)
         for view in checks:
-            latest[view.check.vehicle_id] = view
-        return [VehicleOverview(vehicle=v, latest=latest.get(v.vehicle_id)) for v in vehicles]
+            history[view.check.vehicle_id].append(view)
+        return [_overview(v, history[v.vehicle_id]) for v in vehicles]
+
+
+def _overview(vehicle: VehicleRecord, views: Sequence[CheckView]) -> VehicleOverview:
+    latest = views[-1] if views else None
+    position = _position(vehicle.vehicle_id, views)
+    return VehicleOverview(
+        vehicle=vehicle,
+        latest=latest,
+        fleet_status=position.status.value,
+        fleet_reasons=tuple(reason.value for reason in position.reasons),
+    )
+
+
+def _position(vehicle_id: str, views: Sequence[CheckView]) -> FleetPosition:
+    record = views[-1].diagnosis if views else None
+    scores = [
+        v.diagnosis.anomaly_score
+        for v in views
+        if v.diagnosis is not None and v.diagnosis.anomaly_score is not None
+    ]
+    diagnosis = None if record is None else diagnosis_from_record(vehicle_id, record)
+    return fleet_position(diagnosis, scores)
 
 
 class GetVehicle:
@@ -68,12 +97,15 @@ class GetVehicle:
             if draft is not None and await uow.tickets.ticket_for_draft(draft.id) is not None:
                 draft = None
             tickets = await uow.tickets.list_tickets(vehicle_id)
+        position = _position(vehicle_id, checks)
         return VehicleDetails(
             vehicle=vehicle,
             checks=tuple(checks),
             messages=tuple(messages),
             ticket_draft=draft,
             tickets=tuple(tickets),
+            fleet_status=position.status.value,
+            fleet_reasons=tuple(reason.value for reason in position.reasons),
         )
 
 

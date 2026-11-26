@@ -100,7 +100,10 @@ def check_summary(view: CheckView) -> CheckSummary:
 
 def vehicle_summary(item: VehicleOverview) -> VehicleSummary:
     latest = None if item.latest is None else check_summary(item.latest)
-    return VehicleSummary.model_validate(_vehicle_fields(item.vehicle) | {"latest_check": latest})
+    position = {"fleet_status": item.fleet_status, "fleet_reasons": list(item.fleet_reasons)}
+    return VehicleSummary.model_validate(
+        _vehicle_fields(item.vehicle) | {"latest_check": latest} | position
+    )
 
 
 def vehicle_detail(item: VehicleDetails) -> VehicleDetail:
@@ -114,6 +117,8 @@ def vehicle_detail(item: VehicleDetails) -> VehicleDetail:
         "messages": messages,
         "ticket_draft": None if item.ticket_draft is None else draft_out(item.ticket_draft),
         "tickets": [ticket_out(t) for t in item.tickets],
+        "fleet_status": item.fleet_status,
+        "fleet_reasons": list(item.fleet_reasons),
     }
     return VehicleDetail.model_validate(fields)
 
