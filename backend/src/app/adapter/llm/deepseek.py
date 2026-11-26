@@ -14,7 +14,7 @@ class DeepSeekModel:
     def __init__(
         self,
         api_key: str,
-        model: str = "deepseek-chat",
+        model: str = "deepseek-flash",
         base_url: str = DEEPSEEK_URL,
         timeout_s: float = 60.0,
         transport: httpx.AsyncBaseTransport | None = None,

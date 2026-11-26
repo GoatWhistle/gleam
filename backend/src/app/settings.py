@@ -13,7 +13,7 @@ MANUALS_DIR = "../data/manuals"
 OLLAMA_URL = "http://127.0.0.1:11434"
 EMBEDDING_MODEL = "bge-m3"
 DEEPSEEK_URL = "https://api.deepseek.com"
-DEEPSEEK_MODEL = "deepseek-chat"
+DEEPSEEK_MODEL = "deepseek-flash"
 OLLAMA_CHAT_MODEL = "qwen2.5:7b-instruct"
 
 
