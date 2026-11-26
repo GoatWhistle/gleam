@@ -15,7 +15,7 @@ from app.domain.diagnosis import CheckStatus, SignalQuality
 from app.repository.memory.uow import MemoryStore, MemoryUnitOfWork
 from app.usecase.agent import Agent
 from app.usecase.conversation import AnswerMessage
-from app.usecase.diagnosis import RunDiagnosis
+from app.usecase.diagnosis import ExplainCheck, RunDiagnosis
 from app.usecase.dto import FaultTypeRecord
 from app.usecase.fleet import GetVehicle, ListVehicles
 from app.usecase.instructions import FindInstructions
@@ -53,10 +53,11 @@ def client() -> TestClient:
         run_diagnosis=RunDiagnosis(
             lambda: MemoryUnitOfWork(store),
             diagnostics,
-            agent,
-            FindInstructions(manuals),
             lambda: NOW,
             lambda: "00000000-0000-4000-8000-000000000001",
+        ),
+        explain_check=ExplainCheck(
+            lambda: MemoryUnitOfWork(store), agent, FindInstructions(manuals), lambda: NOW, str
         ),
         answer_message=AnswerMessage(
             lambda: MemoryUnitOfWork(store), agent, lambda: NOW, lambda: "m-1"
@@ -116,10 +117,7 @@ def test_diagnosis_button_returns_the_verdict_message() -> None:
         "outcome": "anomaly_low_confidence",
         "warnings": ["noisy_recording", "low_confidence", "recheck_required"],
     }
-    assert body["tools"] == [
-        {"tool": "get_diagnosis", "summary": "S-1: anomaly F01"},
-        {"tool": "search_manual", "summary": "index_not_ready"},
-    ]
+    assert body["tools"] == [{"tool": "get_diagnosis", "summary": "S-1: anomaly F01"}]
     assert body["answer"] is None
     detail = api.get("/api/v1/vehicles/A1").json()
     assert [m["id"] for m in detail["messages"]] == [body["id"]]
@@ -167,3 +165,13 @@ def test_vehicle_detail_lists_no_draft_and_no_tickets_yet() -> None:
 
     assert body["ticket_draft"] is None
     assert body["tickets"] == []
+
+
+def test_explanation_without_an_index_is_an_honest_error() -> None:
+    api = client()
+    api.post("/api/v1/vehicles/A1/checks/S-1/diagnosis")
+
+    response = api.post("/api/v1/vehicles/A1/checks/S-1/explanation")
+
+    assert response.status_code == 503
+    assert response.json()["code"] == "index_not_ready"

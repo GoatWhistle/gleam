@@ -20,7 +20,7 @@ from app.controller.vehicles.schemas import (
     vehicle_summary,
 )
 from app.usecase.conversation import AnswerMessage
-from app.usecase.diagnosis import RunDiagnosis
+from app.usecase.diagnosis import ExplainCheck, RunDiagnosis
 from app.usecase.fleet import GetVehicle, ListVehicles
 from app.usecase.tickets import DraftTicket, SubmitTicket
 
@@ -32,6 +32,7 @@ class VehicleUseCases:
     list_vehicles: ListVehicles
     get_vehicle: GetVehicle
     run_diagnosis: RunDiagnosis
+    explain_check: ExplainCheck
     answer_message: AnswerMessage
     draft_ticket: DraftTicket
     submit_ticket: SubmitTicket
@@ -68,6 +69,19 @@ async def get_vehicle(vehicle_id: str, use_cases: UseCases) -> VehicleDetail:
 )
 async def run_diagnosis(vehicle_id: str, session_id: str, use_cases: UseCases) -> Message:
     return message_out(await use_cases.run_diagnosis(vehicle_id, session_id))
+
+
+@router.post(
+    "/vehicles/{vehicle_id}/checks/{session_id}/explanation",
+    response_model=Message,
+    responses={
+        404: {"model": ErrorResponse},
+        409: {"model": ErrorResponse},
+        503: {"model": ErrorResponse},
+    },
+)
+async def explain_check(vehicle_id: str, session_id: str, use_cases: UseCases) -> Message:
+    return message_out(await use_cases.explain_check(vehicle_id, session_id))
 
 
 @router.post(

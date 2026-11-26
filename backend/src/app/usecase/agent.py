@@ -1,3 +1,4 @@
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -46,6 +47,7 @@ SEARCH_LIMIT = 8
 PASSAGE_LIMIT = 12
 OFFLINE_LIMIT = 3
 OFFLINE_MODE = "none"
+FRAGMENT_MARKER = re.compile(r"(?:фрагмент\w*\s*)?\[(\d+)\]", re.IGNORECASE)
 
 
 @dataclass(slots=True)
@@ -181,12 +183,13 @@ class Agent:
         if insufficient:
             sections = {name: "" for name in SECTIONS} | {"limitations": sections["limitations"]}
             cited = []
+        plain = {name: FRAGMENT_MARKER.sub("", text) for name, text in sections.items()}
+        sections = {name: _page_markers(text, run.passages) for name, text in sections.items()}
         sources = [p.text for p in cited]
-        grounded = [text for name, text in sections.items() if name != "hypotheses"]
-        numbers = hypothesis_numbers(sections["hypotheses"]) + tuple(
-            n
-            for n in unsupported_numbers(grounded, sources)
-            if n not in hypothesis_numbers(sections["hypotheses"])
+        grounded = [text for name, text in plain.items() if name != "hypotheses"]
+        guessed = hypothesis_numbers(plain["hypotheses"])
+        numbers = guessed + tuple(
+            n for n in unsupported_numbers(grounded, sources) if n not in guessed
         )
         answer = AnswerRecord(
             insufficient=insufficient,
@@ -213,3 +216,21 @@ class Agent:
             fresh_diagnosis=run.diagnosis,
             ticket_requested=ticket,
         )
+
+
+def _page_markers(text: str, passages: Sequence[PassageHit]) -> str:
+    parts: list[str] = []
+    last = 0
+    for match in FRAGMENT_MARKER.finditer(text):
+        parts.append(text[last : match.start()])
+        last = match.end()
+        index = int(match.group(1))
+        if not 1 <= index <= len(passages):
+            continue
+        hit = passages[index - 1]
+        page = f"{hit.designation}, с. {hit.pdf_page}"
+        before = "".join(parts)
+        inside = before.count("(") > before.count(")")
+        parts.append(page if inside else f"({page})")
+    parts.append(text[last:])
+    return re.sub(r"\s+([,.;)])", r"\1", "".join(parts)).strip()

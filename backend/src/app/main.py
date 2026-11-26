@@ -23,7 +23,7 @@ from app.repository.postgres.uow import PostgresUnitOfWork
 from app.settings import ConfigError, DecisionProvider, LanguageProvider, Settings, load_settings
 from app.usecase.agent import Agent
 from app.usecase.conversation import AnswerMessage
-from app.usecase.diagnosis import RunDiagnosis
+from app.usecase.diagnosis import ExplainCheck, RunDiagnosis
 from app.usecase.fleet import GetVehicle, ListVehicles
 from app.usecase.instructions import FindInstructions
 from app.usecase.interface import (
@@ -141,7 +141,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.vehicles = VehicleUseCases(
         list_vehicles=ListVehicles(uow),
         get_vehicle=GetVehicle(uow),
-        run_diagnosis=RunDiagnosis(uow, diagnostics, agent, instructions, _now, _new_id),
+        run_diagnosis=RunDiagnosis(uow, diagnostics, _now, _new_id),
+        explain_check=ExplainCheck(uow, agent, instructions, _now, _new_id),
         answer_message=AnswerMessage(uow, agent, _now, _new_id, drafts),
         draft_ticket=drafts,
         submit_ticket=SubmitTicket(uow, maintenance, _now, _new_id),

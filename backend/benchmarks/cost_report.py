@@ -19,7 +19,7 @@ from app.settings import load_settings
 from app.usecase.agent import Agent
 from app.usecase.agent_prompts import ACTION_SCHEMA
 from app.usecase.conversation import AnswerMessage
-from app.usecase.diagnosis import RunDiagnosis
+from app.usecase.diagnosis import ExplainCheck, RunDiagnosis
 from app.usecase.instructions import FindInstructions
 from app.usecase.manuals import SearchManual
 from app.usecase.tickets import TICKET_SCHEMA, DraftTicket
@@ -163,13 +163,15 @@ async def measure() -> dict[str, object]:
     agent = Agent(language, "ollama", search, diagnostics)
     instructions = FindInstructions(search)
     drafts = DraftTicket(uow, instructions, language, now, new_id)
-    run_diagnosis = RunDiagnosis(uow, diagnostics, agent, instructions, now, new_id)
+    run_diagnosis = RunDiagnosis(uow, diagnostics, now, new_id)
+    explain = ExplainCheck(uow, agent, instructions, now, new_id)
     answer = AnswerMessage(uow, agent, now, new_id, drafts)
     scenarios, questions = [], []
     try:
         for vehicle, session in DIAGNOSES:
             before = _snapshot(language, raw_embeddings)
             await run_diagnosis(vehicle, session)
+            await explain(vehicle, session)
             await drafts(vehicle, session)
             scenarios.append(_delta(_snapshot(language, raw_embeddings), before))
         for vehicle, session, text in QUESTIONS:

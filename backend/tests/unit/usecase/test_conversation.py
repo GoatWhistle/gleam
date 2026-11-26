@@ -6,11 +6,11 @@ import pytest
 from agent_fakes import VALVES, ScriptedLanguage, garage, search
 from diagnosis_fakes import NOW, ScriptedDiagnostics
 
-from app.domain.errors import NotFound
+from app.domain.errors import NotFound, NothingToExplain
 from app.repository.memory.uow import MemoryStore, MemoryUnitOfWork
 from app.usecase.agent import Agent
 from app.usecase.conversation import AnswerMessage
-from app.usecase.diagnosis import RunDiagnosis
+from app.usecase.diagnosis import ExplainCheck
 from app.usecase.dto import MessageRecord
 from app.usecase.instructions import FindInstructions
 from app.usecase.tickets import DraftTicket
@@ -64,25 +64,38 @@ def test_question_about_another_vehicles_check_is_not_found() -> None:
         ask(garage(), [], session="S-0003")
 
 
-def test_anomaly_button_explains_the_verdict_from_an_instruction() -> None:
+def test_explanation_is_built_from_an_instruction() -> None:
     store = garage()
     ids = count(1)
-    run = RunDiagnosis(
+    explain = ExplainCheck(
         lambda: MemoryUnitOfWork(store),
-        ScriptedDiagnostics(VALVES),
         agent(store, [EXPLANATION]),
         FindInstructions(search(store)),
         lambda: datetime(2026, 11, 26, 13, 0, tzinfo=UTC),
         lambda: f"d{next(ids)}",
     )
 
-    message = asyncio.run(run("B418HK98", "S-0009"))
+    message = asyncio.run(explain("B418HK98", "S-0009"))
 
-    assert message.verdict is not None and message.verdict.outcome == "anomaly"
+    assert message.verdict is None
     assert message.answer is not None and message.answer.no_instruction is False
     assert [c.pdf_page for c in message.citations] == [43]
-    assert [t.tool for t in message.tools] == ["get_diagnosis", "search_manual"]
+    assert [t.tool for t in message.tools] == ["search_manual"]
     assert message.mode == "deepseek"
+
+
+def test_only_an_anomaly_can_be_explained() -> None:
+    store = garage()
+    explain = ExplainCheck(
+        lambda: MemoryUnitOfWork(store),
+        agent(store, []),
+        FindInstructions(search(store)),
+        lambda: NOW,
+        str,
+    )
+
+    with pytest.raises(NothingToExplain):
+        asyncio.run(explain("B418HK98", "S-0008"))
 
 
 def test_ticket_request_in_chat_creates_a_draft() -> None:

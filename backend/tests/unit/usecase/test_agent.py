@@ -201,3 +201,21 @@ def test_numbers_in_hypotheses_are_flagged_even_if_the_manual_has_them() -> None
     )
 
     assert result.answer.unsupported_numbers == ("421",)
+
+
+def test_fragment_numbers_become_document_pages() -> None:
+    result, _ = reply(
+        [
+            {"action": "search_manual", "query": "коренные подшипники"},
+            answering(
+                [1],
+                checks="Затянуть моментом 421-461 Н*м (п. 2.8, фрагмент [1]). Повторить [1].",
+            ),
+        ]
+    )
+
+    assert result.answer.checks == (
+        "Затянуть моментом 421-461 Н*м (п. 2.8, yamz-236m2-rk РК, с. 41). "
+        "Повторить (yamz-236m2-rk РК, с. 41)."
+    )
+    assert result.answer.unsupported_numbers == ("2.8",)

@@ -76,3 +76,8 @@ class WarningNotAcknowledged(DomainError):
 class CacheReadOnly(DomainError):
     code = "cache_read_only"
     message = "Embedding cache cannot be written"
+
+
+class NothingToExplain(DomainError):
+    code = "nothing_to_explain"
+    message = "Only a received anomaly can be explained"

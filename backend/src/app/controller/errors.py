@@ -12,6 +12,7 @@ from app.domain.errors import (
     InvalidQuestion,
     ModelFailure,
     NotFound,
+    NothingToExplain,
     ServiceUnavailable,
     TicketRejected,
     UnknownEngine,
@@ -28,6 +29,7 @@ STATUS_BY_ERROR: dict[type[DomainError], HTTPStatus] = {
     UnknownEngine: HTTPStatus.UNPROCESSABLE_ENTITY,
     TicketRejected: HTTPStatus.BAD_GATEWAY,
     WarningNotAcknowledged: HTTPStatus.CONFLICT,
+    NothingToExplain: HTTPStatus.CONFLICT,
 }
 
 
