@@ -13,6 +13,11 @@ class ModelFailure(DomainError):
     message = "Language model failed"
 
 
+class ModelTimeout(ModelFailure):
+    code = "model_timeout"
+    message = "Language model did not answer in time"
+
+
 class EmbeddingsFailure(ModelFailure):
     code = "embeddings_failure"
     message = "Embeddings service unavailable"

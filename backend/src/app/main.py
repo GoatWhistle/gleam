@@ -96,6 +96,7 @@ def build_language_model(settings: Settings) -> LanguageModel | None:
                 settings.deepseek_api_key,
                 settings.deepseek_model,
                 settings.deepseek_url,
+                timeout_s=settings.deepseek_timeout_s,
                 ca_file=settings.deepseek_ca_file,
             )
         case LanguageProvider.OLLAMA:

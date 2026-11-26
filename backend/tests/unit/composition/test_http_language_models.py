@@ -22,3 +22,15 @@ def test_ollama_model_is_configurable() -> None:
 
     assert settings.ollama_chat_model == "llama3.1:8b"
     assert isinstance(build_language_model(settings), OllamaChatModel)
+
+
+def test_deepseek_timeout_defaults_to_ninety_seconds_and_is_configurable() -> None:
+    default = load_settings({"LANGUAGE_MODEL": "deepseek", "DEEPSEEK_API_KEY": "k"})
+    custom = load_settings(
+        {"LANGUAGE_MODEL": "deepseek", "DEEPSEEK_API_KEY": "k", "DEEPSEEK_TIMEOUT_S": "120"}
+    )
+    model = build_language_model(custom)
+
+    assert default.deepseek_timeout_s == 90.0
+    assert isinstance(model, DeepSeekModel)
+    assert model.timeout_s == 120.0
