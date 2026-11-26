@@ -69,7 +69,7 @@
     "repair": "Possible repair",
     "sources": "Source",
     "limitations": "Limitations",
-    "insufficient": "The manual has too little data for a complete answer.",
+    "insufficient": "The manual has too little data for a complete answer. A defect inspection of the unit is recommended.",
     "ban": "Any ban on leaving for a trip here is the agent’s recommendation, not a ban from the manual.",
     "unverified": "Numbers marked like this were not found on the cited pages.",
     "unverifiedMark": "not confirmed by the manual",
