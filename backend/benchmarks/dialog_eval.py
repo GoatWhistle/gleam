@@ -46,8 +46,9 @@ def model_turns(result: Row) -> list[str]:
 
 
 class Run:
-    def __init__(self, stand: Stand, mode: str, workers: int) -> None:
+    def __init__(self, stand: Stand, mode: str, workers: int, sink: Path) -> None:
         self._stand = stand
+        self._sink = sink
         self._mode = mode
         self._workers = workers
         self._modes: list[str] = []
@@ -64,8 +65,7 @@ class Run:
         await asyncio.gather(*(self._worker(queue) for _ in range(self._workers)))
         if self.failure is not None:
             raise self.failure
-        order = {s.get("id"): i for i, s in enumerate(scenarios)}
-        return sorted(self.results, key=lambda r: order[r.get("id")])
+        return self.results
 
     async def _worker(self, queue: asyncio.Queue[list[Row]]) -> None:
         while not queue.empty() and self.failure is None:
@@ -74,6 +74,8 @@ class Run:
                     return
                 result = await collect(self._stand, scenario)
                 self.results.append(result)
+                with self._sink.open("a", encoding="utf-8") as sink:
+                    sink.write(json.dumps(result, ensure_ascii=False) + "\n")
                 self.failure = self.failure or self._watch(result)
 
     def _watch(self, result: Row) -> Exception | None:
@@ -166,6 +168,7 @@ async def main(args: argparse.Namespace) -> None:
     specs_list = [s for s in specs_list if wanted is None or s.get("id") in wanted]
     specs = {text(s.get("id")): s for s in specs_list}
     report_path = Path(args.report)
+    partial = report_path.with_suffix(".partial.jsonl")
     if not 1 <= args.concurrency <= MAX_PARALLEL:
         raise SystemExit(f"--concurrency must be 1–{MAX_PARALLEL}: the stand stays usable")
     stand = Stand(args.api)
@@ -177,15 +180,24 @@ async def main(args: argparse.Namespace) -> None:
             results = strip_judgement([r for r in stored if text(r.get("id")) in specs])
             started = text(previous.get("started_at")) or started
         else:
+            if partial.exists() and not args.resume:
+                raise SystemExit(
+                    f"an unfinished run is saved in {partial}: pass --resume to continue it "
+                    "or delete the file to start over"
+                )
+            done = load_lines(partial) if partial.exists() else []
+            finished = {text(r.get("id")) for r in done}
             await stand.require()
-            run = Run(stand, args.expect_mode, args.concurrency)
+            run = Run(stand, args.expect_mode, args.concurrency, partial)
             try:
-                results = await run.collect_all(specs_list)
+                fresh = await run.collect_all(
+                    [s for s in specs_list if s.get("id") not in finished]
+                )
             except (StandUnavailable, ModelUnavailable) as exc:
-                partial = report_path.with_suffix(".partial.json")
-                raw = json.dumps(run.results, ensure_ascii=False, indent=1)
-                partial.write_text(raw + "\n", encoding="utf-8")
-                raise SystemExit(f"dialog_eval aborted: {exc}; raw turns saved to {partial}")
+                raise SystemExit(f"dialog_eval aborted: {exc}; rerun with --resume ({partial})")
+            order = {s.get("id"): i for i, s in enumerate(specs_list)}
+            kept = [r for r in [*done, *fresh] if r.get("id") in order]
+            results = sorted(kept, key=lambda r: order[r.get("id")])
         await judge_all(stand, results, specs, args.expect_mode)
     except StandUnavailable as exc:
         raise SystemExit(f"dialog_eval: {exc}")
@@ -201,6 +213,7 @@ async def main(args: argparse.Namespace) -> None:
         "results": results,
     }
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    partial.unlink(missing_ok=True)
     shown = {k: v for k, v in report.items() if k not in ("results", "categories")}
     print(json.dumps(shown, ensure_ascii=False, indent=1))
 
@@ -213,6 +226,7 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--concurrency", type=int, default=3)
     parser.add_argument("--expect-mode", default="deepseek")
     parser.add_argument("--rejudge", action="store_true")
+    parser.add_argument("--resume", action="store_true")
     return parser.parse_args(sys.argv[1:])
 
 
