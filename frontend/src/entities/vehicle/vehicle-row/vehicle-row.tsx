@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { Link } from "react-router"
 import { useFormatters, useTranslation } from "@/shared/i18n"
 import { DataText, Icon, StatusBadge } from "@/shared/ui"
@@ -12,16 +13,41 @@ import styles from "./vehicle-row.module.css"
 interface VehicleRowProps {
   readonly vehicle: Vehicle
   readonly selected?: boolean
+  readonly to?: string
+  readonly status?: ReactNode
+  readonly details?: ReactNode
 }
 
-export function VehicleRow({ vehicle, selected = false }: VehicleRowProps) {
+interface CheckBadgesProps {
+  readonly check: Vehicle["latest_check"]
+}
+
+function CheckBadges({ check }: CheckBadgesProps) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <CheckStatus check={check} />
+      {check?.signal_quality === "warning" ? (
+        <StatusBadge tone="warning" icon="noise">
+          {t("vehicle:check.noisy")}
+        </StatusBadge>
+      ) : null}
+    </>
+  )
+}
+
+export function vehicleHref(vehicleId: string): string {
+  return `/vehicles/${encodeURIComponent(vehicleId)}`
+}
+
+export function VehicleRow({ vehicle, selected = false, to, status, details }: VehicleRowProps) {
   const { t } = useTranslation()
   const format = useFormatters()
   const check = vehicle.latest_check
   const fuel = fuelKind(vehicle.fuel)
   return (
     <Link
-      to={`/vehicles/${encodeURIComponent(vehicle.vehicle_id)}`}
+      to={to ?? vehicleHref(vehicle.vehicle_id)}
       viewTransition
       className={styles.row}
       aria-current={selected ? "page" : undefined}
@@ -53,12 +79,7 @@ export function VehicleRow({ vehicle, selected = false }: VehicleRowProps) {
       </span>
       <span className={styles.check}>
         <span className={styles.status}>
-          <CheckStatus check={check} />
-          {check?.signal_quality === "warning" ? (
-            <StatusBadge tone="warning" icon="noise">
-              {t("vehicle:check.noisy")}
-            </StatusBadge>
-          ) : null}
+          {status ?? <CheckBadges check={check} />}
           {check ? (
             <time className={styles.date} dateTime={check.checked_at}>
               {format.day(check.checked_at)}
@@ -68,6 +89,7 @@ export function VehicleRow({ vehicle, selected = false }: VehicleRowProps) {
         {check?.status === "anomaly" ? (
           <FaultCode code={check.anomaly_type} title={check.anomaly_title} />
         ) : null}
+        {details}
       </span>
       <span className={styles.figures}>{check ? <CheckFigures check={check} /> : null}</span>
       <Icon name="chevron" size="sm" className={styles.arrow} />
