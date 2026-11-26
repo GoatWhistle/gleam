@@ -5,75 +5,171 @@
   </picture>
 </p>
 
-Gleam — интерфейс для автомеханика. Каталог показывает, как выглядят автомобиль, диагностическая переписка, показания и фото узла на телефоне и большом экране.
-
-Дизайн-система принята командой для трека «Цифровой механик» хакатона «ИИ кузница».
-
-Основной сайт использует принятые компоненты и правила движения. В гараже открываются разделы диагностики, а фотоосмотр позволяет выделить деталь и сохранить PNG на устройство. Диагностический API находится в разработке.
+Механик автопарка выбирает машину и проверку двигателя. Gleam показывает вердикт по акустической записи, объясняет его по руководству на этот двигатель со страницами PDF и по команде механика отправляет заявку на дефектовку в ТОиР.
 
 <p align="center">
   <!-- readme:buttons -->
-  <a href="#запуск"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/cta-run.dark.png"><img src="docs/readme/cta-run.light.png" alt="Запустить каталог" width="210" height="44"></picture></a>
-  <a href="docs/design-system.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/cta-docs.dark.png"><img src="docs/readme/cta-docs.light.png" alt="Дизайн-система" width="196" height="44"></picture></a>
+  <a href="#запуск"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/cta-run.dark.png"><img src="docs/readme/cta-run.light.png" alt="Запустить локально" width="226" height="44"></picture></a>
+  <a href="docs/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/cta-docs.dark.png"><img src="docs/readme/cta-docs.light.png" alt="Документация" width="183" height="44"></picture></a>
   <!-- /readme:buttons -->
 </p>
 
 <p align="center">
   <!-- readme:status -->
-  <a href="#дизайн-система"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-status-1.dark.png"><img src="docs/readme/badge-status-1.light.png" alt="этап: дизайн-система" width="177" height="28"></picture></a>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-status-2.dark.png"><img src="docs/readme/badge-status-2.light.png" alt="интерфейс: RU и EN" width="164" height="28"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-status-3.dark.png"><img src="docs/readme/badge-status-3.light.png" alt="темы: светлая и тёмная" width="188" height="28"></picture>
+  <a href="docs/evidence.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-status-1.dark.png"><img src="docs/readme/badge-status-1.light.png" alt="поиск по руководствам: 92,5 % в первых 8" width="315" height="28"></picture></a>
+  <br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-status-2.dark.png"><img src="docs/readme/badge-status-2.light.png" alt="без платных ключей: Ollama" width="220" height="28"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-status-3.dark.png"><img src="docs/readme/badge-status-3.light.png" alt="интерфейс: RU и EN" width="164" height="28"></picture>
   <!-- /readme:status -->
 </p>
 
-## Дизайн-система
-
-В каталоге можно изучить компоненты в светлой и тёмной теме, переключить язык, проверить состояния OBD и пройти демонстрационный сценарий: автомобиль, сканер, коды ошибок, фото узла, черновик заявки.
-
-Все разделы доступны обычной прокруткой. Отдельный полноэкранный просмотр мобильного сценария: http://localhost:4173/prototype.
-
-Оригинальные логотип и знак Gleam сохранены. Фавиконки, иконки приложения и изображения для ссылок адаптированы под автодиагностику.
+<p align="center">
+  <!-- readme:stack -->
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-stack-1.dark.png"><img src="docs/readme/badge-stack-1.light.png" alt="фронтенд: React 19" width="163" height="28"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-stack-2.dark.png"><img src="docs/readme/badge-stack-2.light.png" alt="API: FastAPI" width="112" height="28"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-stack-3.dark.png"><img src="docs/readme/badge-stack-3.light.png" alt="хранилище: PostgreSQL + pgvector" width="265" height="28"></picture>
+  <br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-stack-4.dark.png"><img src="docs/readme/badge-stack-4.light.png" alt="модель: DeepSeek, Qwen2.5 7B" width="239" height="28"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-stack-5.dark.png"><img src="docs/readme/badge-stack-5.light.png" alt="запуск: Docker Compose" width="194" height="28"></picture>
+  <!-- /readme:stack -->
+</p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/design-system.dark.png">
-  <img src="docs/images/design-system.light.png" alt="Каталог компонентов Gleam с примером мобильного диагностического чата" width="1200">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero.dark.png">
+  <img src="docs/images/hero.light.png" alt="Рабочее место механика: гараж слева, справа объяснение отклонения F02 по руководству ЯМЗ-236М2 с отдельным блоком гипотез и подсвеченными числами без источника" width="880">
 </picture>
+
+<sub>Локальный стенд в Compose, 26.11.2026: Урал-5557-10 T792HO98, проверка S-0043, отклонение F02. Ответ написала локальная модель Qwen2.5 7B. Числа, которых нет на процитированной странице, подсвечены.</sub>
+
+> **Заявка уходит в ТОиР, только если механик её попросил, проверка показала отклонение, а в
+> руководстве на двигатель машины есть инструкция по узлу неисправности.** Это решает код до вызова
+> языковой модели (`backend/src/app/domain/ticket.py`). Без инструкции механик получает текст
+> рекомендации на дефектовку, а в ТОиР ничего не уходит.
+
+## Зачем это
+
+Модель диагностики слышит отклонение и называет тип неисправности, но не говорит, что проверять и
+какой норматив у этого двигателя. В парке заказчика 50 машин с пятью моделями двигателей из четырёх
+семейств, на них шесть руководств общим объёмом 1743 страницы PDF. Норматив из руководства ЯМЗ-536
+неприменим к ЗМЗ-5234.10, а запись с помехами нельзя считать диагнозом.
+
+Gleam ищет только в руководствах на двигатель выбранной машины, ссылается на страницу PDF и
+помечает всё, чего в процитированном тексте нет. Как это проверено — в [доказательствах](docs/evidence.md).
+
+## Как это работает
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ffffff","primaryTextColor":"#0b0b0d","primaryBorderColor":"#0b0b0d","secondaryColor":"#ededf0","tertiaryColor":"#f4f4f6","lineColor":"#6b6b75","textColor":"#0b0b0d","noteBkgColor":"#ededf0","noteTextColor":"#4e4e57","actorBkg":"#ffffff","actorBorder":"#0b0b0d","fontFamily":"Geologica Variable"}}}%%
+flowchart LR
+  A[Механик выбирает проверку] --> B[Mock ML: результат проверки]
+  B --> C{Вердикт по правилам}
+  C -->|сбой записи| X[Повторить запись, без выводов]
+  C -->|отклонение| D[Поиск по руководству этого двигателя]
+  D --> E[Агент: ответ со страницами PDF]
+  E --> F{Инструкция по узлу есть?}
+  F -->|нет| R[Текст рекомендации на дефектовку]
+  F -->|да, механик просит заявку| G[Черновик, подтверждение, ТОиР: TKT]
+```
+
+| Механизм | Как работает | Чем проверено |
+|---|---|---|
+| Поиск только по руководству двигателя | PostgreSQL: полнотекстовый поиск с русской морфологией и pgvector в одном запросе, слияние RRF, фильтр по семейству двигателя в обеих частях | 40 контрольных вопросов: ни одного фрагмента чужого двигателя |
+| Проверка ответа агента | Ссылки только на выданные фрагменты; ответ без них становится «данных недостаточно»; числа без источника и любые числа в гипотезах помечаются | `backend/tests/unit/usecase/test_agent.py` |
+| Правила вердикта и заявки в коде | Исход и предупреждения, порог уверенности 0,50, приоритет и его основание, наличие инструкции, подтверждение предупреждения | `test_verdict.py`, `test_ticket.py`, сквозной тест `tests/integration/e2e/test_jury_route.py` |
+
+Требования ТЗ по пунктам — в [карте требований](docs/requirements-map.md).
+
+## Результаты
+
+Метод: 40 вопросов по шести руководствам с ожидаемой страницей PDF, план с порогами зафиксирован до
+прогона ([план валидации](docs/validation-plan.md)). Модель эмбеддингов `bge-m3`, 26.11.2026.
+
+| Метрика | Gleam | Только по словам | Только по смыслу | Порог |
+|---|---|---|---|---|
+| Нужная страница в первых 5 фрагментах | 90 % (36 из 40) | 72,5 % | 87,5 % | 80 % |
+| Нужная страница в первых 8 фрагментах, столько получает агент | 92,5 % (37 из 40) | 80 % | 90 % | 90 % |
+| Фрагменты чужого двигателя | 0 | — | — | 0 |
+
+**Где проигрываем:** три промаха из 40 — вопросы о давлении масла (ЯМЗ-236М2, ЯМЗ-536,
+ЗМЗ-5234.10). Точность ответов агента целиком на тех же вопросах ещё не опубликована.
+
+<details>
+<summary>Как воспроизвести</summary>
+
+```bash
+cd backend
+uv run python benchmarks/rag_eval.py
+```
+
+Команда пишет `backend/benchmarks/reports/retrieval.json`. Нужны запущенные PostgreSQL и Ollama и
+собранный индекс, см. «Запуск».
+
+</details>
 
 ## Запуск
 
-Основной React-сайт запускается отдельно от каталога.
-
-```sh
-cd frontend
-npm ci
-npm run dev
-```
-
-Откройте [гараж](http://localhost:5173/), [диагностику](http://localhost:5173/diagnostics) или [фотоосмотр](http://localhost:5173/inspection). Для каталога выполните команду ниже из корня репозитория.
-
-Из корня репозитория, Node.js 22.18 или новее:
+Нужны Docker с Compose v2 и сеть для первой сборки. Из корня репозитория:
 
 ```bash
-npm run design:dev
+cp .env.example .env
+docker buildx bake
+docker compose up -d
+docker compose exec ollama ollama pull bge-m3
+docker compose exec ollama ollama pull qwen2.5:7b-instruct
+docker compose exec backend python -m app.cli seed-fleet
+docker compose exec backend python -m app.cli build-index
 ```
 
-Каталог откроется по адресу http://localhost:4173. Зависимости устанавливать не нужно. Изменения исходников появляются в браузере автоматически. В PowerShell используйте `npm.cmd`, если запуск `npm.ps1` запрещён политикой системы.
+Интерфейс: http://localhost:8080, API и Swagger: http://localhost:8000/docs.
 
-## Проверки
+`seed-fleet` загружает 50 машин заказчика и результаты их проверок из Mock ML. `build-index` берёт
+векторы из кэша `data/manuals/embeddings/` и собирает индекс за 12,6 с; без кэша на CPU это заняло
+34 мин 43 с. Первый запуск скачивает модели Ollama на 5,9 ГБ.
+
+<details>
+<summary>Модель, разработка и проверки</summary>
+
+По умолчанию агент работает на локальной модели (`LANGUAGE_MODEL=ollama`), платные ключи не нужны.
+С ключом DeepSeek в `.env` (`LANGUAGE_MODEL=deepseek`, `DEEPSEEK_API_KEY`) ответы быстрее. Режим
+`LANGUAGE_MODEL=none` отвечает без языковой модели: вердикт по правилам и фрагменты руководства со
+страницами. Все переменные — в [запуске](docs/running.md).
+
+Проверки:
 
 ```bash
-cd frontend
-npm ci
-npx playwright install chromium
-npm run verify
+cd backend && uv run ruff check . && uv run mypy . && uv run pytest tests/unit
+cd backend && uv run pytest tests/integration    # нужен PostgreSQL и dbmate
+cd frontend && npm ci && npm run verify
 ```
 
-Для проверки каталога из корня: `npm run design:check`. Для браузерного прогона с запущенным каталогом: `npm run design:review`.
+</details>
 
-Фавиконки и карточки ссылок: `cd frontend && npm run brand:assets`. Шрифты и токены для материалов: `cd frontend && npm run tokens:export -- --fonts`. Изображения README: `cd presentation && npm ci && npm run readme`.
+## Устройство
+
+Фронтенд на React показывает гараж, рабочее место механика, источники и заявку. Бэкенд на FastAPI
+разделён на правила, сценарии, хранилище и адаптеры к Mock ML, Mock ТОиР, Ollama и DeepSeek.
+
+| Документ | Что в нём |
+|---|---|
+| [Архитектура](docs/architecture.md) | Слои, путь основного сценария, поиск по руководствам |
+| [API](docs/api.md) | Методы, сообщение агента, черновик и отказ, коды ошибок |
+| [Зависимости](docs/dependencies.md) | Библиотеки, модели и данные с версиями и лицензиями |
+| [Глоссарий](docs/glossary.md) | Машина, проверка, вердикт, инструкция, заявка |
+| [Дизайн-система](docs/design-system.md) | Токены, компоненты и анимации интерфейса |
+| [Решения](docs/adr/) | Хранилище, правила в коде, расположение материалов заказчика |
 
 ## Ограничения
 
-Данные в каталоге демонстрационные. Прототип не подключается к OBD, Bluetooth, камере, микрофону, ИИ-сервису или учётной системе. Примеры ответов и источников показывают формат компонентов и не являются проверенными инструкциями ремонта.
+- **Локальная модель медленная.** На CPU объяснение вердикта заняло 194 с, ответы на вопросы
+  механика — 155 и 221 с. Вердикт приходит сразу, без модели. Ответы на DeepSeek не измерялись:
+  платные вызовы делаются только по решению команды.
+- **Поиск промахивается на давлении масла.** 3 из 40 контрольных вопросов, все про давление масла.
+  Вопросы составила команда, скрытые вопросы жюри могут отличаться.
+- **Стенд пока локальный.** Публичного адреса нет; первый запуск дольше 5 минут из-за скачивания
+  моделей.
 
-Данные и состояния каталога иллюстрируют интерфейс. Материалы заказчика и их расположение описаны в [архитектурном решении](docs/adr/0001-manuals-and-customer-mocks-layout.md).
+Все ограничения с цифрами — в [ограничениях](docs/limitations.md).
+
+---
+
+<sub>Хакатон «ИИ кузница», трек «Цифровой механик», 2026.</sub>

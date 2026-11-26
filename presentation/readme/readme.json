@@ -1,13 +1,19 @@
 {
   "buttons": [
-    { "name": "run", "label": "Запустить каталог", "icon": "terminal", "href": "#запуск", "primary": true },
-    { "name": "docs", "label": "Дизайн-система", "icon": "book-open", "href": "docs/design-system.md" }
+    { "name": "run", "label": "Запустить локально", "icon": "terminal", "href": "#запуск", "primary": true },
+    { "name": "docs", "label": "Документация", "icon": "book-open", "href": "docs/README.md" }
   ],
   "status": [
-    { "label": "этап", "value": "дизайн-система", "href": "#дизайн-система", "tone": "accent" },
-    { "label": "интерфейс", "value": "RU и EN" },
-    { "label": "темы", "value": "светлая и тёмная" }
+    { "label": "поиск по руководствам", "value": "92,5 % в первых 8", "href": "docs/evidence.md", "tone": "accent" },
+    { "label": "без платных ключей", "value": "Ollama" },
+    { "label": "интерфейс", "value": "RU и EN" }
   ],
-  "stack": [],
+  "stack": [
+    { "label": "фронтенд", "value": "React 19" },
+    { "label": "API", "value": "FastAPI" },
+    { "label": "хранилище", "value": "PostgreSQL + pgvector" },
+    { "label": "модель", "value": "DeepSeek, Qwen2.5 7B" },
+    { "label": "запуск", "value": "Docker Compose" }
+  ],
   "nav": []
 }
