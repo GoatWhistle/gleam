@@ -32,9 +32,7 @@
     <script>
       try {
         const theme = localStorage.getItem("app-theme")
-        const systemDark = matchMedia("(prefers-color-scheme: dark)").matches
-        const dark = theme === "dark" || (theme !== "light" && systemDark)
-        document.documentElement.dataset.theme = dark ? "dark" : "light"
+        document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light"
         const stored = localStorage.getItem("app-locale")
         document.documentElement.lang = stored === "en" ? "en" : "ru"
       } catch {
