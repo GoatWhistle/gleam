@@ -38,7 +38,7 @@ export { PageHeader, type PageHeaderProps } from "./layout/page-header/page-head
 export { ScrollArea } from "./layout/scroll-area/scroll-area"
 export { type TabLink, TabLinks, type TabLinksProps } from "./layout/tab-links/tab-links"
 export { CloseButton, type CloseButtonProps } from "./overlays/close-button/close-button"
-export { Dialog, type DialogProps } from "./overlays/dialog/dialog"
+export { Dialog, type DialogLayout, type DialogProps } from "./overlays/dialog/dialog"
 export {
   Button,
   type ButtonProps,

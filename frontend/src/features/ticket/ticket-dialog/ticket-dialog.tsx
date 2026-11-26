@@ -83,6 +83,7 @@ export function TicketDialog({ vehicleId, open }: TicketDialogProps) {
   return (
     <Dialog
       open={open}
+      layout="sheet"
       onClose={close}
       title={t("ticket:title")}
       description={

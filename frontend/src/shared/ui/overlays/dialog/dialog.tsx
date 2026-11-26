@@ -5,8 +5,16 @@ import { ScrollArea } from "../../layout/scroll-area/scroll-area"
 import { CloseButton } from "../close-button/close-button"
 import styles from "./dialog.module.css"
 
+export type DialogLayout = "card" | "sheet"
+
+const LAYOUT_CLASS: Readonly<Record<DialogLayout, string | undefined>> = {
+  card: undefined,
+  sheet: styles.sheet,
+}
+
 export interface DialogProps {
   readonly open: boolean
+  readonly layout?: DialogLayout
   readonly onClose: () => void
   readonly title: ReactNode
   readonly description?: ReactNode
@@ -17,6 +25,7 @@ export interface DialogProps {
 
 export function Dialog({
   open,
+  layout = "card",
   onClose,
   title,
   description,
@@ -40,7 +49,7 @@ export function Dialog({
   return (
     <dialog
       ref={dialogRef}
-      className={clsx(styles.dialog, className)}
+      className={clsx(styles.dialog, LAYOUT_CLASS[layout], className)}
       aria-labelledby={titleId}
       data-state={presence.state}
       data-motion="fade"

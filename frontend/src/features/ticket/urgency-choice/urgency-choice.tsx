@@ -25,7 +25,7 @@ export function UrgencyChoice({ draft, value, onChange }: UrgencyChoiceProps) {
     <div className={styles.choice}>
       <RadioCards
         label={t("ticket:urgencyChoice")}
-        layout="grid"
+        layout="row"
         value={value}
         onChange={onChange}
         options={URGENCY_LEVELS.map((level) => ({
