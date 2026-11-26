@@ -35,6 +35,7 @@ from app.usecase.fleet import diagnosis_record
 from app.usecase.instructions import InstructionLookup
 from app.usecase.interface import DiagnosticsService, LanguageModel
 from app.usecase.manuals import SearchManual
+from app.usecase.recommendation import defect_recommendation
 
 SEARCH_LIMIT = 8
 PASSAGE_LIMIT = 12
@@ -98,7 +99,10 @@ class Agent:
         summary = f"{len(lookup.passages)} instruction passages"
         run.tools.append(ToolCallRecord(tool="search_manual", summary=summary))
         if not lookup.found:
-            answer = empty_answer(insufficient=True, no_instruction=True)
+            text = ""
+            if context.diagnosis is not None:
+                text = defect_recommendation(context.vehicle, context.diagnosis, context.checked_at)
+            answer = empty_answer(insufficient=True, no_instruction=True, limitations=text)
             return self._reply(answer, [], run, mode=OFFLINE_MODE)
         if self._language is None:
             return self._offline_reply(run.passages[:OFFLINE_LIMIT], run)

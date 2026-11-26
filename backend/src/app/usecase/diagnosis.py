@@ -56,6 +56,9 @@ class RunDiagnosis:
                 diagnosis=record,
                 verdict=verdict_record(verdict),
                 history=tuple(history),
+                checked_at=next(
+                    (v.check.checked_at for v in checks if v.check.session_id == session_id), None
+                ),
             )
             try:
                 lookup = await self._instructions(

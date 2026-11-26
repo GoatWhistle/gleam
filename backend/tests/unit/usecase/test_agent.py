@@ -172,6 +172,7 @@ def test_explanation_without_instruction_skips_the_model() -> None:
 
     assert result.answer.no_instruction is True
     assert result.answer.insufficient is True
+    assert result.answer.limitations.startswith("Рекомендация на дефектовку. Машина B418HK98")
     assert language.requests == []
 
 

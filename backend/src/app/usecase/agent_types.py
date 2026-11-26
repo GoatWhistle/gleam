@@ -1,5 +1,6 @@
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from datetime import datetime
 
 from app.domain.diagnosis import Diagnosis
 from app.domain.fleet import EngineFamily
@@ -26,6 +27,7 @@ class AgentContext:
     diagnosis: DiagnosisRecord | None
     verdict: VerdictRecord | None
     history: tuple[MessageRecord, ...]
+    checked_at: datetime | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -38,7 +40,9 @@ class AgentReply:
     ticket_requested: bool
 
 
-def empty_answer(insufficient: bool, no_instruction: bool = False) -> AnswerRecord:
+def empty_answer(
+    insufficient: bool, no_instruction: bool = False, limitations: str = ""
+) -> AnswerRecord:
     return AnswerRecord(
         insufficient=insufficient,
         no_instruction=no_instruction,
@@ -46,7 +50,7 @@ def empty_answer(insufficient: bool, no_instruction: bool = False) -> AnswerReco
         hypotheses="",
         checks="",
         repair="",
-        limitations="",
+        limitations=limitations,
         unsupported_numbers=(),
     )
 

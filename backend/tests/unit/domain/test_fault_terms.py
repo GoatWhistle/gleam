@@ -44,3 +44,22 @@ def test_aspirated_intake_is_not_a_turbocharger() -> None:
     )
 
     assert not is_instruction(text, "F09")
+
+
+def test_any_case_ending_of_a_multiword_term_matches() -> None:
+    assert is_instruction("Проверить давление масла эталонным манометром", "F02")
+    assert is_instruction("Заменить прокладку головки цилиндров", "F03")
+
+
+def test_contents_page_is_not_an_instruction() -> None:
+    contents = (
+        "Содержание 2.8 Проверка давления масла ................................ 43 "
+        "2.9 Регулировка зазоров в клапанах ............................ 44"
+    )
+
+    assert not is_instruction(contents, "F02")
+    assert not is_instruction(contents, "F01")
+
+
+def test_specification_table_without_a_procedure_is_not_an_instruction() -> None:
+    assert not is_instruction("Зазор между клапаном и коромыслом, мм 0,25-0,30", "F01")

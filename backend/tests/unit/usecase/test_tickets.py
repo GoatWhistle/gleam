@@ -116,7 +116,17 @@ def test_fault_without_instruction_is_refused() -> None:
         replace(VALVES, anomaly_type="F11", anomaly_title="Рециркуляция отработавших газов")
     )
 
-    assert draft_for(store).refusal is Refusal.NO_INSTRUCTION
+    outcome = draft_for(store)
+
+    assert outcome.refusal is Refusal.NO_INSTRUCTION
+    assert outcome.recommendation is not None
+    assert outcome.recommendation.startswith("Рекомендация на дефектовку. Машина B418HK98")
+    assert "проверка S-0009" in outcome.recommendation
+    assert "Рециркуляция отработавших газов (F11)" in outcome.recommendation
+    assert "оценка отклонения 0,90, уверенность 0,85, качество записи хорошее" in (
+        outcome.recommendation
+    )
+    assert "нет инструкции" in outcome.recommendation
 
 
 class CountingMaintenance:

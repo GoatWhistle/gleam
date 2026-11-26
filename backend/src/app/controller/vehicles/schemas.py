@@ -107,6 +107,7 @@ class DraftResult(BaseModel):
     kind: Literal["draft", "refusal"]
     draft: TicketDraft | None
     reason: str | None
+    recommendation: str | None = None
 
 
 class DraftRequest(BaseModel):

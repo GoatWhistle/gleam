@@ -89,7 +89,9 @@ async def draft_ticket(vehicle_id: str, body: DraftRequest, use_cases: UseCases)
     outcome = await use_cases.draft_ticket(vehicle_id, body.session_id)
     if outcome.draft is None:
         reason = None if outcome.refusal is None else outcome.refusal.value
-        return DraftResult(kind="refusal", draft=None, reason=reason)
+        return DraftResult(
+            kind="refusal", draft=None, reason=reason, recommendation=outcome.recommendation
+        )
     return DraftResult(kind="draft", draft=draft_out(outcome.draft), reason=None)
 
 

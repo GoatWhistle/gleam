@@ -148,7 +148,12 @@ def test_draft_for_a_check_without_diagnosis_is_a_refusal() -> None:
     response = client().post("/api/v1/vehicles/A1/ticket-draft", json={"session_id": "S-1"})
 
     assert response.status_code == 200
-    assert response.json() == {"kind": "refusal", "draft": None, "reason": "no_diagnosis"}
+    assert response.json() == {
+        "kind": "refusal",
+        "draft": None,
+        "reason": "no_diagnosis",
+        "recommendation": None,
+    }
 
 
 def test_submitting_an_unknown_draft_is_not_found() -> None:

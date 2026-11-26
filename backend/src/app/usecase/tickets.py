@@ -20,6 +20,7 @@ from app.usecase.dto import (
 )
 from app.usecase.instructions import FindInstructions
 from app.usecase.interface import LanguageModel, MaintenanceSystem, UnitOfWorkFactory
+from app.usecase.recommendation import defect_recommendation
 
 OFFLINE_REFERENCES = 3
 MAX_ITEMS = 10
@@ -47,6 +48,7 @@ TICKET_TASK = (
 class DraftOutcome:
     draft: TicketDraftRecord | None
     refusal: Refusal | None
+    recommendation: str | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -94,7 +96,8 @@ class DraftTicket:
             record.description,
         )
         if not lookup.found:
-            return DraftOutcome(draft=None, refusal=Refusal.NO_INSTRUCTION)
+            text = defect_recommendation(vehicle, record, view.check.checked_at)
+            return DraftOutcome(draft=None, refusal=Refusal.NO_INSTRUCTION, recommendation=text)
         content = await self._compose(vehicle, record, verdict, list(lookup.passages))
         denied = refusal(verdict, True, len(content.operations), len(content.references))
         if denied is not None:
