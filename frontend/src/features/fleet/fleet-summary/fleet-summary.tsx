@@ -1,4 +1,3 @@
-import { clsx } from "clsx"
 import {
   FLEET_STATUS_ICON,
   FLEET_STATUS_LABEL,
@@ -6,9 +5,8 @@ import {
   FLEET_STATUS_TONE,
 } from "@/entities/vehicle"
 import { type MessageKey, useFormatters, useTranslation } from "@/shared/i18n"
-import { type IconName, RadioCards, StatusBadge, type StatusTone } from "@/shared/ui"
+import { type IconName, RadioCards, Stat, StatusBadge, type StatusTone } from "@/shared/ui"
 import { FLEET_FILTERS, type FleetFilter } from "../fleet-order"
-import styles from "./fleet-summary.module.css"
 
 interface FilterFace {
   readonly label: MessageKey
@@ -55,15 +53,16 @@ export function FleetSummary({ counts, value, onChange }: FleetSummaryProps) {
         return {
           value: filter,
           content: (
-            <>
-              <StatusBadge tone={face.tone} icon={face.icon}>
-                {t(face.label)}
-              </StatusBadge>
-              <span className={clsx(styles.count, alarm && styles.alarm)}>
-                {format.integer(counts[filter])}
-              </span>
-              <span className={styles.meaning}>{t(face.meaning)}</span>
-            </>
+            <Stat
+              label={
+                <StatusBadge tone={face.tone} icon={face.icon}>
+                  {t(face.label)}
+                </StatusBadge>
+              }
+              value={format.integer(counts[filter])}
+              caption={t(face.meaning)}
+              tone={alarm ? "danger" : "default"}
+            />
           ),
         }
       })}

@@ -12,6 +12,7 @@ export {
   type MeterTone,
 } from "./data-display/meter/meter"
 export { MonoText, type MonoTextProps } from "./data-display/mono-text/mono-text"
+export { Stat, type StatProps, type StatTone } from "./data-display/stat/stat"
 export {
   StatusBadge,
   type StatusBadgeProps,
