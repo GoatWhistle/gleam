@@ -3,6 +3,7 @@ import { expect, type Page, test } from "@playwright/test"
 
 const ROUTES = [
   "/",
+  "/fleet",
   "/vehicles/M333YK47",
   "/vehicles/M333YK47/checks",
   "/inspection",
