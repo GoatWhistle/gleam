@@ -3,48 +3,16 @@ from datetime import UTC, datetime
 from itertools import count
 
 import pytest
-from agent_fakes import VEHICLE, ScriptedLanguage, indexed_store, search
+from agent_fakes import VALVES, ScriptedLanguage, garage, search
 from diagnosis_fakes import NOW, ScriptedDiagnostics
-from fleet_repository_contract import check
 
-from app.domain.diagnosis import CheckStatus, Diagnosis, SignalQuality
 from app.domain.errors import NotFound
 from app.repository.memory.uow import MemoryStore, MemoryUnitOfWork
 from app.usecase.agent import Agent
 from app.usecase.conversation import AnswerMessage
 from app.usecase.diagnosis import RunDiagnosis
 from app.usecase.dto import MessageRecord
-from app.usecase.fleet import diagnosis_record
 from app.usecase.instructions import FindInstructions
-
-VALVES = Diagnosis(
-    vehicle_id="B418HK98",
-    session_id="S-0009",
-    status=CheckStatus.ANOMALY,
-    anomaly_type="F01",
-    anomaly_title="Клапанный механизм",
-    anomaly_score=0.9,
-    confidence=0.85,
-    signal_quality=SignalQuality.GOOD,
-    description="Металлический стук клапанов в зоне головки",
-    model_version="mock-v1",
-)
-
-
-def garage() -> MemoryStore:
-    store = indexed_store()
-
-    async def fill() -> None:
-        async with MemoryUnitOfWork(store) as work:
-            await work.fleet.save_vehicles([VEHICLE])
-            await work.fleet.save_checks(
-                [check("S-0008", "B418HK98", 1), check("S-0009", "B418HK98", 5)]
-            )
-            await work.fleet.save_diagnosis(diagnosis_record(VALVES, NOW))
-            await work.commit()
-
-    asyncio.run(fill())
-    return store
 
 
 def agent(store: MemoryStore, outputs: list[dict[str, object]]) -> Agent:

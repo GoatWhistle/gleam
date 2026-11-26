@@ -2,15 +2,18 @@ import asyncio
 from collections.abc import Sequence
 from datetime import UTC, datetime
 
+from fleet_repository_contract import check
 from index_fakes import FakeEmbeddings
 from passage_index_contract import manual, meta
 
+from app.domain.diagnosis import CheckStatus, Diagnosis, SignalQuality
 from app.domain.errors import ModelFailure
 from app.domain.fleet import EngineFamily
 from app.domain.inference import Completion, StructuredRequest, Usage
 from app.repository.memory.uow import MemoryStore, MemoryUnitOfWork
 from app.usecase.agent_types import AgentContext
 from app.usecase.dto import DiagnosisRecord, PassageRecord, VehicleRecord, VerdictRecord
+from app.usecase.fleet import diagnosis_record
 from app.usecase.manuals import SearchManual
 
 PAGES = [
@@ -104,3 +107,35 @@ def context() -> AgentContext:
         verdict=VerdictRecord(outcome="anomaly", warnings=()),
         history=(),
     )
+
+
+VALVES = Diagnosis(
+    vehicle_id="B418HK98",
+    session_id="S-0009",
+    status=CheckStatus.ANOMALY,
+    anomaly_type="F01",
+    anomaly_title="Клапанный механизм",
+    anomaly_score=0.9,
+    confidence=0.85,
+    signal_quality=SignalQuality.GOOD,
+    description="Металлический стук клапанов в зоне головки",
+    model_version="mock-v1",
+)
+
+
+def garage() -> MemoryStore:
+    store = indexed_store()
+
+    async def fill() -> None:
+        async with MemoryUnitOfWork(store) as work:
+            await work.fleet.save_vehicles([VEHICLE])
+            await work.fleet.save_checks(
+                [check("S-0008", "B418HK98", 1), check("S-0009", "B418HK98", 5)]
+            )
+            await work.fleet.save_diagnosis(
+                diagnosis_record(VALVES, datetime(2026, 11, 26, 12, 0, tzinfo=UTC))
+            )
+            await work.commit()
+
+    asyncio.run(fill())
+    return store
