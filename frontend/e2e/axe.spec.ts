@@ -1,7 +1,13 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, type Page, test } from "@playwright/test"
 
-const ROUTES = ["/", "/inspection", "/vehicles/check", "/missing-page"]
+const ROUTES = [
+  "/",
+  "/vehicles/M333YK47",
+  "/vehicles/M333YK47/checks",
+  "/inspection",
+  "/missing-page",
+]
 const THEMES = ["light", "dark"] as const
 const LOCALES = ["ru", "en"] as const
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
@@ -27,6 +33,8 @@ async function audit(page: Page, route: string): Promise<void> {
   }))
   expect(violations, route).toEqual([])
 }
+
+test.describe.configure({ timeout: 240_000 })
 
 for (const theme of THEMES) {
   for (const locale of LOCALES) {

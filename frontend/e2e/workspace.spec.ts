@@ -1,0 +1,68 @@
+import { expect, type Page, test } from "@playwright/test"
+import history from "../src/shared/i18n/locales/en/history.json" with { type: "json" }
+import home from "../src/shared/i18n/locales/en/home.json" with { type: "json" }
+import vehicle from "../src/shared/i18n/locales/en/vehicle.json" with { type: "json" }
+import workspace from "../src/shared/i18n/locales/en/workspace.json" with { type: "json" }
+
+test.use({ viewport: { width: 375, height: 812 }, reducedMotion: "reduce" })
+
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(() => localStorage.setItem("app-locale", "en"))
+})
+
+async function requestVerdict(page: Page): Promise<void> {
+  const first = page.getByRole("button", { name: workspace.diagnose })
+  const again = page.getByRole("button", { name: workspace.diagnoseAgain })
+  await expect(first.or(again).first()).toBeVisible()
+  if (await first.isVisible()) await first.click()
+  else await again.click()
+}
+
+test("the garage lists the fleet with anomalies first and filters by status", async ({ page }) => {
+  await page.goto("/")
+  const list = page.getByRole("list", { name: home.list })
+  await expect(list.getByRole("listitem")).toHaveCount(50)
+  await expect(list.getByRole("listitem").first()).toContainText(vehicle.check.state.anomaly)
+  await page.getByRole("radio", { name: new RegExp(`^${home.filter.failed}`) }).check()
+  await expect(list.getByRole("listitem")).toHaveCount(2)
+  await expect(list.getByRole("listitem").first()).toContainText(vehicle.check.state.check_failed)
+})
+
+test("a normal check returns its verdict without a ticket action", async ({ page }) => {
+  await page.goto("/vehicles/E549YT198?check=S-0012")
+  await expect(page.locator("#main h1")).toBeVisible()
+  await expect(page.locator("#main header").first()).toContainText("E549YT198")
+  await requestVerdict(page)
+  const verdict = page.getByRole("listitem").filter({ hasText: "S-0012" }).last()
+  await expect(verdict).toContainText(vehicle.verdict.outcome.normal)
+  await expect(verdict).toContainText(vehicle.verdict.advice.normal)
+  await expect(verdict.getByRole("link", { name: workspace.verdict.ticket })).toHaveCount(0)
+})
+
+test("a failed recording asks to record again and offers no ticket", async ({ page }) => {
+  await page.goto("/vehicles/P456AT178?check=S-0003")
+  await requestVerdict(page)
+  const verdict = page.getByRole("listitem").filter({ hasText: "S-0003" }).last()
+  await expect(verdict).toContainText(vehicle.verdict.outcome.check_failed)
+  await expect(verdict).toContainText(vehicle.verdict.advice.check_failed)
+  await expect(verdict.getByRole("meter")).toHaveCount(0)
+  await expect(verdict.getByRole("link", { name: workspace.verdict.ticket })).toHaveCount(0)
+})
+
+test("history shows the score chart, checks and tickets", async ({ page }) => {
+  await page.goto("/vehicles/O710HH78")
+  await page.getByRole("link", { name: workspace.tabs.checks }).click()
+  await expect(page).toHaveURL(/\/vehicles\/O710HH78\/checks/)
+  await expect(page.getByText(history.chart.title, { exact: true }).first()).toBeVisible()
+  await expect(page.locator("figure").getByText(history.chart.gap, { exact: true })).toBeVisible()
+  await expect(page.getByText(history.tickets.title)).toBeVisible()
+  await page.getByRole("link", { name: /S-0015/ }).click()
+  await expect(page).toHaveURL(/\/vehicles\/O710HH78\?check=S-0015$/)
+})
+
+test("an unknown vehicle shows the missing state with a way back", async ({ page }) => {
+  await page.goto("/vehicles/UNKNOWN000")
+  await expect(page.getByText(workspace.missing.title)).toBeVisible()
+  await page.getByRole("link", { name: vehicle.garage }).last().click()
+  await expect(page).toHaveURL(/\/$/)
+})
