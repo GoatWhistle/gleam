@@ -7,6 +7,8 @@ import {
   OUTCOME_LABEL,
   OUTCOME_TONE,
   RECHECK_CONFIDENCE,
+  URGENCY_LABEL,
+  UrgencySummary,
   WARNING_ICON,
   WARNING_TEXT,
 } from "@/entities/vehicle"
@@ -27,7 +29,7 @@ interface VerdictMessageProps {
 export function VerdictMessage({ diagnosis, time, fresh, actions }: VerdictMessageProps) {
   const { t } = useTranslation()
   const format = useFormatters()
-  const { outcome, warnings } = diagnosis.verdict
+  const { outcome, warnings, risk, risk_reasons: riskReasons } = diagnosis.verdict
   const failed = outcome === "check_failed"
   return (
     <MessageShell author="gleam" time={time} fresh={fresh}>
@@ -46,6 +48,14 @@ export function VerdictMessage({ diagnosis, time, fresh, actions }: VerdictMessa
         )}
       </div>
       <p className={styles.advice}>{t(OUTCOME_ADVICE[outcome])}</p>
+      {risk === null || risk === undefined ? null : (
+        <UrgencySummary
+          level={risk}
+          reasons={riskReasons}
+          title={t("workspace:verdict.risk", { level: t(URGENCY_LABEL[risk]) })}
+          reasonsLabel={t("workspace:verdict.riskBasis")}
+        />
+      )}
       {failed ? null : <VerdictMetrics diagnosis={diagnosis} />}
       {warnings.length > 0 ? (
         <Banner tone="warning" icon="alert" title={t("workspace:verdict.warnings")}>

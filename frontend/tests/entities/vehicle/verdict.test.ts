@@ -22,7 +22,7 @@ function diagnosis(outcome: Outcome, warnings: VerdictWarning[] = []): Diagnosis
     signal_quality: "good",
     description: "",
     model_version: "v1",
-    verdict: { outcome, warnings },
+    verdict: { outcome, warnings, risk: null, risk_reasons: [] },
   }
 }
 

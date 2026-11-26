@@ -27,6 +27,8 @@
     "score": "Anomaly score",
     "confidence": "Model confidence",
     "threshold": "Ticket threshold {{threshold}}",
+    "risk": "Risk: {{level}}",
+    "riskBasis": "Why this risk",
     "modelText": "Diagnostic model text",
     "basis": "What the verdict is based on",
     "ticket": "Prepare a ticket",

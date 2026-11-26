@@ -499,6 +499,13 @@ export interface components {
             outcome: components["schemas"]["Outcome"];
             /** Warnings */
             warnings: components["schemas"]["Warning"][];
+            /** Risk */
+            risk?: ("low" | "medium" | "high") | null;
+            /**
+             * Risk Reasons
+             * @default []
+             */
+            risk_reasons: string[];
         };
         /** @enum {string} */
         Warning: "noisy_recording" | "low_confidence" | "recheck_required";

@@ -4,15 +4,12 @@ import {
   FaultCode,
   type Reference,
   type TicketDraft,
-  URGENCY_ICON,
   URGENCY_LABEL,
-  URGENCY_MEANING,
-  URGENCY_TONE,
-  urgencyReasonText,
+  UrgencySummary,
   type VehicleDetail,
 } from "@/entities/vehicle"
 import { useTranslation } from "@/shared/i18n"
-import { Banner, Checkbox, DataText, StatusBadge } from "@/shared/ui"
+import { Banner, Checkbox, DataText } from "@/shared/ui"
 import type { TicketFlow } from "../use-ticket-flow"
 import styles from "./draft-sheet.module.css"
 
@@ -37,10 +34,6 @@ function referenceSource(vehicle: VehicleDetail, reference: Reference): SourceRe
 export function DraftSheet({ draft, vehicle, flow }: DraftSheetProps) {
   const { t } = useTranslation()
   const [source, setSource] = useState<SourceRef | null>(null)
-  const reasons = draft.urgency_reasons.flatMap((reason) => {
-    const key = urgencyReasonText(reason)
-    return key === null ? [] : [{ reason, text: t(key) }]
-  })
   return (
     <div className={styles.sheet}>
       {flow.ticket === undefined ? <p className={styles.review}>{t("ticket:review")}</p> : null}
@@ -51,17 +44,12 @@ export function DraftSheet({ draft, vehicle, flow }: DraftSheetProps) {
       </section>
       <section className={styles.block}>
         <p className={styles.label}>{t("ticket:urgency")}</p>
-        <StatusBadge tone={URGENCY_TONE[draft.urgency]} icon={URGENCY_ICON[draft.urgency]}>
-          {t("ticket:urgencyValue", { level: t(URGENCY_LABEL[draft.urgency]) })}
-        </StatusBadge>
-        <p className={styles.meaning}>{t(URGENCY_MEANING[draft.urgency])}</p>
-        {reasons.length > 0 ? (
-          <ul className={styles.reasons} aria-label={t("ticket:reasons")}>
-            {reasons.map((item) => (
-              <li key={item.reason}>{item.text}</li>
-            ))}
-          </ul>
-        ) : null}
+        <UrgencySummary
+          level={draft.urgency}
+          reasons={draft.urgency_reasons}
+          title={t("ticket:urgencyValue", { level: t(URGENCY_LABEL[draft.urgency]) })}
+          reasonsLabel={t("ticket:reasons")}
+        />
       </section>
       <section className={styles.block}>
         <p className={styles.label}>{t("ticket:operations")}</p>

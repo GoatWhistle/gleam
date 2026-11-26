@@ -30,6 +30,7 @@ export {
   type UrgencyReason,
   urgencyReasonText,
 } from "./ticket-terms"
+export { UrgencySummary } from "./urgency-summary/urgency-summary"
 export { CHECK_PARAM, checkSearch, useSelectedCheck } from "./use-check-param"
 export { type MutationProgress, useLatestMutation } from "./use-latest-mutation"
 export {
