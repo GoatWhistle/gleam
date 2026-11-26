@@ -68,6 +68,7 @@ class Agent:
         if self._language is None:
             return await self._offline(context, question, run)
         try:
+            await self._find(context, _query(context, question), run)
             for _ in range(self._max_steps):
                 output = await self._ask(context, question, run, ACTION_SCHEMA)
                 action = output.get("action")
