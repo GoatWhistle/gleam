@@ -74,6 +74,13 @@
   transition: var(--transition-control-press);
 }
 
+.listLink {
+  composes: pressable;
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
 .navigationLink {
   composes: controlText pressable;
   display: inline-flex;

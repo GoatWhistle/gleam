@@ -1,9 +1,10 @@
 import { useMatch, useParams } from "react-router"
+import { CheckHistory } from "@/features/check-history"
 import { Garage } from "@/features/garage"
 import { TicketDialog } from "@/features/ticket"
 import { VehicleWorkspace, type WorkspacePanel } from "@/features/vehicle-workspace"
 import { useDocumentTitle, useTranslation } from "@/shared/i18n"
-import { EmptyState, ScrollArea } from "@/shared/ui"
+import { ScrollArea } from "@/shared/ui"
 import styles from "./vehicle-page.module.css"
 
 export function VehiclePage() {
@@ -22,7 +23,7 @@ export function VehiclePage() {
         key={vehicleId}
         id={vehicleId}
         panel={panel}
-        history={<EmptyState icon="history" title={t("workspace:tabs.checks")} />}
+        history={<CheckHistory vehicleId={vehicleId} />}
         layer={<TicketDialog vehicleId={vehicleId} open={section === "order"} />}
       />
     </div>

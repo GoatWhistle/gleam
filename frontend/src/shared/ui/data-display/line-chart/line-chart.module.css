@@ -45,6 +45,7 @@
 .thresholdLabel {
   composes: captionText from "../../../styles/compose.module.css";
   translate: -100% calc(-100% - var(--space-2));
+  white-space: nowrap;
 }
 
 .dot {

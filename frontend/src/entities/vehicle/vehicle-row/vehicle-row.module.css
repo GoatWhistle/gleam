@@ -1,5 +1,5 @@
 .row {
-  composes: pressable from "../../../shared/styles/compose.module.css";
+  composes: listLink from "../../../shared/styles/compose.module.css";
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
@@ -10,9 +10,6 @@
   align-items: center;
   gap: var(--space-8) var(--space-12);
   padding: var(--space-16) var(--space-8);
-  border-radius: var(--radius-md);
-  color: var(--text-primary);
-  text-decoration: none;
   font-variant-numeric: var(--font-numeric);
 }
 

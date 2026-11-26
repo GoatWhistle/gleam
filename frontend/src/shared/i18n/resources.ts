@@ -2,6 +2,7 @@ import type { Locale } from "./locale"
 import enCommon from "./locales/en/common.json"
 import enErrors from "./locales/en/errors.json"
 import enHealth from "./locales/en/health.json"
+import enHistory from "./locales/en/history.json"
 import enHome from "./locales/en/home.json"
 import enInspection from "./locales/en/inspection.json"
 import enManual from "./locales/en/manual.json"
@@ -11,6 +12,7 @@ import enWorkspace from "./locales/en/workspace.json"
 import ruCommon from "./locales/ru/common.json"
 import ruErrors from "./locales/ru/errors.json"
 import ruHealth from "./locales/ru/health.json"
+import ruHistory from "./locales/ru/history.json"
 import ruHome from "./locales/ru/home.json"
 import ruInspection from "./locales/ru/inspection.json"
 import ruManual from "./locales/ru/manual.json"
@@ -22,6 +24,7 @@ export const NAMESPACES = [
   "common",
   "errors",
   "health",
+  "history",
   "home",
   "inspection",
   "manual",
@@ -38,6 +41,7 @@ const en = {
   common: enCommon,
   errors: enErrors,
   health: enHealth,
+  history: enHistory,
   home: enHome,
   inspection: enInspection,
   manual: enManual,
@@ -50,6 +54,7 @@ const ru = {
   common: ruCommon,
   errors: ruErrors,
   health: ruHealth,
+  history: ruHistory,
   home: ruHome,
   inspection: ruInspection,
   manual: ruManual,

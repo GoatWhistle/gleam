@@ -1,0 +1,72 @@
+.history {
+  display: grid;
+  gap: var(--space-20);
+  min-inline-size: 0;
+}
+
+.timeline {
+  container: timeline / inline-size;
+  display: grid;
+}
+
+.timeline li + li {
+  border-block-start: var(--hairline) solid var(--border-subtle);
+}
+
+.check {
+  composes: listLink from "../../shared/styles/compose.module.css";
+  display: grid;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-8);
+}
+
+.check:active {
+  scale: var(--press-scale-surface);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .check:hover {
+    background-color: var(--surface-hover);
+  }
+}
+
+.when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4) var(--space-12);
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.session {
+  composes: monoText from "../../shared/styles/compose.module.css";
+  color: var(--text-secondary);
+}
+
+.state,
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-12);
+  min-inline-size: 0;
+  font-size: var(--font-size-body-sm);
+}
+
+.quality {
+  composes: captionText from "../../shared/styles/compose.module.css";
+}
+
+.open {
+  composes: captionText from "../../shared/styles/compose.module.css";
+  color: var(--text-accent);
+}
+
+@container timeline (min-width: 48rem) {
+  .check {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.2fr) auto;
+    align-items: center;
+    gap: var(--space-16);
+  }
+}
