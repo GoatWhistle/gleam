@@ -9,6 +9,18 @@ export {
 } from "./check-state"
 export { CheckStatus } from "./check-status/check-status"
 export { FaultCode } from "./fault-code/fault-code"
+export {
+  needsAcknowledgement,
+  type RefusalReason,
+  refusalText,
+  URGENCY_ICON,
+  URGENCY_LABEL,
+  URGENCY_MEANING,
+  URGENCY_TONE,
+  type Urgency,
+  type UrgencyReason,
+  urgencyReasonText,
+} from "./ticket-terms"
 export { CHECK_PARAM, checkSearch, useSelectedCheck } from "./use-check-param"
 export { type MutationProgress, useLatestMutation } from "./use-latest-mutation"
 export {

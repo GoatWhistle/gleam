@@ -36,9 +36,11 @@ export {
   type ButtonVariant,
 } from "./primitives/button/button"
 export { ButtonLink, type ButtonLinkProps } from "./primitives/button/button-link"
+export { Chip, type ChipProps } from "./primitives/chip/chip"
 export { CopyButton, type CopyButtonProps } from "./primitives/copy-button/copy-button"
 export { Icon, type IconName, type IconProps, type IconSize } from "./primitives/icon/icon"
 export { NoValue, type NoValueProps } from "./primitives/no-value/no-value"
+export { TextButton, type TextButtonProps } from "./primitives/text-button/text-button"
 export { Banner, type BannerProps, type BannerTone } from "./states/banner/banner"
 export { EmptyState, type EmptyStateProps } from "./states/empty-state/empty-state"
 export { ErrorState, type ErrorStateProps } from "./states/error-state/error-state"

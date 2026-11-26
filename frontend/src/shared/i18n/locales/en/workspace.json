@@ -60,5 +60,36 @@
     "checks": "What should I check?",
     "drive": "Can it drive to the workshop?",
     "ticket": "Create a ticket"
+  },
+  "answer": {
+    "observations": "Observations",
+    "hypotheses": "Hypotheses",
+    "hypothesisNote": "The agent’s assumption, not from the manual",
+    "checks": "What to check",
+    "repair": "Possible repair",
+    "sources": "Source",
+    "limitations": "Limitations",
+    "insufficient": "The manual has too little data for a complete answer.",
+    "ban": "Any ban on leaving for a trip here is the agent’s recommendation, not a ban from the manual.",
+    "unverified": "Numbers marked like this were not found on the cited pages.",
+    "unverifiedMark": "not confirmed by the manual",
+    "noInstruction": "The {{engine}} manual has no instruction for this fault. A defect inspection is recommended.",
+    "draftReady": "The ticket draft is ready",
+    "draftRefused": "No ticket was prepared",
+    "openDraft": "Open the draft",
+    "openRefusal": "Details"
+  },
+  "tools": {
+    "get_diagnosis": "Got the check result",
+    "search_manual": "Searched the manual",
+    "create_ticket_draft": "Prepared a ticket draft",
+    "answer": "Answer",
+    "details": "Agent steps",
+    "model": "Language model"
+  },
+  "mode": {
+    "deepseek": "DeepSeek",
+    "ollama": "Local Ollama model",
+    "none": "Answer assembled without a language model"
   }
 }

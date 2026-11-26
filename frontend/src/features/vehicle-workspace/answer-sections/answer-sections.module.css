@@ -1,0 +1,56 @@
+.sections {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.section[data-kind="hypotheses"] {
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border: var(--hairline) dashed var(--ether-line);
+  border-radius: var(--radius-md);
+  background-color: var(--ether-soft);
+}
+
+.label {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-weight: var(--weight-semibold);
+}
+
+.section[data-kind="hypotheses"] .label {
+  color: var(--text-accent);
+}
+
+.note {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.quotes {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.quotes li {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+}
+
+.quote {
+  composes: secondaryText from "../../../shared/styles/compose.module.css";
+  white-space: pre-wrap;
+}

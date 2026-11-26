@@ -1,0 +1,12 @@
+{
+  "title": "Source",
+  "page": "PDF page {{page}}",
+  "back": "Back to the conversation",
+  "unavailable": "The manual page did not load",
+  "ocr": "Text recognised by OCR, errors are possible",
+  "figure": "The page has a figure that only the PDF shows",
+  "quoteMissing": "The quote was not found verbatim in the page text. Compare with the PDF.",
+  "chip": "{{manual}}, p. {{page}}",
+  "open": "Open the manual page",
+  "pageWord": "p."
+}

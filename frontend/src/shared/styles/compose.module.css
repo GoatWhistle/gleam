@@ -43,6 +43,20 @@
   appearance: none;
 }
 
+.warningTint {
+  border-radius: var(--radius-xs);
+  background-color: var(--status-warning-soft);
+  color: var(--text-warning);
+}
+
+.unverifiedMark {
+  composes: warningTint;
+  padding-inline: var(--space-2);
+  text-decoration: underline dotted;
+  text-decoration-thickness: var(--hairline);
+  text-underline-offset: var(--space-4);
+}
+
 .subheadingText {
   font-size: var(--font-size-subheading);
   font-weight: var(--weight-semibold);

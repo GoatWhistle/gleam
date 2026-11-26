@@ -1,0 +1,47 @@
+.chip {
+  composes: labelText from "../../../styles/compose.module.css";
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-inline-size: 100%;
+  min-block-size: var(--control-height-compact);
+  padding-inline: var(--space-8) var(--space-12);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-raised);
+  box-shadow: var(--shadow-ring);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.label {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.action {
+  composes: pressable from "../../../styles/compose.module.css";
+  cursor: pointer;
+}
+
+.chip::before {
+  content: "";
+  position: absolute;
+  inset-block: calc((var(--control-height-compact) - var(--target-min)) / 2);
+  inset-inline: 0;
+}
+
+.action:active {
+  scale: var(--press-scale);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .action:hover {
+    background-color: var(--surface-hover);
+  }
+}
+
+.static {
+  color: var(--text-secondary);
+}

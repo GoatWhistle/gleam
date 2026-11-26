@@ -1,5 +1,15 @@
-.answer {
-  display: grid;
-  gap: var(--space-12);
+.recommendation {
   white-space: pre-wrap;
+}
+
+.legend {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-8);
+}
+
+.sample {
+  composes: unverifiedMark from "../../../shared/styles/compose.module.css";
 }
