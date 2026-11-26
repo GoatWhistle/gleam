@@ -45,7 +45,7 @@ export function DraftSheet({ draft, vehicle, flow }: DraftSheetProps) {
   })
   return (
     <div className={styles.sheet}>
-      <p className={styles.review}>{t("ticket:review")}</p>
+      {flow.ticket === undefined ? <p className={styles.review}>{t("ticket:review")}</p> : null}
       <section className={styles.block}>
         <p className={styles.label}>{t("ticket:conclusion")}</p>
         <FaultCode code={draft.anomaly_type} title={null} />

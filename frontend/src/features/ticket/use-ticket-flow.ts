@@ -8,6 +8,7 @@ import {
   useSubmitTicket,
   type VehicleDetail,
 } from "@/entities/vehicle"
+import { useLatched } from "@/shared/motion"
 
 function savedDraft(vehicle: VehicleDetail | undefined, sessionId: string | undefined) {
   const stored = vehicle?.ticket_draft ?? null
@@ -29,6 +30,20 @@ function sentTicket(
   return known ?? (submitted?.draft_id === draft.id ? submitted : undefined)
 }
 
+function earlierTickets(
+  vehicle: VehicleDetail | undefined,
+  sessionId: string | undefined,
+  draft: TicketDraft | null,
+) {
+  return (vehicle?.tickets ?? []).filter(
+    (item) => item.session_id === sessionId && item.draft_id !== draft?.id,
+  )
+}
+
+function sameSession(draft: TicketDraft | null, sessionId: string | undefined) {
+  return draft !== null && draft.session_id === sessionId ? draft : null
+}
+
 export function useTicketFlow(
   vehicleId: string,
   vehicle: VehicleDetail | undefined,
@@ -38,27 +53,32 @@ export function useTicketFlow(
   const request = useDraftTicket(vehicleId)
   const submit = useSubmitTicket(vehicleId)
   const [acknowledged, setAcknowledged] = useState<string | null>(null)
-  const saved = savedDraft(vehicle, sessionId)
   const mine = request.variables === sessionId
   const result = mine ? request.data : undefined
-  const draft = pickDraft(saved, result)
+  const fresh = pickDraft(savedDraft(vehicle, sessionId), result)
+  const kept = useLatched(fresh, fresh !== null)
+  const draft = sameSession(kept, sessionId)
   const ticket = sentTicket(vehicle, draft, submit.data)
-  const asked = mine && !request.isIdle
-  const needsDraft = open && vehicle !== undefined && sessionId !== undefined && saved === null
+  const earlier = earlierTickets(vehicle, sessionId, draft)
+  const ready = open && vehicle !== undefined && sessionId !== undefined
+  const automatic = ready && draft === null && !(mine && !request.isIdle)
+  const needsDraft = automatic && earlier.length === 0
   const { mutate } = request
   useEffect(() => {
-    if (needsDraft && !asked && sessionId !== undefined) mutate(sessionId)
-  }, [needsDraft, asked, sessionId, mutate])
+    if (needsDraft && sessionId !== undefined) mutate(sessionId)
+  }, [needsDraft, sessionId, mutate])
   const warned = draft !== null && needsAcknowledgement(draft)
   const confirmed = draft !== null && acknowledged === draft.id
   return {
     draft,
+    earlier,
+    offerDraft: automatic && earlier.length > 0,
     refusal: result?.kind === "refusal" ? result : null,
     ticket,
     preparing: mine && request.isPending,
     preparedAt: request.submittedAt,
     draftError: mine && request.isError ? request.error : null,
-    retryDraft: () => {
+    requestDraft: () => {
       if (sessionId !== undefined) mutate(sessionId)
     },
     warned,

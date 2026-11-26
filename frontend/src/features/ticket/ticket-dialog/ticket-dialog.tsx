@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react"
 import { useLocation, useNavigate } from "react-router"
 import { refusalText, useSelectedCheck, useVehicle } from "@/entities/vehicle"
 import { useErrorText, useFormatters, useTranslation } from "@/shared/i18n"
@@ -63,9 +64,11 @@ export function TicketDialog({ vehicleId, open }: TicketDialogProps) {
   const { selected } = useSelectedCheck(vehicle?.checks)
   const session = selected?.session_id
   const flow = useTicketFlow(vehicleId, vehicle, session, open)
-  const earlier = (vehicle?.tickets ?? []).filter(
-    (item) => item.session_id === session && item.draft_id !== flow.draft?.id,
-  )
+  const sent = useRef<HTMLDivElement>(null)
+  const sentId = flow.ticket?.ticket_id
+  useEffect(() => {
+    if (sentId !== undefined) sent.current?.scrollIntoView({ block: "nearest" })
+  }, [sentId])
   const close = () =>
     navigate(`/vehicles/${encodeURIComponent(vehicleId)}${search}`, { viewTransition: true })
   return (
@@ -82,18 +85,34 @@ export function TicketDialog({ vehicleId, open }: TicketDialogProps) {
         </Banner>
       ) : null}
       {flow.ticket === undefined ? null : (
-        <Banner
-          tone="success"
-          icon="success"
-          live
-          title={t("ticket:sent", { ticket: flow.ticket.ticket_id })}
-        >
-          <p>{t("ticket:sentAt", { time: format.dateTime(flow.ticket.created_at) })}</p>
-        </Banner>
+        <div ref={sent}>
+          <Banner
+            tone="success"
+            icon="success"
+            live
+            title={t("ticket:sent", { ticket: flow.ticket.ticket_id })}
+          >
+            <p>{t("ticket:sentAt", { time: format.dateTime(flow.ticket.created_at) })}</p>
+          </Banner>
+        </div>
       )}
-      {earlier.length > 0 && flow.ticket === undefined ? (
-        <Banner tone="info" icon="order">
-          {t("ticket:earlier", { tickets: format.list(earlier.map((item) => item.ticket_id)) })}
+      {flow.earlier.length > 0 && flow.ticket === undefined ? (
+        <Banner
+          tone="info"
+          icon="order"
+          action={
+            flow.offerDraft ? (
+              <Button variant="secondary" size="compact" icon="plus" onClick={flow.requestDraft}>
+                {t("ticket:newDraft")}
+              </Button>
+            ) : undefined
+          }
+        >
+          <p>
+            {t("ticket:earlier", {
+              tickets: format.list(flow.earlier.map((item) => item.ticket_id)),
+            })}
+          </p>
         </Banner>
       ) : null}
       {flow.preparing ? (
@@ -108,7 +127,7 @@ export function TicketDialog({ vehicleId, open }: TicketDialogProps) {
           icon="order"
           title={t("ticket:failed")}
           description={errorText(flow.draftError)}
-          onRetry={flow.retryDraft}
+          onRetry={flow.requestDraft}
         />
       )}
       {flow.refusal === null ? null : <Refusal refusal={flow.refusal} />}
