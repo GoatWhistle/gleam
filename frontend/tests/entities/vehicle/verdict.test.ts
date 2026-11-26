@@ -80,6 +80,11 @@ describe("verdict rules", () => {
     expect(verdictMessage(messages, "S-0001")).toBeUndefined()
   })
 
+  it("treats a verdict that carries its own answer as explained", () => {
+    const combined = message("4", { diagnosis: diagnosis("anomaly"), answer })
+    expect(explanationOf([combined], combined)).toBe(combined)
+  })
+
   it("asks for acknowledgement only for warning reasons", () => {
     const draft = { urgency_reasons: ["failure_risk"] } as unknown as TicketDraft
     expect(needsAcknowledgement(draft)).toBe(false)
