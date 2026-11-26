@@ -74,6 +74,8 @@ def test_c4_fleet_summary_puts_high_priority_vehicles_in_quarantine(stand: TestC
     detail = stand.get("/api/v1/vehicles/T792HO98").json()
 
     assert statuses == {"normal": 25, "attention": 8, "quarantine": 17}
+    trend = next(v["recent_scores"] for v in vehicles if v["vehicle_id"] == "B418HK98")
+    assert trend == [0.33, 0.67, 0.9]
     assert (detail["fleet_status"], detail["fleet_reasons"]) == (
         "quarantine",
         ["failure_risk", "rising_score"],

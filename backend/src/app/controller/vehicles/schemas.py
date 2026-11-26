@@ -34,6 +34,7 @@ class VehicleSummary(BaseModel):
     latest_check: CheckSummary | None
     fleet_status: Literal["normal", "attention", "quarantine"]
     fleet_reasons: list[str]
+    recent_scores: list[float]
 
 
 class Verdict(BaseModel):

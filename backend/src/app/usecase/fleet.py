@@ -7,6 +7,7 @@ from app.domain.diagnosis import Diagnosis
 from app.domain.errors import NotFound
 from app.domain.fleet import engine_family
 from app.domain.fleet_status import FleetPosition, fleet_position
+from app.domain.ticket import TREND_WINDOW
 from app.usecase.diagnosis_records import diagnosis_from_record
 from app.usecase.dto import (
     CheckView,
@@ -26,6 +27,7 @@ class VehicleOverview:
     latest: CheckView | None
     fleet_status: str
     fleet_reasons: tuple[str, ...]
+    recent_scores: tuple[float, ...]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -37,6 +39,7 @@ class VehicleDetails:
     tickets: tuple[TicketRecord, ...]
     fleet_status: str
     fleet_reasons: tuple[str, ...]
+    recent_scores: tuple[float, ...]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -68,18 +71,22 @@ def _overview(vehicle: VehicleRecord, views: Sequence[CheckView]) -> VehicleOver
         latest=latest,
         fleet_status=position.status.value,
         fleet_reasons=tuple(reason.value for reason in position.reasons),
+        recent_scores=_scores(views)[-TREND_WINDOW:],
     )
 
 
 def _position(vehicle: VehicleRecord, views: Sequence[CheckView]) -> FleetPosition:
     record = views[-1].diagnosis if views else None
-    scores = [
+    diagnosis = None if record is None else diagnosis_from_record(vehicle.vehicle_id, record)
+    return fleet_position(diagnosis, _scores(views), vehicle.fuel)
+
+
+def _scores(views: Sequence[CheckView]) -> tuple[float, ...]:
+    return tuple(
         v.diagnosis.anomaly_score
         for v in views
         if v.diagnosis is not None and v.diagnosis.anomaly_score is not None
-    ]
-    diagnosis = None if record is None else diagnosis_from_record(vehicle.vehicle_id, record)
-    return fleet_position(diagnosis, scores, vehicle.fuel)
+    )
 
 
 class GetVehicle:
@@ -106,6 +113,7 @@ class GetVehicle:
             tickets=tuple(tickets),
             fleet_status=position.status.value,
             fleet_reasons=tuple(reason.value for reason in position.reasons),
+            recent_scores=_scores(checks)[-TREND_WINDOW:],
         )
 
 
