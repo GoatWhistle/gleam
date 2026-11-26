@@ -15,7 +15,7 @@ from app.usecase.fleet import VehicleDetails, VehicleOverview
 type Status = Literal["normal", "anomaly", "check_failed"]
 type Quality = Literal["good", "warning", "bad"]
 type Outcome = Literal["normal", "anomaly", "anomaly_low_confidence", "check_failed"]
-type Warning = Literal["noisy_recording", "low_confidence"]
+type Warning = Literal["noisy_recording", "low_confidence", "recheck_required"]
 
 
 class CheckSummary(BaseModel):
@@ -114,6 +114,7 @@ class DraftRequest(BaseModel):
 
 class SubmitRequest(BaseModel):
     draft_id: str = Field(min_length=1)
+    acknowledged_warning: bool = False
 
 
 class Ticket(BaseModel):

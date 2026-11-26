@@ -5,6 +5,7 @@ from app.domain.ticket import (
     Urgency,
     UrgencyReason,
     decide_urgency,
+    needs_acknowledgement,
     refusal,
     rising,
 )
@@ -91,9 +92,37 @@ def test_urgency_codes_match_the_maintenance_contract() -> None:
         (CONFIDENT, True, 1, 0, Refusal.NO_REFERENCES),
         (CONFIDENT, True, 2, 1, None),
         (NOISY, True, 1, 1, None),
+        (
+            Verdict(
+                Outcome.ANOMALY_LOW_CONFIDENCE,
+                (VerdictWarning.LOW_CONFIDENCE, VerdictWarning.RECHECK_REQUIRED),
+            ),
+            True,
+            1,
+            1,
+            Refusal.LOW_CONFIDENCE,
+        ),
     ],
 )
 def test_ticket_is_allowed_only_for_an_anomaly_with_an_instruction(
     verdict: Verdict | None, found: bool, operations: int, references: int, expected: Refusal | None
 ) -> None:
     assert refusal(verdict, found, operations, references) is expected
+
+
+def test_recheck_warning_is_not_an_urgency_reason() -> None:
+    verdict = Verdict(
+        Outcome.ANOMALY_LOW_CONFIDENCE,
+        (VerdictWarning.LOW_CONFIDENCE, VerdictWarning.RECHECK_REQUIRED),
+    )
+
+    assert decide_urgency("F04", verdict, [0.6]).reasons == (
+        UrgencyReason.ROUTINE_FAULT,
+        UrgencyReason.LOW_CONFIDENCE,
+    )
+
+
+def test_drafts_with_warnings_need_acknowledgement() -> None:
+    assert needs_acknowledgement(["routine_fault", "noisy_recording"])
+    assert needs_acknowledgement(["low_confidence"])
+    assert not needs_acknowledgement(["failure_risk", "rising_score"])

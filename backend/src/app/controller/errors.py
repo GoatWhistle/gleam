@@ -15,6 +15,7 @@ from app.domain.errors import (
     ServiceUnavailable,
     TicketRejected,
     UnknownEngine,
+    WarningNotAcknowledged,
 )
 from app.usecase.interface import Logger
 
@@ -26,6 +27,7 @@ STATUS_BY_ERROR: dict[type[DomainError], HTTPStatus] = {
     InvalidDiagnosis: HTTPStatus.BAD_GATEWAY,
     UnknownEngine: HTTPStatus.UNPROCESSABLE_ENTITY,
     TicketRejected: HTTPStatus.BAD_GATEWAY,
+    WarningNotAcknowledged: HTTPStatus.CONFLICT,
 }
 
 

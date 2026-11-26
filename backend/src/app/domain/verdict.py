@@ -4,6 +4,7 @@ from enum import StrEnum
 from app.domain.diagnosis import CheckStatus, Diagnosis, SignalQuality
 
 LOW_CONFIDENCE = 0.6
+TICKET_MIN_CONFIDENCE = 0.5
 
 
 class Outcome(StrEnum):
@@ -16,6 +17,7 @@ class Outcome(StrEnum):
 class VerdictWarning(StrEnum):
     NOISY_RECORDING = "noisy_recording"
     LOW_CONFIDENCE = "low_confidence"
+    RECHECK_REQUIRED = "recheck_required"
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,4 +53,6 @@ def _warnings(diagnosis: Diagnosis) -> tuple[VerdictWarning, ...]:
         found.append(VerdictWarning.NOISY_RECORDING)
     if diagnosis.confidence is None or diagnosis.confidence < LOW_CONFIDENCE:
         found.append(VerdictWarning.LOW_CONFIDENCE)
+    if diagnosis.confidence is None or diagnosis.confidence < TICKET_MIN_CONFIDENCE:
+        found.append(VerdictWarning.RECHECK_REQUIRED)
     return tuple(found)

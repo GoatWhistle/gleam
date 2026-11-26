@@ -80,7 +80,7 @@ def test_noisy_low_confidence_anomaly_carries_both_warnings() -> None:
     saved = next(iter(store.fleet.messages.values()))
     assert saved.verdict is not None
     assert saved.verdict.outcome == "anomaly_low_confidence"
-    assert saved.verdict.warnings == ("noisy_recording", "low_confidence")
+    assert saved.verdict.warnings == ("noisy_recording", "low_confidence", "recheck_required")
 
 
 def test_check_of_another_vehicle_is_not_found_and_nothing_is_stored() -> None:

@@ -3,10 +3,10 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from app.domain.answer import valid_indices
-from app.domain.errors import ModelFailure, NotFound
+from app.domain.errors import ModelFailure, NotFound, WarningNotAcknowledged
 from app.domain.fleet import engine_family
 from app.domain.inference import JsonSchema, StructuredRequest
-from app.domain.ticket import Refusal, decide_urgency, refusal
+from app.domain.ticket import Refusal, decide_urgency, needs_acknowledgement, refusal
 from app.domain.verdict import Verdict, verdict_for
 from app.usecase.agent_prompts import SYSTEM, render_diagnosis, render_passages, render_vehicle
 from app.usecase.diagnosis_records import diagnosis_from_record, verdict_record
@@ -166,7 +166,9 @@ class SubmitTicket:
         self._clock = clock
         self._ids = ids
 
-    async def __call__(self, vehicle_id: str, draft_id: str) -> TicketRecord:
+    async def __call__(
+        self, vehicle_id: str, draft_id: str, acknowledged_warning: bool = False
+    ) -> TicketRecord:
         async with self._uow() as uow:
             draft = await uow.tickets.get_draft(draft_id)
             if draft is None or draft.vehicle_id != vehicle_id:
@@ -174,6 +176,8 @@ class SubmitTicket:
             existing = await uow.tickets.ticket_for_draft(draft_id)
         if existing is not None:
             return existing
+        if needs_acknowledgement(draft.urgency_reasons) and not acknowledged_warning:
+            raise WarningNotAcknowledged()
         ticket_id = await self._maintenance.create_ticket(draft)
         record = TicketRecord(
             id=self._ids(),

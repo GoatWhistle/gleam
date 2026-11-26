@@ -114,7 +114,7 @@ def test_diagnosis_button_returns_the_verdict_message() -> None:
     assert body["role"] == "gleam"
     assert body["diagnosis"]["verdict"] == {
         "outcome": "anomaly_low_confidence",
-        "warnings": ["noisy_recording", "low_confidence"],
+        "warnings": ["noisy_recording", "low_confidence", "recheck_required"],
     }
     assert body["tools"] == [
         {"tool": "get_diagnosis", "summary": "S-1: anomaly F01"},

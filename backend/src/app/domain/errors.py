@@ -66,3 +66,8 @@ class MaintenanceUnavailable(ServiceUnavailable):
 class TicketRejected(DomainError):
     code = "ticket_rejected"
     message = "Maintenance system rejected the ticket"
+
+
+class WarningNotAcknowledged(DomainError):
+    code = "warning_not_acknowledged"
+    message = "The mechanic must confirm the warning before the ticket is sent"

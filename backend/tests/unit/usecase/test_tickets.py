@@ -7,7 +7,7 @@ import pytest
 from agent_fakes import VALVES, ScriptedLanguage, garage, search
 
 from app.domain.diagnosis import CheckStatus, Diagnosis, SignalQuality
-from app.domain.errors import NotFound
+from app.domain.errors import NotFound, WarningNotAcknowledged
 from app.domain.ticket import Refusal
 from app.repository.memory.uow import MemoryStore, MemoryUnitOfWork
 from app.usecase.dto import TicketDraftRecord
@@ -160,3 +160,30 @@ def test_draft_of_another_vehicle_is_not_found() -> None:
 
     with pytest.raises(NotFound):
         asyncio.run(submit("M333YK47", outcome.draft.id))
+
+
+def test_check_below_the_threshold_is_refused() -> None:
+    store = with_diagnosis(replace(VALVES, confidence=0.48, signal_quality=SignalQuality.WARNING))
+
+    assert draft_for(store).refusal is Refusal.LOW_CONFIDENCE
+
+
+def test_draft_with_a_warning_needs_the_mechanics_confirmation() -> None:
+    store = with_diagnosis(replace(VALVES, confidence=0.55, signal_quality=SignalQuality.WARNING))
+    outcome = draft_for(store)
+    assert outcome.draft is not None
+    assert "noisy_recording" in outcome.draft.urgency_reasons
+    maintenance = CountingMaintenance()
+    submit = SubmitTicket(
+        lambda: MemoryUnitOfWork(store),
+        maintenance,
+        lambda: NOW,
+        lambda: "00000000-0000-4000-8000-000000000201",
+    )
+
+    with pytest.raises(WarningNotAcknowledged):
+        asyncio.run(submit("B418HK98", outcome.draft.id))
+    assert maintenance.sent == []
+
+    ticket = asyncio.run(submit("B418HK98", outcome.draft.id, acknowledged_warning=True))
+    assert ticket.ticket_id == "TKT-0001"

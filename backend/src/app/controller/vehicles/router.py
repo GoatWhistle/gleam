@@ -98,9 +98,11 @@ async def draft_ticket(vehicle_id: str, body: DraftRequest, use_cases: UseCases)
     response_model=Ticket,
     responses={
         404: {"model": ErrorResponse},
+        409: {"model": ErrorResponse},
         502: {"model": ErrorResponse},
         503: {"model": ErrorResponse},
     },
 )
 async def submit_ticket(vehicle_id: str, body: SubmitRequest, use_cases: UseCases) -> Ticket:
-    return ticket_out(await use_cases.submit_ticket(vehicle_id, body.draft_id))
+    ticket = await use_cases.submit_ticket(vehicle_id, body.draft_id, body.acknowledged_warning)
+    return ticket_out(ticket)

@@ -70,7 +70,11 @@ def test_confident_clean_anomaly_is_plain_anomaly() -> None:
         (
             SignalQuality.WARNING,
             0.48,
-            (VerdictWarning.NOISY_RECORDING, VerdictWarning.LOW_CONFIDENCE),
+            (
+                VerdictWarning.NOISY_RECORDING,
+                VerdictWarning.LOW_CONFIDENCE,
+                VerdictWarning.RECHECK_REQUIRED,
+            ),
         ),
     ],
 )
@@ -105,3 +109,29 @@ def test_customer_fleet_outcomes_match_the_control_cases() -> None:
         Outcome.ANOMALY_LOW_CONFIDENCE: 17,
         Outcome.CHECK_FAILED: 15,
     }
+
+
+def test_confidence_below_half_requires_a_recheck() -> None:
+    assert (
+        VerdictWarning.RECHECK_REQUIRED
+        in verdict_for(make(CheckStatus.ANOMALY, SignalQuality.GOOD, 0.49)).warnings
+    )
+    assert (
+        VerdictWarning.RECHECK_REQUIRED
+        not in verdict_for(make(CheckStatus.ANOMALY, SignalQuality.GOOD, 0.5)).warnings
+    )
+
+
+def test_three_customer_checks_fall_below_the_ticket_threshold() -> None:
+    fleet = json.loads(FLEET.read_text(encoding="utf-8"))
+    recheck = []
+    for vehicle in fleet["vehicles"]:
+        for check in vehicle["sessions"]:
+            fields = {key: check[key] for key in Diagnosis.__dataclass_fields__}
+            fields["status"] = CheckStatus(fields["status"])
+            fields["signal_quality"] = SignalQuality(fields["signal_quality"])
+            verdict = verdict_for(Diagnosis(**fields))
+            if verdict.is_anomaly and VerdictWarning.RECHECK_REQUIRED in verdict.warnings:
+                recheck.append(check["session_id"])
+
+    assert recheck == ["S-0103", "S-0117", "S-0158"]

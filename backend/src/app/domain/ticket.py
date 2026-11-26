@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import IntEnum, StrEnum
 
-from app.domain.verdict import Outcome, Verdict
+from app.domain.verdict import Outcome, Verdict, VerdictWarning
 
 HIGH_RISK = frozenset({"F02", "F03", "F08", "F09", "F14"})
 RISE = 0.1
@@ -31,6 +31,7 @@ class Refusal(StrEnum):
     NO_DIAGNOSIS = "no_diagnosis"
     CHECK_FAILED = "check_failed"
     NOT_ANOMALY = "not_anomaly"
+    LOW_CONFIDENCE = "low_confidence"
     NO_INSTRUCTION = "no_instruction"
     NO_REFERENCES = "no_references"
 
@@ -50,7 +51,11 @@ def decide_urgency(code: str, verdict: Verdict, scores: Sequence[float]) -> Urge
         reasons.append(UrgencyReason.RISING_SCORE)
     if verdict.outcome is Outcome.ANOMALY_LOW_CONFIDENCE:
         level = Urgency(max(min(level - 1, Urgency.MEDIUM), Urgency.LOW))
-        reasons.extend(UrgencyReason(warning.value) for warning in verdict.warnings)
+        reasons.extend(
+            UrgencyReason(warning.value)
+            for warning in verdict.warnings
+            if warning in (VerdictWarning.NOISY_RECORDING, VerdictWarning.LOW_CONFIDENCE)
+        )
     return UrgencyDecision(level, tuple(reasons))
 
 
@@ -68,8 +73,19 @@ def refusal(
         return Refusal.CHECK_FAILED
     if not verdict.is_anomaly:
         return Refusal.NOT_ANOMALY
+    if VerdictWarning.RECHECK_REQUIRED in verdict.warnings:
+        return Refusal.LOW_CONFIDENCE
     if not instruction_found:
         return Refusal.NO_INSTRUCTION
     if operations == 0 or references == 0:
         return Refusal.NO_REFERENCES
     return None
+
+
+WARNING_REASONS = frozenset(
+    {UrgencyReason.NOISY_RECORDING.value, UrgencyReason.LOW_CONFIDENCE.value}
+)
+
+
+def needs_acknowledgement(urgency_reasons: Sequence[str]) -> bool:
+    return any(reason in WARNING_REASONS for reason in urgency_reasons)
