@@ -10,6 +10,15 @@ export {
 export { CheckStatus } from "./check-status/check-status"
 export { FaultCode } from "./fault-code/fault-code"
 export {
+  FLEET_STATUS_ICON,
+  FLEET_STATUS_LABEL,
+  FLEET_STATUS_MEANING,
+  FLEET_STATUS_TONE,
+  FLEET_STATUSES,
+  type FleetStatus,
+} from "./fleet-status"
+export { FleetStatusBadge } from "./fleet-status-badge/fleet-status-badge"
+export {
   needsAcknowledgement,
   type RefusalReason,
   refusalText,

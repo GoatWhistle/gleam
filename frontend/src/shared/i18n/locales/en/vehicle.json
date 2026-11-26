@@ -99,5 +99,18 @@
     "rising_score": "The anomaly score rises from check to check",
     "noisy_recording": "Noisy recording, priority lowered",
     "low_confidence": "Low model confidence, priority lowered"
+  },
+  "fleet": {
+    "label": "Fleet status",
+    "status": {
+      "quarantine": "Quarantine",
+      "attention": "Needs attention",
+      "normal": "Normal"
+    },
+    "meaning": {
+      "quarantine": "Defect inspection before the next trip",
+      "attention": "Record again or inspect on site",
+      "normal": "Latest check found no anomaly"
+    }
   }
 }

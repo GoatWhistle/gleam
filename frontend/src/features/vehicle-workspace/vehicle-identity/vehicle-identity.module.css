@@ -18,6 +18,17 @@
   overflow-wrap: anywhere;
 }
 
+.position {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-12);
+}
+
+.status {
+  display: inline-flex;
+}
+
 .plate {
   composes: monoText from "../../../shared/styles/compose.module.css";
   font-size: var(--font-size-body);
