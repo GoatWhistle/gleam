@@ -51,3 +51,8 @@ class ServiceUnavailable(DomainError):
 class DiagnosticsUnavailable(ServiceUnavailable):
     code = "diagnostics_unavailable"
     message = "Diagnostics service unavailable"
+
+
+class IndexNotReady(ServiceUnavailable):
+    code = "index_not_ready"
+    message = "Manual index is not built for the configured embedding model"

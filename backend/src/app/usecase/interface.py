@@ -4,13 +4,20 @@ from typing import Protocol, Self
 from app.domain.decision import Decision, DecisionRequest
 from app.domain.diagnosis import Diagnosis
 from app.domain.inference import Completion, StructuredRequest, Vector
+from app.domain.manual import SearchMode
 from app.usecase.dto import (
     CheckRecord,
     CheckView,
     DiagnosisRecord,
     FaultTypeRecord,
     FleetSnapshot,
+    IndexMetaRecord,
+    ManualRecord,
+    ManualSource,
+    ManualSourcePage,
     MessageRecord,
+    PassageHit,
+    PassageRecord,
     VehicleRecord,
 )
 
@@ -69,12 +76,30 @@ class ConversationRepository(Protocol):
     async def list_for_vehicle(self, vehicle_id: str) -> list[MessageRecord]: ...
 
 
+class PassageIndex(Protocol):
+    async def replace(
+        self,
+        manuals: Sequence[ManualRecord],
+        passages: Sequence[PassageRecord],
+        meta: IndexMetaRecord,
+    ) -> None: ...
+
+    async def meta(self) -> IndexMetaRecord | None: ...
+
+    async def search(
+        self, family: str, query: str, vector: Sequence[float], mode: SearchMode, limit: int
+    ) -> list[PassageHit]: ...
+
+
 class UnitOfWork(Protocol):
     @property
     def fleet(self) -> FleetRepository: ...
 
     @property
     def conversations(self) -> ConversationRepository: ...
+
+    @property
+    def passages(self) -> PassageIndex: ...
 
     async def __aenter__(self) -> Self: ...
 
@@ -94,3 +119,9 @@ class DiagnosticsService(Protocol):
     async def diagnose(self, vehicle_id: str, session_id: str) -> Diagnosis: ...
 
     async def aclose(self) -> None: ...
+
+
+class ManualLibrary(Protocol):
+    async def manuals(self) -> list[ManualSource]: ...
+
+    async def pages(self, slug: str) -> list[ManualSourcePage]: ...

@@ -1,10 +1,17 @@
 import re
 from dataclasses import dataclass
+from enum import StrEnum
 
 from app.domain.fleet import EngineFamily
 
 CHUNK_SIZE = 900
 CHUNK_OVERLAP = 150
+
+
+class SearchMode(StrEnum):
+    LEXICAL = "lexical"
+    SEMANTIC = "semantic"
+    HYBRID = "hybrid"
 
 
 @dataclass(frozen=True, slots=True)

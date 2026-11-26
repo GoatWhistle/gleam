@@ -6,7 +6,10 @@ from app.usecase.dto import (
     CheckView,
     DiagnosisRecord,
     FaultTypeRecord,
+    IndexMetaRecord,
+    ManualRecord,
     MessageRecord,
+    PassageRecord,
     VehicleRecord,
 )
 
@@ -18,6 +21,9 @@ class FleetState:
     checks: dict[str, CheckRecord] = field(default_factory=dict)
     diagnoses: dict[str, DiagnosisRecord] = field(default_factory=dict)
     messages: dict[str, MessageRecord] = field(default_factory=dict)
+    manuals: dict[str, ManualRecord] = field(default_factory=dict)
+    passages: list[PassageRecord] = field(default_factory=list)
+    index_meta: IndexMetaRecord | None = None
 
     def copy(self) -> "FleetState":
         return FleetState(
@@ -26,6 +32,9 @@ class FleetState:
             dict(self.checks),
             dict(self.diagnoses),
             dict(self.messages),
+            dict(self.manuals),
+            list(self.passages),
+            self.index_meta,
         )
 
 

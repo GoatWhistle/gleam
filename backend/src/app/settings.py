@@ -8,6 +8,9 @@ DATABASE_URL = "postgres://app:app@127.0.0.1:5432/app?sslmode=disable"
 MOCK_ML_URL = "http://127.0.0.1:8001"
 FLEET_PATH = "../external/neurodvs-mock/data/vehicles.json"
 FAULT_TYPES_PATH = "../external/neurodvs-mock/data/fault_types.json"
+MANUALS_DIR = "../data/manuals"
+OLLAMA_URL = "http://127.0.0.1:11434"
+EMBEDDING_MODEL = "bge-m3"
 
 
 class DecisionProvider(StrEnum):
@@ -37,6 +40,9 @@ class Settings:
     mock_ml_timeout_s: float = 10.0
     fleet_path: str = FLEET_PATH
     fault_types_path: str = FAULT_TYPES_PATH
+    manuals_dir: str = MANUALS_DIR
+    ollama_url: str = OLLAMA_URL
+    embedding_model: str = EMBEDDING_MODEL
 
 
 def load_settings(env: Mapping[str, str]) -> Settings:
@@ -53,6 +59,9 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         mock_ml_timeout_s=_positive(env, "MOCK_ML_TIMEOUT_S", 10.0),
         fleet_path=env.get("FLEET_PATH") or FLEET_PATH,
         fault_types_path=env.get("FAULT_TYPES_PATH") or FAULT_TYPES_PATH,
+        manuals_dir=env.get("MANUALS_DIR") or MANUALS_DIR,
+        ollama_url=env.get("OLLAMA_URL") or OLLAMA_URL,
+        embedding_model=env.get("EMBEDDING_MODEL") or EMBEDDING_MODEL,
     )
 
 

@@ -1,9 +1,21 @@
 import asyncio
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 
-from app.usecase.dto import CheckRecord, FaultTypeRecord, FleetSnapshot, RegistryVehicle
+from app.usecase.dto import (
+    CheckRecord,
+    FaultTypeRecord,
+    FleetSnapshot,
+    ManualSource,
+    ManualSourcePage,
+    RegistryVehicle,
+)
+
+PAGE_HEADING = re.compile(r"^## Страница PDF (\d+)$", re.MULTILINE)
+OCR_NOTE = "распознан OCR"
+FIGURE_NOTES = ("OCR не нашёл", "OCR не выполнялся")
 
 
 class FleetRegistryFile:
@@ -46,3 +58,50 @@ class FleetRegistryFile:
                 FaultTypeRecord(code=item["code"], title=item["title"]) for item in fault_types
             ),
         )
+
+
+class ManualLibraryFile:
+    def __init__(self, manuals_dir: Path) -> None:
+        self._dir = manuals_dir
+
+    async def manuals(self) -> list[ManualSource]:
+        return await asyncio.to_thread(self._read_manifest)
+
+    async def pages(self, slug: str) -> list[ManualSourcePage]:
+        return await asyncio.to_thread(self._read_pages, slug)
+
+    def _read_manifest(self) -> list[ManualSource]:
+        manifest = json.loads((self._dir / "manifest.json").read_text(encoding="utf-8"))
+        return [
+            ManualSource(
+                slug=item["slug"],
+                designation=item["designation"],
+                title=item["title"],
+                engines=tuple(item["engines"]),
+                pdf=item["pdf"],
+                sha256=item["sha256"],
+                pages=item["pages"],
+            )
+            for item in manifest["manuals"]
+        ]
+
+    def _read_pages(self, slug: str) -> list[ManualSourcePage]:
+        text = (self._dir / f"{slug}.md").read_text(encoding="utf-8")
+        parts = PAGE_HEADING.split(text)
+        pages = []
+        for index in range(1, len(parts), 2):
+            body = parts[index + 1].strip()
+            first, _, rest = body.partition("\n")
+            note = first if first.startswith("_") and first.endswith("_") else ""
+            if note:
+                body = rest.strip()
+            pages.append(
+                ManualSourcePage(
+                    slug=slug,
+                    pdf_page=int(parts[index]),
+                    text=body,
+                    ocr=OCR_NOTE in note,
+                    figure=any(marker in note for marker in FIGURE_NOTES),
+                )
+            )
+        return pages

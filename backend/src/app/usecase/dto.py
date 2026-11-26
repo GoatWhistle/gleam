@@ -99,3 +99,64 @@ class MessageRecord:
     tools: tuple[ToolCallRecord, ...]
     mode: str | None
     created_at: datetime
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ManualSource:
+    slug: str
+    designation: str
+    title: str
+    engines: tuple[str, ...]
+    pdf: str
+    sha256: str
+    pages: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ManualSourcePage:
+    slug: str
+    pdf_page: int
+    text: str
+    ocr: bool
+    figure: bool
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ManualRecord:
+    slug: str
+    designation: str
+    title: str
+    engine_family: str
+    pdf: str
+    sha256: str
+    pages: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class PassageRecord:
+    slug: str
+    engine_family: str
+    pdf_page: int
+    ord: int
+    text: str
+    ocr: bool
+    embedding: tuple[float, ...]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class IndexMetaRecord:
+    embedding_model: str
+    dimensions: int
+    passages: int
+    built_at: datetime
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class PassageHit:
+    slug: str
+    designation: str
+    engine_family: str
+    pdf_page: int
+    text: str
+    ocr: bool
+    score: float

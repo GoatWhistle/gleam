@@ -5,6 +5,7 @@ from psycopg_pool import AsyncConnectionPool
 
 from app.repository.postgres.conversations import PostgresConversationRepository
 from app.repository.postgres.fleet import PostgresFleetRepository
+from app.repository.postgres.passages import PostgresPassageIndex
 
 
 class PostgresUnitOfWork:
@@ -13,6 +14,7 @@ class PostgresUnitOfWork:
         self._connection: AsyncConnection | None = None
         self._fleet: PostgresFleetRepository | None = None
         self._conversations: PostgresConversationRepository | None = None
+        self._passages: PostgresPassageIndex | None = None
         self._committed = False
 
     @property
@@ -27,10 +29,17 @@ class PostgresUnitOfWork:
             raise RuntimeError("Unit of work is not open")
         return self._conversations
 
+    @property
+    def passages(self) -> PostgresPassageIndex:
+        if self._passages is None:
+            raise RuntimeError("Unit of work is not open")
+        return self._passages
+
     async def __aenter__(self) -> Self:
         self._connection = await self._pool.getconn()
         self._fleet = PostgresFleetRepository(self._connection)
         self._conversations = PostgresConversationRepository(self._connection)
+        self._passages = PostgresPassageIndex(self._connection)
         return self
 
     async def __aexit__(self, *exc: object) -> None:
@@ -38,6 +47,7 @@ class PostgresUnitOfWork:
         self._connection = None
         self._fleet = None
         self._conversations = None
+        self._passages = None
         if connection is None:
             return
         try:
