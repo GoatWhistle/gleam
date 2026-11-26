@@ -8,13 +8,20 @@ import styles from "./app-header.module.css"
 
 const sections = [
   { to: "/", key: "garage", icon: "vehicle" },
+  { to: "/fleet", key: "fleet", icon: "fleet" },
   { to: "/inspection", key: "inspection", icon: "camera" },
 ] as const
+
+function activeSection(pathname: string): string {
+  if (pathname === "/fleet") return "/fleet"
+  if (pathname === "/inspection" || pathname.endsWith("/camera")) return "/inspection"
+  return "/"
+}
 
 export function AppHeader() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
-  const active = pathname === "/inspection" || pathname.endsWith("/camera") ? "/inspection" : "/"
+  const active = activeSection(pathname)
   return (
     <header className={styles.header}>
       <Link to="/" viewTransition className={styles.brand} aria-label={t("common:app.name")}>

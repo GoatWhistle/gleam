@@ -13,6 +13,7 @@ export const router = createBrowserRouter([
     hydrateFallbackElement: <RouteFallback />,
     children: [
       { index: true, lazy: lazyPage(() => import("@/pages/home/home-page"), "HomePage") },
+      { path: "fleet", lazy: lazyPage(() => import("@/pages/fleet/fleet-page"), "FleetPage") },
       { path: "inspection", lazy: inspection },
       {
         path: "vehicles/:vehicleId",

@@ -39,6 +39,9 @@ export function NotFoundRecovery() {
         <ButtonLink to="/" variant="secondary" icon="vehicle">
           {t("common:shell.garage")}
         </ButtonLink>
+        <ButtonLink to="/fleet" variant="secondary" icon="fleet">
+          {t("common:shell.fleet")}
+        </ButtonLink>
         <ButtonLink to="/inspection" variant="secondary" icon="camera">
           {t("common:shell.inspection")}
         </ButtonLink>

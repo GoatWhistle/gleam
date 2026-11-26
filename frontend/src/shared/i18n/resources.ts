@@ -1,6 +1,7 @@
 import type { Locale } from "./locale"
 import enCommon from "./locales/en/common.json"
 import enErrors from "./locales/en/errors.json"
+import enFleet from "./locales/en/fleet.json"
 import enHealth from "./locales/en/health.json"
 import enHistory from "./locales/en/history.json"
 import enHome from "./locales/en/home.json"
@@ -11,6 +12,7 @@ import enVehicle from "./locales/en/vehicle.json"
 import enWorkspace from "./locales/en/workspace.json"
 import ruCommon from "./locales/ru/common.json"
 import ruErrors from "./locales/ru/errors.json"
+import ruFleet from "./locales/ru/fleet.json"
 import ruHealth from "./locales/ru/health.json"
 import ruHistory from "./locales/ru/history.json"
 import ruHome from "./locales/ru/home.json"
@@ -23,6 +25,7 @@ import ruWorkspace from "./locales/ru/workspace.json"
 export const NAMESPACES = [
   "common",
   "errors",
+  "fleet",
   "health",
   "history",
   "home",
@@ -40,6 +43,7 @@ export const DEFAULT_NAMESPACE: Namespace = "common"
 const en = {
   common: enCommon,
   errors: enErrors,
+  fleet: enFleet,
   health: enHealth,
   history: enHistory,
   home: enHome,
@@ -53,6 +57,7 @@ const en = {
 const ru = {
   common: ruCommon,
   errors: ruErrors,
+  fleet: ruFleet,
   health: ruHealth,
   history: ruHistory,
   home: ruHome,

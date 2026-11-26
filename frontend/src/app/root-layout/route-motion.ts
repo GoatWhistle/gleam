@@ -1,6 +1,7 @@
 import { matchPath } from "react-router"
 
 const LAYERS = new Set(["order"])
+const LISTS = new Set(["/", "/fleet"])
 
 interface WorkspaceRoute {
   readonly vehicleId?: string | undefined
@@ -20,8 +21,8 @@ export function routeMotion(previous: string, next: string) {
   const target = workspaceRoute(next)
   if (next === "/inspection" || target?.panel === "camera") return "present"
   if (previous === "/inspection" || origin?.panel === "camera") return "dismiss"
-  if (previous === "/" && target) return "push"
-  if (origin && next === "/") return "pop"
+  if (LISTS.has(previous) && target) return "push"
+  if (origin && LISTS.has(next)) return "pop"
   if (origin && target && origin.vehicleId === target.vehicleId) {
     if (isLayer(origin) !== isLayer(target)) return "instant"
   }

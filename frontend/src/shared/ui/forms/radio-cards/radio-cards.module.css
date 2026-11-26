@@ -57,3 +57,9 @@
     overflow-x: visible;
   }
 }
+
+.grid {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--term-min)), 1fr));
+  overflow-x: visible;
+}
