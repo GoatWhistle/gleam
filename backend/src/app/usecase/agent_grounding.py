@@ -21,6 +21,7 @@ NO_CONFLICT = re.compile(
     r"^\s*(?:\w+\s+){0,1}противоречи\w*[^.:!?]*?\bнет\b[^.:!?]*[.:!?]?\s*", re.IGNORECASE
 )
 GROUNDED = ("observations", "checks", "repair", "conflicts")
+ADJACENT_PAGES = re.compile(r"(с\. \d+)\)\s*\((?=[^()]*, с\. \d+\))")
 BAN_SECTIONS = ("observations", "hypotheses", "checks", "repair", "conflicts")
 REMOVED_NOTE = (
     "Из ответа убраны утверждения с числами, которых нет на найденных страницах руководства."
@@ -119,7 +120,8 @@ def page_markers(text: str, passages: Sequence[PassageHit]) -> str:
         inside = before.count("(") > before.count(")")
         parts.append(page if inside else f"({page})")
     parts.append(text[last:])
-    return re.sub(r"\s+([,.;)])", r"\1", "".join(parts)).strip()
+    joined = re.sub(r"\s+([,.;)])", r"\1", "".join(parts)).strip()
+    return ADJACENT_PAGES.sub(r"\1; ", joined)
 
 
 def _insufficient(limitations: str, removed: tuple[str, ...] = ()) -> AnswerRecord:

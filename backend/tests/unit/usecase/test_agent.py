@@ -362,3 +362,15 @@ def test_limitations_mentioning_a_ban_do_not_flag_one() -> None:
     )
 
     assert result.answer.unsupported_ban is False
+
+
+def test_adjacent_page_references_share_one_bracket() -> None:
+    result, _ = reply(
+        [
+            {"action": "search_manual", "query": "коренные подшипники зазор клапанов"},
+            answering([1, 2], checks="Момент 421-461 Н*м [1][2]."),
+        ]
+    )
+
+    assert ")(" not in result.answer.checks
+    assert "; yamz-236m2-rk РК, с. " in result.answer.checks
