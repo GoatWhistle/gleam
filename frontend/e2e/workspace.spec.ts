@@ -1,4 +1,6 @@
 import { expect, type Page, test } from "@playwright/test"
+import common from "../src/shared/i18n/locales/en/common.json" with { type: "json" }
+import fleet from "../src/shared/i18n/locales/en/fleet.json" with { type: "json" }
 import history from "../src/shared/i18n/locales/en/history.json" with { type: "json" }
 import home from "../src/shared/i18n/locales/en/home.json" with { type: "json" }
 import vehicle from "../src/shared/i18n/locales/en/vehicle.json" with { type: "json" }
@@ -26,6 +28,36 @@ test("the garage lists the fleet with anomalies first and filters by status", as
   await page.getByRole("radio", { name: new RegExp(`^${home.filter.failed}`) }).check()
   await expect(list.getByRole("listitem")).toHaveCount(2)
   await expect(list.getByRole("listitem").first()).toContainText(vehicle.check.state.check_failed)
+})
+
+test("the fleet mode shows quarantine first and opens the priority vehicle history", async ({
+  page,
+}) => {
+  await page.goto("/")
+  await page.getByRole("link", { name: common.shell.fleet }).click()
+  await expect(page).toHaveURL(/\/fleet$/)
+  const list = page.getByRole("list", { name: fleet.list })
+  await expect(list.getByRole("listitem")).toHaveCount(50)
+  await expect(list.getByRole("listitem").first()).toContainText(vehicle.fleet.status.quarantine)
+  const quarantine = page.getByRole("radio", {
+    name: new RegExp(`^${vehicle.fleet.status.quarantine}`),
+  })
+  await expect(quarantine).toHaveAccessibleName(/\b17\b/)
+  await quarantine.check()
+  await expect(list.getByRole("listitem")).toHaveCount(17)
+  const first = list.getByRole("listitem").first().getByRole("link")
+  const href = (await first.getAttribute("href")) ?? ""
+  expect(href).toMatch(/^\/vehicles\/[^/]+\/checks$/)
+  await first.click()
+  await expect(page).toHaveURL(new RegExp(`${href}$`))
+  await expect(page.getByText(history.chart.title, { exact: true }).first()).toBeVisible()
+  await expect(page.locator("#main header").first()).toContainText(vehicle.fleet.status.quarantine)
+  await page.goBack()
+  await expect(page).toHaveURL(/\/fleet$/)
+  await expect(list.getByRole("listitem")).toHaveCount(17)
+  await expect(page.getByRole("radio", { checked: true })).toHaveAccessibleName(
+    new RegExp(`^${vehicle.fleet.status.quarantine}`),
+  )
 })
 
 test("a normal check returns its verdict without a ticket action", async ({ page }) => {
