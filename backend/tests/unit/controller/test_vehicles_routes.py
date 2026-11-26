@@ -5,6 +5,7 @@ from diagnosis_fakes import NOW, ScriptedDiagnostics, answer
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from fleet_repository_contract import check, diagnosis, vehicle
+from index_fakes import FakeEmbeddings
 
 from app.adapter.log.stdlib import StdlibLogger
 from app.controller.errors import ErrorHandlers
@@ -12,9 +13,13 @@ from app.controller.router import api_router_v1
 from app.controller.vehicles.router import VehicleUseCases
 from app.domain.diagnosis import CheckStatus, SignalQuality
 from app.repository.memory.uow import MemoryStore, MemoryUnitOfWork
+from app.usecase.agent import Agent
+from app.usecase.conversation import AnswerMessage
 from app.usecase.diagnosis import RunDiagnosis
 from app.usecase.dto import FaultTypeRecord
 from app.usecase.fleet import GetVehicle, ListVehicles
+from app.usecase.instructions import FindInstructions
+from app.usecase.manuals import SearchManual
 
 
 def client() -> TestClient:
@@ -29,15 +34,23 @@ def client() -> TestClient:
             await work.commit()
 
     asyncio.run(seed())
+    diagnostics = ScriptedDiagnostics(answer(CheckStatus.ANOMALY, SignalQuality.WARNING, 0.48))
+    manuals = SearchManual(lambda: MemoryUnitOfWork(store), FakeEmbeddings(), "bge-m3")
+    agent = Agent(None, "none", manuals, diagnostics)
     app = FastAPI()
     app.state.vehicles = VehicleUseCases(
         list_vehicles=ListVehicles(lambda: MemoryUnitOfWork(store)),
         get_vehicle=GetVehicle(lambda: MemoryUnitOfWork(store)),
         run_diagnosis=RunDiagnosis(
             lambda: MemoryUnitOfWork(store),
-            ScriptedDiagnostics(answer(CheckStatus.ANOMALY, SignalQuality.WARNING, 0.48)),
+            diagnostics,
+            agent,
+            FindInstructions(manuals),
             lambda: NOW,
             lambda: "00000000-0000-4000-8000-000000000001",
+        ),
+        answer_message=AnswerMessage(
+            lambda: MemoryUnitOfWork(store), agent, lambda: NOW, lambda: "m-1"
         ),
     )
     ErrorHandlers(StdlibLogger("test")).register(app)
@@ -88,7 +101,11 @@ def test_diagnosis_button_returns_the_verdict_message() -> None:
         "outcome": "anomaly_low_confidence",
         "warnings": ["noisy_recording", "low_confidence"],
     }
-    assert body["tools"] == [{"tool": "get_diagnosis", "summary": "S-1: anomaly F01"}]
+    assert body["tools"] == [
+        {"tool": "get_diagnosis", "summary": "S-1: anomaly F01"},
+        {"tool": "search_manual", "summary": "index_not_ready"},
+    ]
+    assert body["answer"] is None
     detail = api.get("/api/v1/vehicles/A1").json()
     assert [m["id"] for m in detail["messages"]] == [body["id"]]
 
@@ -97,3 +114,16 @@ def test_diagnosis_of_unknown_check_is_not_found() -> None:
     response = client().post("/api/v1/vehicles/A1/checks/S-9/diagnosis")
 
     assert response.status_code == 404
+
+
+def test_question_without_an_index_is_an_honest_error() -> None:
+    response = client().post("/api/v1/vehicles/A1/messages", json={"text": "Какой зазор?"})
+
+    assert response.status_code == 503
+    assert response.json()["code"] == "index_not_ready"
+
+
+def test_empty_question_is_rejected() -> None:
+    response = client().post("/api/v1/vehicles/A1/messages", json={"text": ""})
+
+    assert response.status_code == 422

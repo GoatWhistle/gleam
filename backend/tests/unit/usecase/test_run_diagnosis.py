@@ -2,13 +2,16 @@ import asyncio
 from itertools import count
 
 import pytest
+from agent_fakes import ScriptedLanguage, indexed_store, search
 from diagnosis_fakes import NOW, ScriptedDiagnostics, answer
 from fleet_repository_contract import check, vehicle
 
 from app.domain.diagnosis import CheckStatus, SignalQuality
 from app.domain.errors import DiagnosticsUnavailable, NotFound
 from app.repository.memory.uow import MemoryStore, MemoryUnitOfWork
+from app.usecase.agent import Agent
 from app.usecase.diagnosis import RunDiagnosis
+from app.usecase.instructions import FindInstructions
 
 
 def store_with_check() -> MemoryStore:
@@ -26,8 +29,15 @@ def store_with_check() -> MemoryStore:
 
 def run(store: MemoryStore, diagnostics: ScriptedDiagnostics, vehicle_id: str = "A1") -> object:
     ids = count(1)
+    manuals = search(indexed_store())
+    agent = Agent(ScriptedLanguage([]), "deepseek", manuals, diagnostics)
     use_case = RunDiagnosis(
-        lambda: MemoryUnitOfWork(store), diagnostics, lambda: NOW, lambda: f"m-{next(ids)}"
+        lambda: MemoryUnitOfWork(store),
+        diagnostics,
+        agent,
+        FindInstructions(manuals),
+        lambda: NOW,
+        lambda: f"m-{next(ids)}",
     )
     return asyncio.run(use_case(vehicle_id, "S-1"))
 
@@ -39,7 +49,7 @@ def test_anomaly_is_stored_with_its_verdict_and_tool_call() -> None:
     saved = list(store.fleet.messages.values())
     assert saved == [message]
     assert saved[0].verdict is not None and saved[0].verdict.outcome == "anomaly"
-    assert [t.tool for t in saved[0].tools] == ["get_diagnosis"]
+    assert saved[0].tools[0].tool == "get_diagnosis"
     assert saved[0].tools[0].summary == "S-1: anomaly F01"
     assert store.fleet.diagnoses["S-1"].anomaly_type == "F01"
 

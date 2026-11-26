@@ -11,6 +11,7 @@ from psycopg_pool import AsyncConnectionPool
 from app.adapter.decision.lexical import LexicalDecisionModel
 from app.adapter.decision.system_one import SystemOneModel
 from app.adapter.diagnostics.neurodvs_http import NeurodvsDiagnostics
+from app.adapter.embeddings.ollama import OllamaEmbeddings
 from app.adapter.llm.deepseek import DeepSeekModel
 from app.adapter.llm.ollama import OllamaChatModel
 from app.adapter.log.stdlib import StdlibLogger
@@ -19,9 +20,19 @@ from app.controller.router import api_router_v1
 from app.controller.vehicles.router import VehicleUseCases
 from app.repository.postgres.uow import PostgresUnitOfWork
 from app.settings import ConfigError, DecisionProvider, LanguageProvider, Settings, load_settings
+from app.usecase.agent import Agent
+from app.usecase.conversation import AnswerMessage
 from app.usecase.diagnosis import RunDiagnosis
 from app.usecase.fleet import GetVehicle, ListVehicles
-from app.usecase.interface import DecisionModel, DiagnosticsService, LanguageModel, Logger
+from app.usecase.instructions import FindInstructions
+from app.usecase.interface import (
+    DecisionModel,
+    DiagnosticsService,
+    Embeddings,
+    LanguageModel,
+    Logger,
+)
+from app.usecase.manuals import SearchManual
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,10 +42,12 @@ class Providers:
     logger: Logger
     pool: AsyncConnectionPool
     diagnostics: DiagnosticsService
+    embeddings: Embeddings
 
     async def aclose(self) -> None:
         await self.decision.aclose()
         await self.diagnostics.aclose()
+        await self.embeddings.aclose()
         if isinstance(self.language, DeepSeekModel | OllamaChatModel):
             await self.language.aclose()
         await self.pool.close()
@@ -91,6 +104,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     logger = StdlibLogger("app")
     pool = AsyncConnectionPool(config.database_url, min_size=1, max_size=10, open=False)
     diagnostics = NeurodvsDiagnostics(config.mock_ml_url, config.mock_ml_timeout_s)
+    embeddings = OllamaEmbeddings(config.ollama_url, config.embedding_model)
 
     def uow() -> PostgresUnitOfWork:
         return PostgresUnitOfWork(pool)
@@ -104,6 +118,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             logger=logger,
             pool=pool,
             diagnostics=diagnostics,
+            embeddings=embeddings,
         )
         app.state.providers = providers
         try:
@@ -112,10 +127,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await providers.aclose()
 
     app = FastAPI(title="app", lifespan=lifespan)
+    search = SearchManual(uow, embeddings, config.embedding_model)
+    agent = Agent(language, config.language_provider.value, search, diagnostics)
+    instructions = FindInstructions(search)
     app.state.vehicles = VehicleUseCases(
         list_vehicles=ListVehicles(uow),
         get_vehicle=GetVehicle(uow),
-        run_diagnosis=RunDiagnosis(uow, diagnostics, _now, _new_id),
+        run_diagnosis=RunDiagnosis(uow, diagnostics, agent, instructions, _now, _new_id),
+        answer_message=AnswerMessage(uow, agent, _now, _new_id),
     )
     ErrorHandlers(logger).register(app)
     app.include_router(api_router_v1)

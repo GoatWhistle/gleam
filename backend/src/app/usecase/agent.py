@@ -29,7 +29,7 @@ from app.usecase.agent_types import (
     claims_insufficient,
     empty_answer,
 )
-from app.usecase.diagnosis import tool_summary, verdict_record
+from app.usecase.diagnosis_records import tool_summary, verdict_record
 from app.usecase.dto import AnswerRecord, PassageHit, ToolCallRecord
 from app.usecase.fleet import diagnosis_record
 from app.usecase.instructions import InstructionLookup

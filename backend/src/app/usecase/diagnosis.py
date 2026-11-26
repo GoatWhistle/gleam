@@ -1,14 +1,16 @@
 from collections.abc import Callable
 from datetime import datetime
 
-from app.domain.diagnosis import CheckStatus, Diagnosis
-from app.domain.errors import NotFound
-from app.domain.verdict import Verdict, verdict_for
-from app.usecase.dto import MessageRecord, ToolCallRecord, VerdictRecord
+from app.domain.errors import IndexNotReady, NotFound
+from app.domain.fleet import engine_family
+from app.domain.verdict import verdict_for
+from app.usecase.agent import Agent
+from app.usecase.agent_types import AgentContext
+from app.usecase.diagnosis_records import GET_DIAGNOSIS, tool_summary, verdict_record
+from app.usecase.dto import AnswerRecord, CitationRecord, MessageRecord, ToolCallRecord
 from app.usecase.fleet import diagnosis_record
+from app.usecase.instructions import FindInstructions
 from app.usecase.interface import DiagnosticsService, UnitOfWorkFactory
-
-GET_DIAGNOSIS = "get_diagnosis"
 
 
 class RunDiagnosis:
@@ -16,23 +18,59 @@ class RunDiagnosis:
         self,
         uow: UnitOfWorkFactory,
         diagnostics: DiagnosticsService,
+        agent: Agent,
+        instructions: FindInstructions,
         clock: Callable[[], datetime],
         ids: Callable[[], str],
     ) -> None:
         self._uow = uow
         self._diagnostics = diagnostics
+        self._agent = agent
+        self._instructions = instructions
         self._clock = clock
         self._ids = ids
 
     async def __call__(self, vehicle_id: str, session_id: str) -> MessageRecord:
         async with self._uow() as uow:
-            if await uow.fleet.get_vehicle(vehicle_id) is None:
+            vehicle = await uow.fleet.get_vehicle(vehicle_id)
+            if vehicle is None:
                 raise NotFound(f"Vehicle {vehicle_id} not found")
             if await uow.fleet.get_check(vehicle_id, session_id) is None:
                 raise NotFound(f"Check {session_id} of vehicle {vehicle_id} not found")
+            checks = await uow.fleet.list_checks([vehicle_id])
+            history = await uow.conversations.list_for_vehicle(vehicle_id)
         diagnosis = await self._diagnostics.diagnose(vehicle_id, session_id)
-        now = self._clock()
-        record = diagnosis_record(diagnosis, now)
+        verdict = verdict_for(diagnosis)
+        record = diagnosis_record(diagnosis, self._clock())
+        tools = [ToolCallRecord(tool=GET_DIAGNOSIS, summary=tool_summary(diagnosis))]
+        answer: AnswerRecord | None = None
+        citations: tuple[CitationRecord, ...] = ()
+        mode = "none"
+        if verdict.is_anomaly and diagnosis.anomaly_type is not None:
+            family = engine_family(vehicle.engine_model)
+            context = AgentContext(
+                vehicle=vehicle,
+                family=family,
+                sessions=tuple(view.check.session_id for view in checks),
+                session_id=session_id,
+                diagnosis=record,
+                verdict=verdict_record(verdict),
+                history=tuple(history),
+            )
+            try:
+                lookup = await self._instructions(
+                    family,
+                    vehicle.fuel,
+                    diagnosis.anomaly_type,
+                    diagnosis.anomaly_title or "",
+                    diagnosis.description,
+                )
+                reply = await self._agent.explain(context, lookup)
+            except IndexNotReady:
+                tools.append(ToolCallRecord(tool="search_manual", summary="index_not_ready"))
+            else:
+                answer, citations, mode = reply.answer, reply.citations, reply.mode
+                tools.extend(reply.tools)
         message = MessageRecord(
             id=self._ids(),
             vehicle_id=vehicle_id,
@@ -40,28 +78,15 @@ class RunDiagnosis:
             role="gleam",
             text="",
             diagnosis=record,
-            verdict=verdict_record(verdict_for(diagnosis)),
-            answer=None,
-            citations=(),
-            tools=(ToolCallRecord(tool=GET_DIAGNOSIS, summary=tool_summary(diagnosis)),),
-            mode="none",
-            created_at=now,
+            verdict=verdict_record(verdict),
+            answer=answer,
+            citations=citations,
+            tools=tuple(tools),
+            mode=mode,
+            created_at=self._clock(),
         )
         async with self._uow() as uow:
             await uow.fleet.save_diagnosis(record)
             await uow.conversations.add(message)
             await uow.commit()
         return message
-
-
-def verdict_record(verdict: Verdict) -> VerdictRecord:
-    return VerdictRecord(
-        outcome=verdict.outcome.value, warnings=tuple(item.value for item in verdict.warnings)
-    )
-
-
-def tool_summary(diagnosis: Diagnosis) -> str:
-    summary = f"{diagnosis.session_id}: {diagnosis.status.value}"
-    if diagnosis.status is CheckStatus.ANOMALY and diagnosis.anomaly_type is not None:
-        summary += f" {diagnosis.anomaly_type}"
-    return summary

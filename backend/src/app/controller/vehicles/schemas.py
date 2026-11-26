@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.usecase.dto import CheckView, MessageRecord, VehicleRecord
 from app.usecase.fleet import VehicleDetails, VehicleOverview
@@ -60,6 +60,22 @@ class ToolCall(BaseModel):
     summary: str
 
 
+class Answer(BaseModel):
+    insufficient: bool
+    no_instruction: bool
+    observations: str
+    hypotheses: str
+    checks: str
+    repair: str
+    limitations: str
+    unsupported_numbers: list[str]
+
+
+class MessageInput(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+    session_id: str | None = None
+
+
 class Message(BaseModel):
     id: str
     role: Literal["technician", "gleam"]
@@ -67,6 +83,7 @@ class Message(BaseModel):
     created_at: datetime
     session_id: str | None
     diagnosis: DiagnosisOut | None
+    answer: Answer | None
     citations: list[Citation]
     tools: list[ToolCall]
     mode: Literal["deepseek", "ollama", "none"] | None
@@ -105,6 +122,18 @@ def message_out(message: MessageRecord, checked_at: datetime | None = None) -> M
             "created_at": message.created_at,
             "session_id": message.session_id,
             "diagnosis": diagnosis,
+            "answer": None
+            if message.answer is None
+            else {
+                "insufficient": message.answer.insufficient,
+                "no_instruction": message.answer.no_instruction,
+                "observations": message.answer.observations,
+                "hypotheses": message.answer.hypotheses,
+                "checks": message.answer.checks,
+                "repair": message.answer.repair,
+                "limitations": message.answer.limitations,
+                "unsupported_numbers": list(message.answer.unsupported_numbers),
+            },
             "citations": [
                 {
                     "manual": c.manual,

@@ -6,12 +6,14 @@ from fastapi import APIRouter, Depends, Request
 from app.controller.errors import ErrorResponse
 from app.controller.vehicles.schemas import (
     Message,
+    MessageInput,
     VehicleDetail,
     VehicleSummary,
     message_out,
     vehicle_detail,
     vehicle_summary,
 )
+from app.usecase.conversation import AnswerMessage
 from app.usecase.diagnosis import RunDiagnosis
 from app.usecase.fleet import GetVehicle, ListVehicles
 
@@ -23,6 +25,7 @@ class VehicleUseCases:
     list_vehicles: ListVehicles
     get_vehicle: GetVehicle
     run_diagnosis: RunDiagnosis
+    answer_message: AnswerMessage
 
 
 def vehicle_use_cases(request: Request) -> VehicleUseCases:
@@ -56,3 +59,13 @@ async def get_vehicle(vehicle_id: str, use_cases: UseCases) -> VehicleDetail:
 )
 async def run_diagnosis(vehicle_id: str, session_id: str, use_cases: UseCases) -> Message:
     return message_out(await use_cases.run_diagnosis(vehicle_id, session_id))
+
+
+@router.post(
+    "/vehicles/{vehicle_id}/messages",
+    response_model=Message,
+    responses={404: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
+)
+async def answer_message(vehicle_id: str, body: MessageInput, use_cases: UseCases) -> Message:
+    reply = await use_cases.answer_message(vehicle_id, body.text, body.session_id)
+    return message_out(reply)

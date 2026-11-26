@@ -97,6 +97,8 @@ services:
         condition: service_healthy
       mock-toir:
         condition: service_healthy
+      ollama:
+        condition: service_healthy
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     healthcheck:
