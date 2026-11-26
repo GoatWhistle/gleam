@@ -13,6 +13,7 @@ from app.usecase.conversation import AnswerMessage
 from app.usecase.diagnosis import RunDiagnosis
 from app.usecase.dto import MessageRecord
 from app.usecase.instructions import FindInstructions
+from app.usecase.tickets import DraftTicket
 
 
 def agent(store: MemoryStore, outputs: list[dict[str, object]]) -> Agent:
@@ -82,3 +83,32 @@ def test_anomaly_button_explains_the_verdict_from_an_instruction() -> None:
     assert [c.pdf_page for c in message.citations] == [43]
     assert [t.tool for t in message.tools] == ["get_diagnosis", "search_manual"]
     assert message.mode == "deepseek"
+
+
+def test_ticket_request_in_chat_creates_a_draft() -> None:
+    store = garage()
+    ids = count(1)
+    drafts = DraftTicket(
+        lambda: MemoryUnitOfWork(store),
+        FindInstructions(search(store)),
+        None,
+        lambda: NOW,
+        lambda: "00000000-0000-4000-8000-0000000000dd",
+    )
+    use_case = AnswerMessage(
+        lambda: MemoryUnitOfWork(store),
+        agent(store, [{"action": "create_ticket_draft"}]),
+        lambda: NOW,
+        lambda: f"m{next(ids)}",
+        drafts,
+    )
+
+    reply = asyncio.run(use_case("B418HK98", "Создай заявку на дефектовку"))
+
+    assert reply.ticket is not None
+    assert (reply.ticket.kind, reply.ticket.draft_id) == (
+        "draft",
+        "00000000-0000-4000-8000-0000000000dd",
+    )
+    assert reply.tools[-1].summary == "00000000-0000-4000-8000-0000000000dd"
+    assert list(store.fleet.drafts) == ["00000000-0000-4000-8000-0000000000dd"]

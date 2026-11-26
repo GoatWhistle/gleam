@@ -99,6 +99,13 @@ class AnswerRecord:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class TicketOutcomeRecord:
+    kind: str
+    draft_id: str | None
+    reason: str | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class MessageRecord:
     id: str
     vehicle_id: str
@@ -112,6 +119,7 @@ class MessageRecord:
     tools: tuple[ToolCallRecord, ...]
     mode: str | None
     created_at: datetime
+    ticket: TicketOutcomeRecord | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

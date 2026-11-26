@@ -12,22 +12,25 @@ from app.usecase.dto import (
     CitationRecord,
     DiagnosisRecord,
     MessageRecord,
+    TicketOutcomeRecord,
     ToolCallRecord,
     VerdictRecord,
 )
 
 ADD_MESSAGE = """
 INSERT INTO messages (
-    id, vehicle_id, session_id, role, text, diagnosis, answer, citations, tools, mode, created_at
+    id, vehicle_id, session_id, role, text, diagnosis, answer, citations, tools, mode, created_at,
+    ticket
 ) VALUES (
     %(id)s, %(vehicle_id)s, %(session_id)s, %(role)s, %(text)s, %(diagnosis)s, %(answer)s,
-    %(citations)s, %(tools)s, %(mode)s, %(created_at)s
+    %(citations)s, %(tools)s, %(mode)s, %(created_at)s, %(ticket)s
 )
 """
 
 LIST_FOR_VEHICLE = """
 SELECT
-    id, vehicle_id, session_id, role, text, diagnosis, answer, citations, tools, mode, created_at
+    id, vehicle_id, session_id, role, text, diagnosis, answer, citations, tools, mode, created_at,
+    ticket
 FROM messages
 WHERE vehicle_id = %(vehicle_id)s
 ORDER BY created_at, id
@@ -59,6 +62,7 @@ class PostgresConversationRepository:
                     "tools": Jsonb([asdict(item) for item in message.tools]),
                     "mode": message.mode,
                     "created_at": message.created_at,
+                    "ticket": None if message.ticket is None else Jsonb(asdict(message.ticket)),
                 },
             )
 
@@ -98,4 +102,5 @@ def _message(row: Mapping[str, Any]) -> MessageRecord:
         tools=tuple(ToolCallRecord(**item) for item in row["tools"]),
         mode=row["mode"],
         created_at=row["created_at"],
+        ticket=None if row["ticket"] is None else TicketOutcomeRecord(**row["ticket"]),
     )

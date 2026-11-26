@@ -10,6 +10,8 @@ from app.usecase.dto import (
     DiagnosisRecord,
     MessageRecord,
     RegistryVehicle,
+    TicketDraftRecord,
+    TicketRecord,
     VehicleRecord,
 )
 from app.usecase.interface import DiagnosticsService, FleetRegistry, UnitOfWorkFactory
@@ -26,6 +28,8 @@ class VehicleDetails:
     vehicle: VehicleRecord
     checks: tuple[CheckView, ...]
     messages: tuple[MessageRecord, ...]
+    ticket_draft: TicketDraftRecord | None
+    tickets: tuple[TicketRecord, ...]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -60,7 +64,17 @@ class GetVehicle:
                 raise NotFound(f"Vehicle {vehicle_id} not found")
             checks = await uow.fleet.list_checks([vehicle_id])
             messages = await uow.conversations.list_for_vehicle(vehicle_id)
-        return VehicleDetails(vehicle=vehicle, checks=tuple(checks), messages=tuple(messages))
+            draft = await uow.tickets.latest_draft(vehicle_id)
+            if draft is not None and await uow.tickets.ticket_for_draft(draft.id) is not None:
+                draft = None
+            tickets = await uow.tickets.list_tickets(vehicle_id)
+        return VehicleDetails(
+            vehicle=vehicle,
+            checks=tuple(checks),
+            messages=tuple(messages),
+            ticket_draft=draft,
+            tickets=tuple(tickets),
+        )
 
 
 class SeedFleet:

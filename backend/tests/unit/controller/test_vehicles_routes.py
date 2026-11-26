@@ -20,6 +20,15 @@ from app.usecase.dto import FaultTypeRecord
 from app.usecase.fleet import GetVehicle, ListVehicles
 from app.usecase.instructions import FindInstructions
 from app.usecase.manuals import SearchManual
+from app.usecase.tickets import DraftTicket, SubmitTicket
+
+
+class Maintenance:
+    async def create_ticket(self, draft: object) -> str:
+        return "TKT-0001"
+
+    async def aclose(self) -> None:
+        return None
 
 
 def client() -> TestClient:
@@ -51,6 +60,12 @@ def client() -> TestClient:
         ),
         answer_message=AnswerMessage(
             lambda: MemoryUnitOfWork(store), agent, lambda: NOW, lambda: "m-1"
+        ),
+        draft_ticket=DraftTicket(
+            lambda: MemoryUnitOfWork(store), FindInstructions(manuals), None, lambda: NOW, str
+        ),
+        submit_ticket=SubmitTicket(
+            lambda: MemoryUnitOfWork(store), Maintenance(), lambda: NOW, str
         ),
     )
     ErrorHandlers(StdlibLogger("test")).register(app)
@@ -127,3 +142,23 @@ def test_empty_question_is_rejected() -> None:
     response = client().post("/api/v1/vehicles/A1/messages", json={"text": ""})
 
     assert response.status_code == 422
+
+
+def test_draft_for_a_check_without_diagnosis_is_a_refusal() -> None:
+    response = client().post("/api/v1/vehicles/A1/ticket-draft", json={"session_id": "S-1"})
+
+    assert response.status_code == 200
+    assert response.json() == {"kind": "refusal", "draft": None, "reason": "no_diagnosis"}
+
+
+def test_submitting_an_unknown_draft_is_not_found() -> None:
+    response = client().post("/api/v1/vehicles/A1/tickets", json={"draft_id": "nope"})
+
+    assert response.status_code == 404
+
+
+def test_vehicle_detail_lists_no_draft_and_no_tickets_yet() -> None:
+    body = client().get("/api/v1/vehicles/A1").json()
+
+    assert body["ticket_draft"] is None
+    assert body["tickets"] == []

@@ -7,9 +7,10 @@ from app.domain.verdict import verdict_for
 from app.usecase.agent import Agent
 from app.usecase.agent_types import AgentContext
 from app.usecase.diagnosis_records import stored_verdict, verdict_record
-from app.usecase.dto import MessageRecord
+from app.usecase.dto import MessageRecord, TicketOutcomeRecord, ToolCallRecord
 from app.usecase.fleet import diagnosis_record
 from app.usecase.interface import UnitOfWorkFactory
+from app.usecase.tickets import DraftTicket
 
 MAX_QUESTION = 2000
 
@@ -21,11 +22,13 @@ class AnswerMessage:
         agent: Agent,
         clock: Callable[[], datetime],
         ids: Callable[[], str],
+        draft_ticket: DraftTicket | None = None,
     ) -> None:
         self._uow = uow
         self._agent = agent
         self._clock = clock
         self._ids = ids
+        self._draft_ticket = draft_ticket
 
     async def __call__(
         self, vehicle_id: str, text: str, session_id: str | None = None
@@ -55,6 +58,22 @@ class AnswerMessage:
             history=tuple(history),
         )
         reply = await self._agent.answer(context, question)
+        tools = reply.tools
+        ticket: TicketOutcomeRecord | None = None
+        if reply.ticket_requested and self._draft_ticket is not None and chosen is not None:
+            outcome = await self._draft_ticket(vehicle_id, chosen)
+            if outcome.draft is not None:
+                ticket = TicketOutcomeRecord(kind="draft", draft_id=outcome.draft.id, reason=None)
+            else:
+                reason = None if outcome.refusal is None else outcome.refusal.value
+                ticket = TicketOutcomeRecord(kind="refusal", draft_id=None, reason=reason)
+            summary = ticket.draft_id or f"refused: {ticket.reason}"
+            tools = tuple(
+                ToolCallRecord(tool=t.tool, summary=summary)
+                if t.tool == "create_ticket_draft"
+                else t
+                for t in tools
+            )
         now = self._clock()
         fresh = reply.fresh_diagnosis
         asked = MessageRecord(
@@ -81,9 +100,10 @@ class AnswerMessage:
             verdict=None if fresh is None else verdict_record(verdict_for(fresh)),
             answer=reply.answer,
             citations=reply.citations,
-            tools=reply.tools,
+            tools=tools,
             mode=reply.mode,
             created_at=now + timedelta(microseconds=1),
+            ticket=ticket,
         )
         async with self._uow() as uow:
             if answered.diagnosis is not None:

@@ -5,17 +5,24 @@ from fastapi import APIRouter, Depends, Request
 
 from app.controller.errors import ErrorResponse
 from app.controller.vehicles.schemas import (
+    DraftRequest,
+    DraftResult,
     Message,
     MessageInput,
+    SubmitRequest,
+    Ticket,
     VehicleDetail,
     VehicleSummary,
+    draft_out,
     message_out,
+    ticket_out,
     vehicle_detail,
     vehicle_summary,
 )
 from app.usecase.conversation import AnswerMessage
 from app.usecase.diagnosis import RunDiagnosis
 from app.usecase.fleet import GetVehicle, ListVehicles
+from app.usecase.tickets import DraftTicket, SubmitTicket
 
 router = APIRouter(tags=["vehicles"])
 
@@ -26,6 +33,8 @@ class VehicleUseCases:
     get_vehicle: GetVehicle
     run_diagnosis: RunDiagnosis
     answer_message: AnswerMessage
+    draft_ticket: DraftTicket
+    submit_ticket: SubmitTicket
 
 
 def vehicle_use_cases(request: Request) -> VehicleUseCases:
@@ -69,3 +78,29 @@ async def run_diagnosis(vehicle_id: str, session_id: str, use_cases: UseCases) -
 async def answer_message(vehicle_id: str, body: MessageInput, use_cases: UseCases) -> Message:
     reply = await use_cases.answer_message(vehicle_id, body.text, body.session_id)
     return message_out(reply)
+
+
+@router.post(
+    "/vehicles/{vehicle_id}/ticket-draft",
+    response_model=DraftResult,
+    responses={404: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
+)
+async def draft_ticket(vehicle_id: str, body: DraftRequest, use_cases: UseCases) -> DraftResult:
+    outcome = await use_cases.draft_ticket(vehicle_id, body.session_id)
+    if outcome.draft is None:
+        reason = None if outcome.refusal is None else outcome.refusal.value
+        return DraftResult(kind="refusal", draft=None, reason=reason)
+    return DraftResult(kind="draft", draft=draft_out(outcome.draft), reason=None)
+
+
+@router.post(
+    "/vehicles/{vehicle_id}/tickets",
+    response_model=Ticket,
+    responses={
+        404: {"model": ErrorResponse},
+        502: {"model": ErrorResponse},
+        503: {"model": ErrorResponse},
+    },
+)
+async def submit_ticket(vehicle_id: str, body: SubmitRequest, use_cases: UseCases) -> Ticket:
+    return ticket_out(await use_cases.submit_ticket(vehicle_id, body.draft_id))

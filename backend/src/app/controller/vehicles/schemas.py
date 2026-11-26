@@ -3,7 +3,13 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.usecase.dto import CheckView, MessageRecord, VehicleRecord
+from app.usecase.dto import (
+    CheckView,
+    MessageRecord,
+    TicketDraftRecord,
+    TicketRecord,
+    VehicleRecord,
+)
 from app.usecase.fleet import VehicleDetails, VehicleOverview
 
 type Status = Literal["normal", "anomaly", "check_failed"]
@@ -71,6 +77,52 @@ class Answer(BaseModel):
     unsupported_numbers: list[str]
 
 
+class TicketOutcome(BaseModel):
+    kind: Literal["draft", "refusal"]
+    draft_id: str | None
+    reason: str | None
+
+
+class Reference(BaseModel):
+    manual: str
+    pdf_page: int
+
+
+class TicketDraft(BaseModel):
+    id: str
+    vehicle_id: str
+    session_id: str
+    anomaly_type: str
+    conclusion: str
+    urgency: Literal["low", "medium", "high"]
+    urgency_reasons: list[str]
+    operations: list[str]
+    spare_parts: list[str]
+    references: list[Reference]
+    created_at: datetime
+
+
+class DraftResult(BaseModel):
+    kind: Literal["draft", "refusal"]
+    draft: TicketDraft | None
+    reason: str | None
+
+
+class DraftRequest(BaseModel):
+    session_id: str = Field(min_length=1)
+
+
+class SubmitRequest(BaseModel):
+    draft_id: str = Field(min_length=1)
+
+
+class Ticket(BaseModel):
+    ticket_id: str
+    draft_id: str
+    session_id: str
+    created_at: datetime
+
+
 class MessageInput(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
     session_id: str | None = None
@@ -87,11 +139,14 @@ class Message(BaseModel):
     citations: list[Citation]
     tools: list[ToolCall]
     mode: Literal["deepseek", "ollama", "none"] | None
+    ticket: TicketOutcome | None
 
 
 class VehicleDetail(VehicleSummary):
     checks: list[CheckSummary]
     messages: list[Message]
+    ticket_draft: TicketDraft | None
+    tickets: list[Ticket]
 
 
 def message_out(message: MessageRecord, checked_at: datetime | None = None) -> Message:
@@ -146,6 +201,13 @@ def message_out(message: MessageRecord, checked_at: datetime | None = None) -> M
             ],
             "tools": [{"tool": t.tool, "summary": t.summary} for t in message.tools],
             "mode": message.mode,
+            "ticket": None
+            if message.ticket is None
+            else {
+                "kind": message.ticket.kind,
+                "draft_id": message.ticket.draft_id,
+                "reason": message.ticket.reason,
+            },
         }
     )
 
@@ -180,6 +242,8 @@ def vehicle_detail(item: VehicleDetails) -> VehicleDetail:
         "latest_check": latest,
         "checks": checks,
         "messages": messages,
+        "ticket_draft": None if item.ticket_draft is None else draft_out(item.ticket_draft),
+        "tickets": [ticket_out(t) for t in item.tickets],
     }
     return VehicleDetail.model_validate(fields)
 
@@ -194,3 +258,30 @@ def _vehicle_fields(vehicle: VehicleRecord) -> dict[str, object]:
         "engine_model": vehicle.engine_model,
         "fuel": vehicle.fuel,
     }
+
+
+def draft_out(draft: TicketDraftRecord) -> TicketDraft:
+    return TicketDraft.model_validate(
+        {
+            "id": draft.id,
+            "vehicle_id": draft.vehicle_id,
+            "session_id": draft.session_id,
+            "anomaly_type": draft.anomaly_type,
+            "conclusion": draft.conclusion,
+            "urgency": draft.urgency,
+            "urgency_reasons": list(draft.urgency_reasons),
+            "operations": list(draft.operations),
+            "spare_parts": list(draft.spare_parts),
+            "references": [{"manual": r.manual, "pdf_page": r.pdf_page} for r in draft.references],
+            "created_at": draft.created_at,
+        }
+    )
+
+
+def ticket_out(ticket: TicketRecord) -> Ticket:
+    return Ticket(
+        ticket_id=ticket.ticket_id,
+        draft_id=ticket.draft_id,
+        session_id=ticket.session_id,
+        created_at=ticket.created_at,
+    )

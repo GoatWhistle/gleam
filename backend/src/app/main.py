@@ -15,6 +15,7 @@ from app.adapter.embeddings.ollama import OllamaEmbeddings
 from app.adapter.llm.deepseek import DeepSeekModel
 from app.adapter.llm.ollama import OllamaChatModel
 from app.adapter.log.stdlib import StdlibLogger
+from app.adapter.maintenance.neurodvs_http import NeurodvsMaintenance
 from app.controller.errors import ErrorHandlers
 from app.controller.router import api_router_v1
 from app.controller.vehicles.router import VehicleUseCases
@@ -31,8 +32,10 @@ from app.usecase.interface import (
     Embeddings,
     LanguageModel,
     Logger,
+    MaintenanceSystem,
 )
 from app.usecase.manuals import SearchManual
+from app.usecase.tickets import DraftTicket, SubmitTicket
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,11 +46,13 @@ class Providers:
     pool: AsyncConnectionPool
     diagnostics: DiagnosticsService
     embeddings: Embeddings
+    maintenance: MaintenanceSystem
 
     async def aclose(self) -> None:
         await self.decision.aclose()
         await self.diagnostics.aclose()
         await self.embeddings.aclose()
+        await self.maintenance.aclose()
         if isinstance(self.language, DeepSeekModel | OllamaChatModel):
             await self.language.aclose()
         await self.pool.close()
@@ -105,6 +110,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     pool = AsyncConnectionPool(config.database_url, min_size=1, max_size=10, open=False)
     diagnostics = NeurodvsDiagnostics(config.mock_ml_url, config.mock_ml_timeout_s)
     embeddings = OllamaEmbeddings(config.ollama_url, config.embedding_model)
+    maintenance = NeurodvsMaintenance(config.mock_toir_url)
 
     def uow() -> PostgresUnitOfWork:
         return PostgresUnitOfWork(pool)
@@ -119,6 +125,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             pool=pool,
             diagnostics=diagnostics,
             embeddings=embeddings,
+            maintenance=maintenance,
         )
         app.state.providers = providers
         try:
@@ -130,11 +137,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     search = SearchManual(uow, embeddings, config.embedding_model)
     agent = Agent(language, config.language_provider.value, search, diagnostics)
     instructions = FindInstructions(search)
+    drafts = DraftTicket(uow, instructions, language, _now, _new_id)
     app.state.vehicles = VehicleUseCases(
         list_vehicles=ListVehicles(uow),
         get_vehicle=GetVehicle(uow),
         run_diagnosis=RunDiagnosis(uow, diagnostics, agent, instructions, _now, _new_id),
-        answer_message=AnswerMessage(uow, agent, _now, _new_id),
+        answer_message=AnswerMessage(uow, agent, _now, _new_id, drafts),
+        draft_ticket=drafts,
+        submit_ticket=SubmitTicket(uow, maintenance, _now, _new_id),
     )
     ErrorHandlers(logger).register(app)
     app.include_router(api_router_v1)

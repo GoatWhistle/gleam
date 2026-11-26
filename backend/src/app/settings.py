@@ -6,6 +6,7 @@ from app.adapter.decision.system_one import TYPESAFE_URL
 
 DATABASE_URL = "postgres://app:app@127.0.0.1:5432/app?sslmode=disable"
 MOCK_ML_URL = "http://127.0.0.1:8001"
+MOCK_TOIR_URL = "http://127.0.0.1:8002"
 FLEET_PATH = "../external/neurodvs-mock/data/vehicles.json"
 FAULT_TYPES_PATH = "../external/neurodvs-mock/data/fault_types.json"
 MANUALS_DIR = "../data/manuals"
@@ -43,6 +44,7 @@ class Settings:
     database_url: str = DATABASE_URL
     mock_ml_url: str = MOCK_ML_URL
     mock_ml_timeout_s: float = 10.0
+    mock_toir_url: str = MOCK_TOIR_URL
     fleet_path: str = FLEET_PATH
     fault_types_path: str = FAULT_TYPES_PATH
     manuals_dir: str = MANUALS_DIR
@@ -66,6 +68,7 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         database_url=env.get("DATABASE_URL") or DATABASE_URL,
         mock_ml_url=env.get("MOCK_ML_URL") or MOCK_ML_URL,
         mock_ml_timeout_s=_positive(env, "MOCK_ML_TIMEOUT_S", 10.0),
+        mock_toir_url=env.get("MOCK_TOIR_URL") or MOCK_TOIR_URL,
         fleet_path=env.get("FLEET_PATH") or FLEET_PATH,
         fault_types_path=env.get("FAULT_TYPES_PATH") or FAULT_TYPES_PATH,
         manuals_dir=env.get("MANUALS_DIR") or MANUALS_DIR,

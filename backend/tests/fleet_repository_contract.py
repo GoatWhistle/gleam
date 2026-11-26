@@ -10,6 +10,7 @@ from app.usecase.dto import (
     DiagnosisRecord,
     FaultTypeRecord,
     MessageRecord,
+    TicketOutcomeRecord,
     ToolCallRecord,
     VehicleRecord,
     VerdictRecord,
@@ -138,6 +139,9 @@ def message(message_id: str, vehicle_id: str, minutes: int, with_diagnosis: bool
         else (),
         mode="none" if with_diagnosis else None,
         created_at=T0 + timedelta(minutes=minutes),
+        ticket=TicketOutcomeRecord(kind="refusal", draft_id=None, reason="no_instruction")
+        if with_diagnosis
+        else None,
     )
 
 
