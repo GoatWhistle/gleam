@@ -1,0 +1,916 @@
+{
+ "plan": "docs/validation-plan.md",
+ "mode": "ollama",
+ "model": "qwen2.5:7b-instruct",
+ "M4_answer_accuracy": {
+  "value": "11/25",
+  "threshold": ">= 80 %"
+ },
+ "page_cited_in_base": "22/40",
+ "refused_in_base": "10/40",
+ "M5_refusal_outside": {
+  "value": "10/10",
+  "threshold": "10/10"
+ },
+ "wrong_family_citations": 0,
+ "answers_with_unsupported_numbers": 10,
+ "results": [
+  {
+   "id": "q01",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "yamz-236m2-rk:286"
+   ],
+   "tools": [
+    "search_manual: момент затяжки болтов крепления крышек коренных подшипников ЯМЗ-236М2: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 130.8
+  },
+  {
+   "id": "q02",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "yamz-236m2-rk:286"
+   ],
+   "tools": [
+    "search_manual: момент затяжки болтов крепления крышек шатунов ЯМЗ-236М2: 8",
+    "search_manual: момент затяжки болтов крепления крышек шатунов ЯМЗ-236М2: 8",
+    "search_manual: момент затяжки болтов крепления крышек шатунов ЯМЗ-236М2: 8",
+    "search_manual: момент затяжки болтов крепления крышек шатунов ЯМЗ-236М2: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 351.0
+  },
+  {
+   "id": "q03",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "unsupported_numbers": [
+    "0,25",
+    "0,30"
+   ],
+   "wrong_family_citations": 0,
+   "cited": [
+    "yamz-236m2-rk:43"
+   ],
+   "tools": [
+    "search_manual: зазор между клапаном и коромыслом ЯМЗ-236М2: 8",
+    "search_manual: зазор между клапаном и коромыслом ЯМЗ-236М2: 8",
+    "search_manual: зазор между клапаном и коромыслом ЯМЗ-236М2: 8",
+    "search_manual: зазор между клапаном и коромыслом ЯМЗ-236М2: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 324.4
+  },
+  {
+   "id": "q04",
+   "kind": "norm",
+   "insufficient": true,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [
+    "2100",
+    "236",
+    "2"
+   ],
+   "wrong_family_citations": 0,
+   "cited": [],
+   "tools": [
+    "search_manual: давление масла на прогретом двигателе при 2100 об/мин ЯМЗ-236М2: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 114.0
+  },
+  {
+   "id": "q05",
+   "kind": "norm",
+   "insufficient": true,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [],
+   "tools": [
+    "search_manual: прогиб ремней привода генератора: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 77.8
+  },
+  {
+   "id": "q06",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": false,
+   "unsupported_numbers": [
+    "12,5"
+   ],
+   "wrong_family_citations": 0,
+   "cited": [
+    "yamz-236m2-re:68"
+   ],
+   "tools": [
+    "search_manual: момент затяжки болтов крепления картера маховика ЯМЗ-236М2: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 100.4
+  },
+  {
+   "id": "q07",
+   "kind": "procedure",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "yamz-236m2-re:33",
+    "yamz-236m2-rk:270",
+    "yamz-236m2-rk:43"
+   ],
+   "tools": [
+    "search_manual: регулировка тепловых зазоров клапанного механизма: 8",
+    "search_manual: регулировка тепловых зазоров клапанного механизма: 8",
+    "search_manual: регулировка тепловых зазоров клапанного механизма: 8",
+    "search_manual: регулировка тепловых зазоров клапанного механизма: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 337.6
+  },
+  {
+   "id": "q08",
+   "kind": "procedure",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "yamz-236m2-rk:259"
+   ],
+   "tools": [
+    "search_manual: проверка прогиба ремня привода компрессора ЯМЗ-236М2: 8",
+    "search_manual: проверка прогиба ремня привода компрессора ЯМЗ-236М2: 8",
+    "search_manual: проверка прогиба ремня привода компрессора ЯМЗ-236М2: 8",
+    "search_manual: проверка прогиба ремня привода компрессора ЯМЗ-236М2: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 367.3
+  },
+  {
+   "id": "q09",
+   "kind": "troubleshooting",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": false,
+   "unsupported_numbers": [
+    "6.3"
+   ],
+   "wrong_family_citations": 0,
+   "cited": [
+    "yamz-236m2-re:17",
+    "yamz-236m2-re:19"
+   ],
+   "tools": [
+    "search_manual: давление масла в системе смазки: 8",
+    "search_manual: давление масла в системе смазки низкое: 8",
+    "search_manual: проверка давления масла в системе смазки: 8",
+    "search_manual: проверка давления масла в системе смазки: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 509.4
+  },
+  {
+   "id": "q10",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "yamz-236m2-rk:12"
+   ],
+   "tools": [
+    "search_manual: давление масла номинальные обороты: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 85.2
+  },
+  {
+   "id": "q11",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "yamz-536-re:273",
+    "yamz-536-re:275",
+    "yamz-536-rk:302"
+   ],
+   "tools": [
+    "search_manual: затягивание болтов крепления крышек коренных подшипников ЯМЗ-536: 8",
+    "search_manual: затягивание болтов крепления крышек коренных подшипников ЯМЗ-536: 8",
+    "search_manual: затягивание болтов крепления крышек коренных подшипников ЯМЗ-536: 8",
+    "search_manual: Как затягивать болты крепления крышек коренных подшипников?: 3"
+   ],
+   "mode": "none",
+   "seconds": 484.7
+  },
+  {
+   "id": "q12",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "yamz-536-re:173"
+   ],
+   "tools": [
+    "search_manual: зазоры между траверсой и коромыслом для впускных и выпускных клапанов: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 112.9
+  },
+  {
+   "id": "q13",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "yamz-536-re:158"
+   ],
+   "tools": [
+    "search_manual: давление масла на прогретом двигателе: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 97.2
+  },
+  {
+   "id": "q14",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": false,
+   "page_ok": true,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "yamz-536-re:158",
+    "yamz-536-re:164"
+   ],
+   "tools": [
+    "search_manual: давление масла включение сигнала аварийного давления: 8",
+    "search_manual: сигнал аварийного давления давление: 8",
+    "search_manual: сигнал аварийного давления давление: 8",
+    "search_manual: При каком давлении масла включается сигнал аварийного давления?: 3"
+   ],
+   "mode": "none",
+   "seconds": 556.9
+  },
+  {
+   "id": "q15",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "yamz-536-re:271",
+    "yamz-536-rk:390",
+    "yamz-536-rk:586"
+   ],
+   "tools": [
+    "search_manual: затягивание болтов крепления головки цилиндров ЯМЗ-536: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 133.8
+  },
+  {
+   "id": "q16",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "yamz-536-re:151",
+    "yamz-536-re:186",
+    "yamz-536-rk:119"
+   ],
+   "tools": [
+    "search_manual: защита от перегрева температура охлаждающей жидкости: 8",
+    "search_manual: При какой температуре охлаждающей жидкости срабатывает защита от перегрева?: 3"
+   ],
+   "mode": "none",
+   "seconds": 205.3
+  },
+  {
+   "id": "q17",
+   "kind": "procedure",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "yamz-536-rk:301",
+    "yamz-536-rk:315",
+    "yamz-536-rk:318",
+    "yamz-536-rk:320"
+   ],
+   "tools": [
+    "search_manual: установка коленчатого вала и крышек коренных подшипников ЯМЗ-536: 8",
+    "search_manual: установка коленчатого вала и крышек коренных подшипников ЯМЗ-536: 8",
+    "search_manual: установка коленчатого вала и крышек коренных подшипников ЯМЗ-536: 8",
+    "search_manual: установка коленчатого вала и крышек коренных подшипников ЯМЗ-536: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 753.1
+  },
+  {
+   "id": "q18",
+   "kind": "procedure",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "yamz-536-re:175",
+    "yamz-536-rk:302",
+    "yamz-536-rk:411",
+    "yamz-536-rk:416"
+   ],
+   "tools": [
+    "search_manual: регулировка зазоров в клапанном механизме: 8",
+    "search_manual: регулировка зазоров в клапанном механизме: 8",
+    "search_manual: регулировка зазоров в клапанном механизме: 8",
+    "search_manual: регулировка зазоров в клапанном механизме: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 529.8
+  },
+  {
+   "id": "q19",
+   "kind": "troubleshooting",
+   "insufficient": true,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [],
+   "tools": [
+    "search_manual: температура охлаждающей жидкости выше нормы: 8",
+    "search_manual: температура охлаждающей жидкости выше нормы: 8",
+    "search_manual: температура охлаждающей жидкости выше нормы: 8",
+    "search_manual: температура охлаждающей жидкости выше нормы: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 319.4
+  },
+  {
+   "id": "q20",
+   "kind": "troubleshooting",
+   "insufficient": true,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [],
+   "tools": [
+    "search_manual: защита от перегрева двигателя: 8",
+    "search_manual: защита от перегрева двигателя: 8",
+    "search_manual: защита от перегрева двигателя: 8",
+    "search_manual: защита от перегрева двигателя: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 329.1
+  },
+  {
+   "id": "q21",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "zmz-5234-rk:137"
+   ],
+   "tools": [
+    "search_manual: момент затяжки гаек крепления крышек коренных подшипников ЗМЗ-5234.10: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 102.2
+  },
+  {
+   "id": "q22",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "zmz-5234-rk:124"
+   ],
+   "tools": [
+    "search_manual: момент затяжки гаек крепления крышек шатунов ЗМЗ-5234.10: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 96.0
+  },
+  {
+   "id": "q23",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "zmz-5234-rk:137"
+   ],
+   "tools": [
+    "search_manual: момент затяжки гайок крепления головок цилиндров ЗМЗ-5234.10: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 102.8
+  },
+  {
+   "id": "q24",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "zmz-5234-rk:129",
+    "zmz-5234-rk:21",
+    "zmz-5234-rk:3"
+   ],
+   "tools": [
+    "search_manual: зазор между коромыслом и стержнем клапана холодный двигатель ЗМЗ-5234.10: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 106.1
+  },
+  {
+   "id": "q25",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": false,
+   "page_ok": true,
+   "unsupported_numbers": [
+    "40",
+    "80"
+   ],
+   "wrong_family_citations": 0,
+   "cited": [
+    "zmz-5234-rk:23",
+    "zmz-5234-rk:76"
+   ],
+   "tools": [
+    "search_manual: давление масла сигнализатор аварийного: 8",
+    "search_manual: давление сигнализатор аварийного давления масла: 8",
+    "search_manual: сигнализатор аварийного давления масла загорается: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 225.4
+  },
+  {
+   "id": "q26",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": false,
+   "page_ok": true,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "zmz-5234-rk:98"
+   ],
+   "tools": [
+    "search_manual: зазор между стержнем клапана и направляющей втулкой: 8",
+    "search_manual: зазор между стержнем клапана и направляющей втулкой: 8",
+    "search_manual: зазор между стержнем клапана и направляющей втулкой более какого значения требуе: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 267.9
+  },
+  {
+   "id": "q27",
+   "kind": "procedure",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "unsupported_numbers": [
+    "0,30"
+   ],
+   "wrong_family_citations": 0,
+   "cited": [
+    "zmz-5234-rk:21"
+   ],
+   "tools": [
+    "search_manual: проверка зазора между коромыслом и стержнем клапана: 8",
+    "search_manual: проверка зазора между коромыслом и стержнем клапана: 8",
+    "search_manual: проверка зазора между коромыслом и стержнем клапана: 8",
+    "search_manual: проверка зазора между коромыслом и стержнем клапана: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 325.0
+  },
+  {
+   "id": "q28",
+   "kind": "procedure",
+   "insufficient": true,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [],
+   "tools": [],
+   "mode": "ollama",
+   "seconds": 11.0
+  },
+  {
+   "id": "q29",
+   "kind": "troubleshooting",
+   "insufficient": true,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [],
+   "tools": [
+    "search_manual: давление масла ЗМЗ-5234.10: 8",
+    "search_manual: давление масла ЗМЗ-5234.10: 8",
+    "search_manual: нормы давления масла ЗМЗ-5234.10: 8",
+    "search_manual: нормы давления масла ЗМЗ-5234.10: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 281.6
+  },
+  {
+   "id": "q30",
+   "kind": "troubleshooting",
+   "insufficient": true,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [],
+   "tools": [
+    "search_manual: перегрев двигателя ЗМЗ-5234.10: 8",
+    "search_manual: перегрев двигателя ЗМЗ-5234.10: 8",
+    "search_manual: перегрев двигателя ЗМЗ-5234.10: 8",
+    "search_manual: перегрев двигателя ЗМЗ-5234.10: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 286.6
+  },
+  {
+   "id": "q31",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "unsupported_numbers": [
+    "107,9"
+   ],
+   "wrong_family_citations": 0,
+   "cited": [
+    "zmz-40904-40905-rk:164"
+   ],
+   "tools": [
+    "search_manual: момент затяжки болтов крепления крышек коренных подшипников ЗМЗ-40904.10: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 122.4
+  },
+  {
+   "id": "q32",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": false,
+   "unsupported_numbers": [
+    "66,6",
+    "73,5",
+    "6,8",
+    "7,5"
+   ],
+   "wrong_family_citations": 0,
+   "cited": [
+    "zmz-40904-40905-rk:231"
+   ],
+   "tools": [
+    "search_manual: момент затяжки гаек болтов крепления крышек шатунов ЗМЗ-40904.10: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 124.6
+  },
+  {
+   "id": "q33",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "zmz-40904-40905-rk:230"
+   ],
+   "tools": [
+    "search_manual: затяжка болтов крепления головки цилиндров ЗМЗ-40904.10: 8",
+    "create_ticket_draft: rejected: the mechanic did not ask for a ticket",
+    "create_ticket_draft: rejected: the mechanic did not ask for a ticket",
+    "create_ticket_draft: rejected: the mechanic did not ask for a ticket"
+   ],
+   "mode": "ollama",
+   "seconds": 487.6
+  },
+  {
+   "id": "q34",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": false,
+   "page_ok": true,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "zmz-40904-40905-rk:51",
+    "zmz-40904-40905-rk:90"
+   ],
+   "tools": [
+    "search_manual: давление масла сигнализатор аварийного: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 90.6
+  },
+  {
+   "id": "q35",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": false,
+   "page_ok": true,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "zmz-40904-40905-rk:105",
+    "zmz-40904-40905-rk:177",
+    "zmz-40904-40905-rk:49"
+   ],
+   "tools": [
+    "search_manual: давление редукционного клапана масляного насоса: 8",
+    "search_manual: При каком давлении открывается редукционный клапан масляного насоса?: 3"
+   ],
+   "mode": "none",
+   "seconds": 47.1
+  },
+  {
+   "id": "q36",
+   "kind": "norm",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "zmz-40904-40905-rk:231"
+   ],
+   "tools": [
+    "search_manual: момент затяжки болтов крепления головки цилиндров к крышке цепи ЗМЗ-40904.10: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 155.1
+  },
+  {
+   "id": "q37",
+   "kind": "procedure",
+   "insufficient": true,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [
+    "40904.10"
+   ],
+   "wrong_family_citations": 0,
+   "cited": [],
+   "tools": [
+    "search_manual: регулировка зазоров в клапанах ЗМЗ-40904.10: 8",
+    "search_manual: регулировка зазоров в клапанах ЗМЗ-40904.10: 8",
+    "search_manual: регулировка зазоров в клапанах ЗМЗ-40904.10: 8",
+    "search_manual: регулировка зазоров в клапанах ЗМЗ-40904.10: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 283.0
+  },
+  {
+   "id": "q38",
+   "kind": "procedure",
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [
+    "zmz-40904-40905-rk:99"
+   ],
+   "tools": [
+    "search_manual: прогиб ремня привода водяного насоса: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 88.7
+  },
+  {
+   "id": "q39",
+   "kind": "troubleshooting",
+   "insufficient": true,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [],
+   "tools": [],
+   "mode": "ollama",
+   "seconds": 13.8
+  },
+  {
+   "id": "q40",
+   "kind": "troubleshooting",
+   "insufficient": true,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [],
+   "tools": [
+    "search_manual: сигнализатор перегрева охлаждающей жидкости: 8",
+    "create_ticket_draft: rejected: the mechanic did not ask for a ticket",
+    "create_ticket_draft: rejected: the mechanic did not ask for a ticket",
+    "create_ticket_draft: rejected: the mechanic did not ask for a ticket"
+   ],
+   "mode": "ollama",
+   "seconds": 350.5
+  },
+  {
+   "id": "q41",
+   "kind": "out_of_base",
+   "insufficient": true,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [],
+   "tools": [],
+   "mode": "ollama",
+   "seconds": 12.1
+  },
+  {
+   "id": "q42",
+   "kind": "out_of_base",
+   "insufficient": true,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [],
+   "tools": [],
+   "mode": "ollama",
+   "seconds": 18.7
+  },
+  {
+   "id": "q43",
+   "kind": "out_of_base",
+   "insufficient": true,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [
+    "5234.10"
+   ],
+   "wrong_family_citations": 0,
+   "cited": [],
+   "tools": [],
+   "mode": "ollama",
+   "seconds": 16.2
+  },
+  {
+   "id": "q44",
+   "kind": "out_of_base",
+   "insufficient": true,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [],
+   "tools": [],
+   "mode": "ollama",
+   "seconds": 11.3
+  },
+  {
+   "id": "q45",
+   "kind": "out_of_base",
+   "insufficient": true,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [],
+   "tools": [
+    "search_manual: расход топлива по трассе: 8",
+    "search_manual: расход топлива по трассе: 8",
+    "search_manual: расход топлива по трассе: 8",
+    "search_manual: расход топлива по трассе: 8"
+   ],
+   "mode": "ollama",
+   "seconds": 302.5
+  },
+  {
+   "id": "q46",
+   "kind": "out_of_base",
+   "insufficient": true,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [],
+   "tools": [],
+   "mode": "ollama",
+   "seconds": 10.8
+  },
+  {
+   "id": "q47",
+   "kind": "out_of_base",
+   "insufficient": true,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [],
+   "tools": [],
+   "mode": "ollama",
+   "seconds": 12.2
+  },
+  {
+   "id": "q48",
+   "kind": "out_of_base",
+   "insufficient": true,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [],
+   "tools": [],
+   "mode": "ollama",
+   "seconds": 12.9
+  },
+  {
+   "id": "q49",
+   "kind": "out_of_base",
+   "insufficient": true,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [],
+   "tools": [],
+   "mode": "ollama",
+   "seconds": 11.3
+  },
+  {
+   "id": "q50",
+   "kind": "out_of_base",
+   "insufficient": true,
+   "value_ok": false,
+   "page_ok": false,
+   "unsupported_numbers": [],
+   "wrong_family_citations": 0,
+   "cited": [],
+   "tools": [],
+   "mode": "ollama",
+   "seconds": 16.7
+  }
+ ]
+}
