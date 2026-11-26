@@ -1,0 +1,132 @@
+[
+  {
+    "file": "share-ru-light.png",
+    "width": 1200,
+    "height": 630,
+    "locale": "ru",
+    "theme": "light"
+  },
+  {
+    "file": "share-ru-dark.png",
+    "width": 1200,
+    "height": 630,
+    "locale": "ru",
+    "theme": "dark"
+  },
+  {
+    "file": "share-en-light.png",
+    "width": 1200,
+    "height": 630,
+    "locale": "en",
+    "theme": "light"
+  },
+  {
+    "file": "share-en-dark.png",
+    "width": 1200,
+    "height": 630,
+    "locale": "en",
+    "theme": "dark"
+  },
+  {
+    "file": "cover-ru-light.png",
+    "width": 1590,
+    "height": 400,
+    "locale": "ru",
+    "theme": "light"
+  },
+  {
+    "file": "cover-ru-dark.png",
+    "width": 1590,
+    "height": 400,
+    "locale": "ru",
+    "theme": "dark"
+  },
+  {
+    "file": "cover-en-light.png",
+    "width": 1590,
+    "height": 400,
+    "locale": "en",
+    "theme": "light"
+  },
+  {
+    "file": "cover-en-dark.png",
+    "width": 1590,
+    "height": 400,
+    "locale": "en",
+    "theme": "dark"
+  },
+  {
+    "file": "post-ru-light.png",
+    "width": 1080,
+    "height": 1080,
+    "locale": "ru",
+    "theme": "light"
+  },
+  {
+    "file": "post-ru-dark.png",
+    "width": 1080,
+    "height": 1080,
+    "locale": "ru",
+    "theme": "dark"
+  },
+  {
+    "file": "post-en-light.png",
+    "width": 1080,
+    "height": 1080,
+    "locale": "en",
+    "theme": "light"
+  },
+  {
+    "file": "post-en-dark.png",
+    "width": 1080,
+    "height": 1080,
+    "locale": "en",
+    "theme": "dark"
+  },
+  {
+    "file": "story-ru-light.png",
+    "width": 1080,
+    "height": 1920,
+    "locale": "ru",
+    "theme": "light"
+  },
+  {
+    "file": "story-ru-dark.png",
+    "width": 1080,
+    "height": 1920,
+    "locale": "ru",
+    "theme": "dark"
+  },
+  {
+    "file": "story-en-light.png",
+    "width": 1080,
+    "height": 1920,
+    "locale": "en",
+    "theme": "light"
+  },
+  {
+    "file": "story-en-dark.png",
+    "width": 1080,
+    "height": 1920,
+    "locale": "en",
+    "theme": "dark"
+  },
+  {
+    "file": "avatar-light.png",
+    "width": 1080,
+    "height": 1080,
+    "theme": "light"
+  },
+  {
+    "file": "avatar-dark.png",
+    "width": 1080,
+    "height": 1080,
+    "theme": "dark"
+  },
+  {
+    "file": "avatar-signal.png",
+    "width": 1080,
+    "height": 1080,
+    "theme": "signal"
+  }
+]

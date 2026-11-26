@@ -4,13 +4,13 @@ import { fileURLToPath } from "node:url"
 import { chromium, type Page } from "@playwright/test"
 import { ICO_SIZES, type Locale, MANIFEST, META_LOCALE, ogFile, RASTERS } from "./brand/assets.ts"
 import { buildIco, type PngImage } from "./brand/binary.ts"
-import { faviconSvg, paintedMark, readMark, readPalette } from "./brand/marks.ts"
+import { faviconSvg, paintedMark, readMark, readPalette, readWordmark } from "./brand/marks.ts"
 import { cardHtml, rasterHtml, tileHtml } from "./brand/pages.ts"
 import { FONT_PACKAGES, pickFontFaces } from "./exportTokens.ts"
 
 interface CommonWords {
   readonly app: { readonly name: string; readonly tagline: string }
-  readonly meta: { readonly description: string }
+  readonly meta: { readonly description: string; readonly visual: { readonly fault: string } }
 }
 
 const frontendRoot = resolve(fileURLToPath(new URL("..", import.meta.url)))
@@ -50,14 +50,17 @@ function write(file: string, data: string | Buffer): void {
 
 async function shoot(page: Page, html: string): Promise<Buffer> {
   await page.setContent(html)
-  await page.evaluate(() => document.fonts.ready)
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    await Promise.all([...document.images].map((image) => image.decode()))
+  })
   return page.locator("#asset").screenshot({ omitBackground: true })
 }
 
 const mark = readMark(repoRoot)
 const palette = readPalette(frontendRoot)
 const light = paintedMark(mark, palette.light)
-const site = process.env.SITE_URL?.replace(/^https?:\/\//, "").replace(/\/$/, "") ?? ""
+const wordmark = paintedMark(readWordmark(repoRoot), palette.light)
 
 write("favicon.svg", faviconSvg(mark, palette))
 
@@ -74,12 +77,10 @@ const family = fontFamily()
 for (const locale of LOCALES) {
   const text = words(locale)
   const card = {
-    name: text.app.name,
     tagline: text.app.tagline,
-    description: text.meta.description,
-    site: site || text.app.name,
+    fault: text.meta.visual.fault,
   }
-  write(ogFile(locale), await shoot(page, cardHtml(light, card, palette.light, fonts, family)))
+  write(ogFile(locale), await shoot(page, cardHtml(wordmark, card, palette.light, fonts, family)))
 }
 await browser.close()
 

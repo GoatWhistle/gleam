@@ -16,8 +16,7 @@ const GAP = 6
 const MERMAID_INIT = /^%%\{init:.*\}%%\s*$/
 
 const data = JSON.parse(fs.readFileSync(DATA, "utf8"))
-const shell = fs.readFileSync(path.join(ROOT, "src", "shell.html"), "utf8")
-const mark = /<template id="brand-mark">\s*([\s\S]*?)\s*<\/template>/.exec(shell)?.[1] ?? ""
+const mark = fs.readFileSync(path.join(REPO, "docs", "brand", "symbol.svg"), "utf8")
 
 const items = {
   buttons: (data.buttons ?? []).map((b) => ({ ...b, asset: `cta-${b.name}`, alt: b.label })),

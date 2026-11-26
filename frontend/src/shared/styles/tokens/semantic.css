@@ -3,80 +3,165 @@
   color-scheme: light;
 
   --surface-base: var(--neutral-50);
+  --chat-incoming: var(--neutral-100);
   --surface-raised: var(--neutral-0);
-  --surface-raised-hover: color-mix(in oklab, var(--neutral-0), var(--neutral-900) 4%);
+  --surface-raised-hover: var(--neutral-25);
   --surface-sunken: var(--neutral-100);
-  --surface-selected: var(--neutral-0);
+  --surface-hover: var(--neutral-100);
+  --surface-selected: var(--neutral-150);
+  --surface-thumb: var(--neutral-0);
+  --surface-overlay: var(--neutral-0);
+  --surface-inverse: var(--ink);
+  --surface-spotlight: var(--accent-100);
   --surface-skeleton: color-mix(in oklab, var(--neutral-0), var(--neutral-900) 8%);
 
-  --text-primary: var(--neutral-900);
+  --text-primary: var(--ink);
   --text-secondary: var(--neutral-600);
   --text-muted: var(--neutral-500);
   --text-disabled: color-mix(in oklab, var(--neutral-900) 38%, var(--neutral-0));
-  --text-accent: var(--accent-600);
+  --text-accent: var(--accent-500);
   --text-danger: var(--red-600);
   --text-success: var(--green-700);
   --text-warning: var(--amber-700);
+  --text-on-inverse: var(--neutral-0);
   --action-primary-text: var(--neutral-0);
 
-  --action-primary: var(--accent-500);
-  --action-primary-hover: var(--accent-600);
-  --action-primary-press: var(--accent-700);
+  --action-primary: var(--ink);
+  --action-primary-hover: var(--neutral-800);
+  --action-primary-press: var(--neutral-850);
   --action-ghost-hover: color-mix(in oklab, var(--neutral-900) 6%, transparent);
   --action-ghost-press: color-mix(in oklab, var(--neutral-900) 11%, transparent);
   --action-disabled: var(--neutral-100);
 
-  --border-subtle: color-mix(in oklab, var(--neutral-900) 10%, transparent);
-  --border-strong: color-mix(in oklab, var(--neutral-900) 18%, transparent);
+  --border-subtle: var(--neutral-150);
+  --border-strong: var(--neutral-200);
+  --border-control: var(--neutral-300);
 
   --status-danger: var(--red-600);
+  --status-danger-soft: var(--red-50);
   --status-success: var(--green-700);
+  --status-success-soft: var(--green-50);
   --status-warning: var(--amber-700);
+  --status-warning-soft: var(--amber-50);
+  --status-info: var(--accent-500);
+  --status-info-soft: var(--accent-100);
   --status-neutral: var(--neutral-500);
 
   --focus-ring: var(--accent-500);
+  --signal: var(--signal-500);
+  --signal-text: var(--ink);
+  --signal-ink: var(--signal-700);
+  --signal-soft: var(--signal-100);
+  --led-live: var(--signal-600);
+  --ether: var(--accent-500);
+  --ether-soft: var(--accent-100);
+  --ether-line: var(--accent-200);
+  --circuit: var(--circuit-700);
+  --brand-ink: var(--ink);
+  --brand-accent: var(--accent-500);
+
+  --chart-1: var(--ink);
+  --chart-2: var(--circuit-700);
+  --chart-3: var(--neutral-300);
+  --chart-grid: var(--neutral-150);
+  --dot-grid: color-mix(in oklab, var(--ink) 11%, transparent);
+  --scrim: color-mix(in oklab, var(--ink) 32%, transparent);
+
   --shadow-color: color-mix(in oklab, var(--neutral-950) 12%, transparent);
-  --scrollbar-thumb: color-mix(in oklab, var(--neutral-900) 24%, transparent);
-  --scrollbar-thumb-hover: color-mix(in oklab, var(--neutral-900) 42%, transparent);
+  --shadow-edge: inset 0 0 0 var(--hairline) color-mix(in oklab, var(--ink) 7%, transparent);
+  --shadow-edge-strong: inset 0 0 0 var(--hairline) color-mix(in oklab, var(--ink) 14%, transparent);
+  --shadow-bevel: inset 0 var(--hairline) 0 color-mix(in oklab, var(--neutral-0) 90%, transparent);
+  --shadow-float:
+    0 0 0 var(--hairline) color-mix(in oklab, var(--ink) 7%, transparent),
+    0 12px 32px -10px color-mix(in oklab, var(--ink) 22%, transparent),
+    0 2px 6px -2px color-mix(in oklab, var(--ink) 8%, transparent);
+  --shadow-lift:
+    0 1px 2px color-mix(in oklab, var(--ink) 6%, transparent),
+    0 0 0 var(--hairline) color-mix(in oklab, var(--ink) 6%, transparent);
+  --scrollbar-thumb: color-mix(in oklab, var(--ink) 20%, transparent);
+  --scrollbar-thumb-hover: color-mix(in oklab, var(--ink) 38%, transparent);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
   --surface-base: var(--neutral-950);
+  --chat-incoming: var(--neutral-825);
   --surface-raised: var(--neutral-900);
-  --surface-raised-hover: color-mix(in oklab, var(--neutral-900), var(--neutral-0) 5%);
-  --surface-sunken: var(--neutral-850);
-  --surface-selected: var(--neutral-700);
+  --surface-raised-hover: var(--neutral-850);
+  --surface-sunken: var(--neutral-925);
+  --surface-hover: var(--neutral-850);
+  --surface-selected: var(--neutral-825);
+  --surface-thumb: var(--neutral-825);
+  --surface-overlay: var(--neutral-875);
+  --surface-inverse: var(--neutral-0);
+  --surface-spotlight: var(--accent-900);
   --surface-skeleton: color-mix(in oklab, var(--neutral-900), var(--neutral-0) 9%);
 
-  --text-primary: var(--neutral-50);
-  --text-secondary: var(--neutral-300);
-  --text-muted: var(--neutral-400);
+  --text-primary: var(--paper);
+  --text-secondary: var(--dark-text-2);
+  --text-muted: var(--dark-text-3);
   --text-disabled: color-mix(in oklab, var(--neutral-50) 38%, var(--neutral-900));
   --text-accent: var(--accent-300);
   --text-danger: var(--red-300);
   --text-success: var(--green-300);
   --text-warning: var(--amber-300);
-  --action-primary-text: var(--neutral-950);
+  --text-on-inverse: var(--ink);
+  --action-primary-text: var(--ink);
 
-  --action-primary: var(--accent-300);
-  --action-primary-hover: var(--accent-200);
-  --action-primary-press: color-mix(in oklab, var(--accent-300), var(--neutral-950) 12%);
+  --action-primary: var(--signal-500);
+  --action-primary-hover: var(--signal-400);
+  --action-primary-press: color-mix(in oklab, var(--signal-500), var(--neutral-950) 12%);
   --action-ghost-hover: color-mix(in oklab, var(--neutral-0) 8%, transparent);
   --action-ghost-press: color-mix(in oklab, var(--neutral-0) 14%, transparent);
   --action-disabled: var(--neutral-850);
 
-  --border-subtle: color-mix(in oklab, var(--neutral-0) 10%, transparent);
-  --border-strong: color-mix(in oklab, var(--neutral-0) 18%, transparent);
+  --border-subtle: var(--neutral-830);
+  --border-strong: var(--neutral-750);
+  --border-control: var(--neutral-650);
 
   --status-danger: var(--red-300);
+  --status-danger-soft: var(--red-950);
   --status-success: var(--green-300);
+  --status-success-soft: var(--green-950);
   --status-warning: var(--amber-300);
+  --status-warning-soft: var(--amber-950);
+  --status-info: var(--accent-300);
+  --status-info-soft: var(--accent-900);
   --status-neutral: var(--neutral-400);
 
   --focus-ring: var(--accent-300);
+  --signal: var(--signal-500);
+  --signal-text: var(--ink);
+  --signal-ink: var(--signal-500);
+  --signal-soft: var(--signal-900);
+  --led-live: var(--signal-500);
+  --ether: var(--accent-300);
+  --ether-soft: var(--accent-900);
+  --ether-line: var(--accent-800);
+  --circuit: var(--circuit-300);
+  --brand-ink: var(--paper);
+  --brand-accent: var(--accent-300);
+
+  --chart-1: var(--paper);
+  --chart-2: var(--circuit-300);
+  --chart-3: var(--neutral-600);
+  --chart-grid: var(--neutral-830);
+  --dot-grid: color-mix(in oklab, var(--neutral-0) 10%, transparent);
+  --scrim: color-mix(in oklab, var(--neutral-950) 60%, transparent);
+
   --shadow-color: color-mix(in oklab, var(--neutral-950) 64%, transparent);
-  --scrollbar-thumb: color-mix(in oklab, var(--neutral-0) 24%, transparent);
-  --scrollbar-thumb-hover: color-mix(in oklab, var(--neutral-0) 42%, transparent);
+  --shadow-edge: inset 0 0 0 var(--hairline) color-mix(in oklab, var(--neutral-0) 6%, transparent);
+  --shadow-edge-strong: inset 0 0 0 var(--hairline)
+    color-mix(in oklab, var(--neutral-0) 12%, transparent);
+  --shadow-bevel: inset 0 var(--hairline) 0 color-mix(in oklab, var(--neutral-0) 6%, transparent);
+  --shadow-float:
+    0 0 0 var(--hairline) color-mix(in oklab, var(--neutral-0) 8%, transparent),
+    0 18px 48px -12px color-mix(in oklab, var(--neutral-950) 80%, transparent),
+    0 2px 8px color-mix(in oklab, var(--neutral-950) 50%, transparent);
+  --shadow-lift:
+    inset 0 var(--hairline) 0 color-mix(in oklab, var(--neutral-0) 7%, transparent),
+    0 0 0 var(--hairline) color-mix(in oklab, var(--neutral-0) 6%, transparent);
+  --scrollbar-thumb: color-mix(in oklab, var(--neutral-0) 16%, transparent);
+  --scrollbar-thumb-hover: color-mix(in oklab, var(--neutral-0) 32%, transparent);
 }

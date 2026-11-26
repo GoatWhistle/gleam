@@ -8,7 +8,7 @@ const LOCALES = join(SOURCES, "shared/i18n/locales/en")
 const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/
 const FULL_KEY = /["'`](\w+):([\w.]+)["'`]/g
 const KEY_PREFIX = /`(\w+):([\w.]*)\$\{/g
-const HTML_META_KEYS = new Set(["common:meta.description"])
+const GENERATED_META_KEYS = new Set(["common:meta.description", "common:meta.visual.fault"])
 
 type Tree = { readonly [key: string]: unknown }
 
@@ -38,7 +38,9 @@ const prefixes = texts.flatMap((text) =>
 
 function isUsed(key: string): boolean {
   return (
-    HTML_META_KEYS.has(key) || fullKeys.has(key) || prefixes.some((item) => key.startsWith(item))
+    GENERATED_META_KEYS.has(key) ||
+    fullKeys.has(key) ||
+    prefixes.some((item) => key.startsWith(item))
   )
 }
 

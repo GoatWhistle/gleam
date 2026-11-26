@@ -1,10 +1,13 @@
 {
   "app": {
-    "name": "Product",
-    "tagline": "Product interface skeleton"
+    "name": "Gleam",
+    "tagline": "Diagnosis starts with a conversation"
   },
   "meta": {
-    "description": "Product interface skeleton: shell, themes, languages and shared states."
+    "description": "A technician’s workspace: the vehicle, OBD scanner data, camera and repair knowledge in one conversation.",
+    "visual": {
+      "fault": "Cylinder 1 misfire"
+    }
   },
   "shell": {
     "skip": "Skip to content"

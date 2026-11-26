@@ -10,6 +10,10 @@ export interface ThemePalette {
   readonly raised: string
   readonly muted: string
   readonly line: string
+  readonly danger: string
+  readonly dangerSoft: string
+  readonly signal: string
+  readonly signalSoft: string
 }
 
 export type BrandPalette = Readonly<Record<ThemeName, ThemePalette>>
@@ -24,11 +28,15 @@ const SHELL_MARK = /<template id="brand-mark">\s*([\s\S]*?)\s*<\/template>/
 
 const PALETTE_TOKENS: Readonly<Record<keyof ThemePalette, string>> = {
   base: "--text-primary",
-  accent: "--action-primary",
+  accent: "--brand-accent",
   surface: "--surface-base",
   raised: "--surface-raised",
   muted: "--text-secondary",
   line: "--border-subtle",
+  danger: "--status-danger",
+  dangerSoft: "--status-danger-soft",
+  signal: "--signal-ink",
+  signalSoft: "--signal-soft",
 }
 
 export function readMark(repoRoot: string): Mark {
@@ -42,7 +50,20 @@ export function readMark(repoRoot: string): Mark {
     throw new Error(
       "brand mark not found: docs/brand/symbol.svg or brand-mark in presentation/src/shell.html",
     )
-  return { viewBox: match[1] ?? "0 0 32 32", body: (match[2] ?? "").trim() }
+  return {
+    viewBox: match[1] ?? "0 0 32 32",
+    body: (match[2] ?? "").replace(/<style>[\s\S]*?<\/style>/g, "").trim(),
+  }
+}
+
+export function readWordmark(repoRoot: string): Mark {
+  const source = readFileSync(join(repoRoot, "docs", "brand", "wordmark-light.svg"), "utf8")
+  const match = SVG.exec(source)
+  if (match === null) throw new Error("brand wordmark not found")
+  return {
+    viewBox: match[1] ?? "0 0 340 100",
+    body: (match[2] ?? "").replace(/<style>[\s\S]*?<\/style>/g, "").trim(),
+  }
 }
 
 export function readPalette(frontendRoot: string): BrandPalette {

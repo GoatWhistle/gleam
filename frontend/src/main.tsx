@@ -1,4 +1,4 @@
-import "@fontsource-variable/inter"
+import "@fontsource-variable/geologica"
 import "@fontsource-variable/jetbrains-mono"
 import "./shared/styles/global.css"
 import { StrictMode } from "react"

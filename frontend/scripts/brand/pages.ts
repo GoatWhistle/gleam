@@ -1,11 +1,10 @@
 import type { RasterAsset } from "./assets.ts"
+import { diagnosticFigure, diagnosticStyles } from "./diagnostic-visual.ts"
 import type { ThemePalette } from "./marks.ts"
 
 export interface CardText {
-  readonly name: string
   readonly tagline: string
-  readonly description: string
-  readonly site: string
+  readonly fault: string
 }
 
 const escapeHtml = (text: string): string =>
@@ -37,6 +36,32 @@ export function rasterHtml(mark: string, asset: RasterAsset, colors: ThemePalett
   )
 }
 
+export const linkCardStyles = `
+.link-card {
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:center;
+  gap:64px;
+  width:1200px;
+  height:630px;
+  padding:72px;
+  background:var(--card-surface);
+  color:var(--card-ink);
+  -webkit-font-smoothing:antialiased;
+}
+.link-card .wordmark {position:absolute;inset:72px auto auto 72px;width:210px;height:62px}
+.link-card .headline {font-size:64px;font-weight:300;line-height:1.08;letter-spacing:-.035em;max-width:13ch;text-wrap:balance}
+`
+
+export function linkCardMarkup(mark: string, text: CardText): string {
+  return `<div class="link-card" id="asset">
+  <div class="wordmark">${mark}</div>
+  <p class="headline">${escapeHtml(text.tagline)}</p>
+  ${diagnosticFigure(text.fault)}
+</div>`
+}
+
 export function cardHtml(
   mark: string,
   text: CardText,
@@ -44,13 +69,6 @@ export function cardHtml(
   fonts: string,
   family: string,
 ): string {
-  const body = `<div id="asset" style="width:1200px;height:630px;display:grid;grid-template-rows:auto 1fr auto;padding:72px 88px;background:${colors.surface};color:${colors.base};-webkit-font-smoothing:antialiased">
-  <div style="display:flex;align-items:center;gap:22px"><div style="width:72px;height:72px">${mark}</div><span style="font-size:44px;font-weight:650;letter-spacing:-0.02em">${escapeHtml(text.name)}</span></div>
-  <div style="display:grid;align-content:center;gap:28px">
-    <p style="font-size:68px;font-weight:700;line-height:1.05;letter-spacing:-0.035em;text-wrap:balance;max-width:1000px">${escapeHtml(text.tagline)}</p>
-    <p style="font-size:30px;line-height:1.35;color:${colors.muted};max-width:960px;text-wrap:pretty">${escapeHtml(text.description)}</p>
-  </div>
-  <div style="display:flex;align-items:center;gap:20px;padding-top:28px;border-top:2px solid ${colors.line};font-size:26px;color:${colors.muted}"><span style="width:14px;height:14px;border-radius:50%;background:${colors.accent}"></span>${escapeHtml(text.site)}</div>
-</div>`
-  return page(body, `${fonts}#asset{font-family:${family}}`)
+  const palette = `#asset{font-family:${family};--card-surface:${colors.surface};--card-ink:${colors.base};--card-accent:${colors.accent}}`
+  return page(linkCardMarkup(mark, text), `${fonts}${palette}${linkCardStyles}${diagnosticStyles}`)
 }
