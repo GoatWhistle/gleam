@@ -1,11 +1,9 @@
 .segmented {
+  composes: controlTrack from "../../../styles/compose.module.css";
   position: relative;
   display: inline-flex;
   align-items: stretch;
   gap: var(--space-2);
-  padding: var(--space-2);
-  border-radius: var(--radius-lg);
-  background-color: var(--surface-sunken);
 }
 
 .indicator {
@@ -61,12 +59,7 @@
 }
 
 .input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: inherit;
-  appearance: none;
+  composes: hiddenInput from "../../../styles/compose.module.css";
 }
 
 .count {

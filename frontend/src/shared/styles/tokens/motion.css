@@ -28,6 +28,8 @@
   --delay-skeleton: 200ms;
   --hold-skeleton: 300ms;
   --delay-spinner: 400ms;
+  --delay-clock: 1000ms;
+  --delay-feedback: 2000ms;
   --reduced-fade: 160ms;
   --reduced-fade-exit: 110ms;
   --view-transition-limit: 900ms;
@@ -47,6 +49,11 @@
   --motion-rise-in: kf-rise-in var(--dur-slow) var(--ease-out) both;
   --motion-swap-in: kf-swap-in var(--dur-fast) var(--ease-out) both;
   --motion-swap-out: kf-swap-out var(--dur-fast-exit) var(--ease-out) both;
+  --motion-message-in: kf-rise-in var(--dur-base) var(--ease-out) both;
+  --motion-dialog-in: kf-scale-in var(--dur-panel) var(--ease-out) both;
+  --motion-dialog-out: kf-scale-out var(--dur-exit) var(--ease-out) both;
+  --motion-sheet-in: kf-sheet-in var(--dur-panel) var(--ease-drawer) both;
+  --motion-sheet-out: kf-sheet-out var(--dur-exit) var(--ease-out) both;
   --motion-spin: kf-spin var(--dur-spin) var(--ease-linear) infinite;
   --motion-shimmer: kf-shimmer var(--dur-breathe) var(--ease-in-out) infinite;
 }
@@ -83,5 +90,10 @@
     --motion-rise-in: kf-fade-in var(--reduced-fade) var(--ease-out) both;
     --motion-swap-in: kf-fade-in var(--reduced-fade) var(--ease-out) both;
     --motion-swap-out: kf-fade-out var(--reduced-fade-exit) var(--ease-out) both;
+    --motion-message-in: kf-fade-in var(--reduced-fade) var(--ease-out) both;
+    --motion-dialog-in: kf-fade-in var(--reduced-fade) var(--ease-out) both;
+    --motion-dialog-out: kf-fade-out var(--reduced-fade-exit) var(--ease-out) both;
+    --motion-sheet-in: kf-fade-in var(--reduced-fade) var(--ease-out) both;
+    --motion-sheet-out: kf-fade-out var(--reduced-fade-exit) var(--ease-out) both;
   }
 }

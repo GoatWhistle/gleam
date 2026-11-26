@@ -1,0 +1,30 @@
+.check {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+  font-variant-numeric: var(--font-numeric);
+}
+
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-12);
+}
+
+.advice {
+  font-size: var(--font-size-body-lg);
+  line-height: var(--line-height-body-lg);
+  font-weight: var(--weight-medium);
+  text-wrap: pretty;
+}
+
+.warnings {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding-block-start: var(--space-4);
+}

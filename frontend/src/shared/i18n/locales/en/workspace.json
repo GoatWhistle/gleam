@@ -1,0 +1,64 @@
+{
+  "conversation": "Conversation about the vehicle",
+  "diagnose": "Get the diagnostic result",
+  "diagnoseAgain": "Request again",
+  "tabs": {
+    "label": "Vehicle sections",
+    "chat": "Check",
+    "checks": "History"
+  },
+  "missing": {
+    "title": "Vehicle not found",
+    "description": "The fleet has no vehicle with this registration plate."
+  },
+  "empty": {
+    "title": "No result yet",
+    "description": "Press “Get the diagnostic result”. The verdict arrives at once, the manual-based explanation follows."
+  },
+  "picker": {
+    "title": "Checks",
+    "label": "Check to diagnose",
+    "latest": "latest",
+    "none": "This vehicle has no checks."
+  },
+  "verdict": {
+    "check": "Check {{session}} from {{date}}",
+    "warnings": "Warnings",
+    "score": "Anomaly score",
+    "confidence": "Model confidence",
+    "threshold": "Ticket threshold {{threshold}}",
+    "modelText": "Diagnostic model text",
+    "basis": "What the verdict is based on",
+    "ticket": "Prepare a ticket",
+    "explain": "Explain from the manual"
+  },
+  "basis": {
+    "session": "Check",
+    "recorded": "Recorded",
+    "quality": "Recording quality",
+    "model": "Model version",
+    "rule": "The verdict follows fixed rules applied to the diagnostic model output, with no language model. A ticket is possible from a confidence of {{threshold}}."
+  },
+  "pending": {
+    "diagnosis": "Requesting the result of check {{session}}",
+    "explanation": "The agent is reading the {{engine}} manual",
+    "question": "The agent is preparing an answer",
+    "slow": "A language model answer can take several minutes.",
+    "seconds": "{{seconds}} s so far",
+    "minutes": "{{minutes}} min {{seconds}} s so far"
+  },
+  "failed": {
+    "diagnosis": "Could not get the result of {{session}}",
+    "explanation": "No explanation received for check {{session}}"
+  },
+  "delivery": {
+    "sending": "Sending",
+    "failed": "Not sent"
+  },
+  "quick": {
+    "label": "Quick questions",
+    "checks": "What should I check?",
+    "drive": "Can it drive to the workshop?",
+    "ticket": "Create a ticket"
+  }
+}

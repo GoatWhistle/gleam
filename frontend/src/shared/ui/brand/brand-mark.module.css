@@ -1,0 +1,10 @@
+.mark {
+  display: block;
+  inline-size: var(--icon-lg);
+  block-size: var(--icon-lg);
+  color: var(--brand-ink);
+}
+
+.accent {
+  fill: var(--brand-accent);
+}

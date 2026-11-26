@@ -1,16 +1,10 @@
 {
   "title": "Vehicle",
   "garage": "Garage",
-  "panels": {
-    "chat": "Check"
-  },
   "unavailable": {
-    "chat": "Vehicle record unavailable",
-    "detail": "The service did not return this vehicle. Try loading it again."
+    "chat": "Vehicle record unavailable"
   },
   "chat": {
-    "empty": "Start a conversation",
-    "first": "Ask about the vehicle: what to check, whether it can drive to the workshop.",
     "technician": "Mechanic",
     "note": "Question for the agent",
     "placeholder": "Question about the vehicle",
@@ -60,5 +54,24 @@
     "code": "Fault code",
     "score": "Score",
     "confidence": "Confidence"
+  },
+  "verdict": {
+    "outcome": {
+      "normal": "Normal",
+      "anomaly": "Anomaly",
+      "anomaly_low_confidence": "Anomaly, low reliability",
+      "check_failed": "Check failed"
+    },
+    "advice": {
+      "normal": "No anomaly found, the vehicle can stay in service.",
+      "anomaly": "The unit needs a defect inspection. The manual-based explanation follows in the next message.",
+      "anomaly_low_confidence": "Possible anomaly. Recording quality or model confidence is reduced, verify the finding on site.",
+      "check_failed": "The recording is unusable, record again."
+    },
+    "warning": {
+      "noisy_recording": "Noisy recording: model confidence is reduced.",
+      "low_confidence": "Low model confidence: a mechanic must verify the finding.",
+      "recheck_required": "Confidence below the {{threshold}} threshold: repeat the check, a ticket is not available."
+    }
   }
 }

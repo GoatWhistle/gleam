@@ -1,0 +1,24 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-32);
+}
+
+.rail {
+  display: none;
+}
+
+@media (min-width: 75rem) {
+  .page {
+    grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  }
+
+  .rail {
+    position: sticky;
+    inset-block-start: var(--space-32);
+    display: block;
+    max-block-size: calc(100dvh - var(--header-height) - var(--space-64));
+    padding-inline-end: var(--space-8);
+  }
+}

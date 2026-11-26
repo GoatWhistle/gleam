@@ -1,0 +1,21 @@
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.date {
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.latest {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+}
+
+.session {
+  composes: monoText from "../../../shared/styles/compose.module.css";
+  color: var(--text-secondary);
+}

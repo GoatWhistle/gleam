@@ -20,3 +20,7 @@ export function matchDataTerm<Term extends string>(
   )
   return found === undefined ? null : found[0]
 }
+
+export function dataPhrase(key: MessageKey): string {
+  return i18n.t(key, { lng: DATA_LANGUAGE, ns: NAMESPACES })
+}

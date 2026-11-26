@@ -1,0 +1,59 @@
+.cards {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(var(--term-min), 1fr);
+  gap: var(--space-8);
+  min-inline-size: 0;
+  padding: var(--space-2) var(--space-2) var(--space-8);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline proximity;
+}
+
+.card {
+  composes: pressable from "../../../styles/compose.module.css";
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  min-block-size: var(--target-min);
+  padding: var(--space-12);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-raised);
+  box-shadow: var(--shadow-ring);
+  scroll-snap-align: start;
+  cursor: pointer;
+}
+
+.card[data-checked="true"] {
+  background-color: var(--surface-selected);
+  box-shadow: var(--shadow-selected);
+}
+
+.card:active {
+  scale: var(--press-scale-surface);
+}
+
+.card:has(:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover:not([data-checked="true"]) {
+    background-color: var(--surface-hover);
+  }
+}
+
+.input {
+  composes: hiddenInput from "../../../styles/compose.module.css";
+}
+
+@media (min-width: 64rem) {
+  .cards {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fill, minmax(var(--term-min), 1fr));
+    overflow-x: visible;
+  }
+}

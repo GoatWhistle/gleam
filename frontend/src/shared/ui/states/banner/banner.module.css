@@ -1,0 +1,63 @@
+.banner {
+  --banner-ink: var(--text-secondary);
+  --banner-surface: var(--surface-sunken);
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-8) var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-md);
+  background-color: var(--banner-surface);
+  font-size: var(--font-size-body-sm);
+  line-height: var(--line-height-body-sm);
+  animation: var(--motion-fade-in);
+}
+
+.info {
+  --banner-ink: var(--text-secondary);
+}
+
+.warning {
+  --banner-ink: var(--text-warning);
+  --banner-surface: var(--status-warning-soft);
+}
+
+.danger {
+  --banner-ink: var(--text-danger);
+  --banner-surface: var(--status-danger-soft);
+}
+
+.success {
+  --banner-ink: var(--text-success);
+  --banner-surface: var(--status-success-soft);
+}
+
+.agent {
+  --banner-ink: var(--text-accent);
+  --banner-surface: var(--ether-soft);
+}
+
+.icon {
+  margin-block-start: var(--space-2);
+  color: var(--banner-ink);
+}
+
+.text {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  color: var(--banner-ink);
+  font-weight: var(--weight-semibold);
+}
+
+.action {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}

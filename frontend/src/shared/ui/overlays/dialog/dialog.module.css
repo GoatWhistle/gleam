@@ -1,0 +1,110 @@
+.dialog {
+  inline-size: min(100%, var(--dialog-width));
+  max-inline-size: 100%;
+  max-block-size: calc(100dvh - var(--space-32));
+  margin: auto auto 0;
+  padding: 0;
+  border: var(--hairline) solid var(--border-strong);
+  border-block-end: 0;
+  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  background-color: var(--surface-overlay);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+}
+
+.dialog[open] {
+  display: grid;
+}
+
+.dialog::backdrop {
+  background-color: var(--scrim);
+  animation: var(--motion-fade-in);
+}
+
+.dialog[data-state="open"] {
+  animation: var(--motion-sheet-in);
+}
+
+.dialog[data-state="closed"] {
+  animation: var(--motion-sheet-out);
+}
+
+.dialog[data-state="closed"]::backdrop {
+  animation: var(--motion-fade-out);
+}
+
+.panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-block-size: 0;
+  max-block-size: inherit;
+  padding-block-end: env(safe-area-inset-bottom);
+}
+
+.header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding: var(--space-20) var(--space-20) var(--space-12);
+}
+
+.heading {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.title {
+  composes: subheadingText from "../../../styles/compose.module.css";
+  outline: 0;
+}
+
+.description {
+  composes: secondaryText from "../../../styles/compose.module.css";
+}
+
+.body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-16);
+  padding: var(--space-4) var(--space-20) var(--space-20);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-20);
+  border-block-start: var(--hairline) solid var(--border-subtle);
+}
+
+@media (min-width: 48rem) {
+  .dialog {
+    margin: auto;
+    border-block-end: var(--hairline) solid var(--border-strong);
+    border-radius: var(--radius-2xl);
+  }
+
+  .dialog[data-state="open"] {
+    animation: var(--motion-dialog-in);
+  }
+
+  .dialog[data-state="closed"] {
+    animation: var(--motion-dialog-out);
+  }
+
+  .header {
+    padding: var(--space-24) var(--space-24) var(--space-12);
+  }
+
+  .body {
+    padding-inline: var(--space-24);
+  }
+
+  .footer {
+    padding-inline: var(--space-24);
+  }
+}

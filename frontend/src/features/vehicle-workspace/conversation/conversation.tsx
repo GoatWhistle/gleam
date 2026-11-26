@@ -1,125 +1,69 @@
 import { useEffect, useRef, useState } from "react"
-import { useAskAgent, type VehicleDetail } from "@/entities/vehicle"
-import { useFormatters, useTranslation } from "@/shared/i18n"
-import { Button, EmptyState, Icon } from "@/shared/ui"
-import { BrandLogo } from "@/shared/ui/brand/brand-logo"
-import { ScrollArea } from "@/shared/ui/layout/scroll-area/scroll-area"
+import type { VehicleDetail } from "@/entities/vehicle"
+import { useTranslation } from "@/shared/i18n"
+import { prefersReducedMotion } from "@/shared/motion"
+import { EmptyState } from "@/shared/ui"
+import { MessageItem } from "../message-item/message-item"
+import { PendingItems } from "../pending-items/pending-items"
+import type { ChatActions } from "../use-chat-actions"
 import styles from "./conversation.module.css"
 
 interface ConversationProps {
-  readonly id: string
-  readonly vehicle: VehicleDetail | undefined
+  readonly vehicle: VehicleDetail
+  readonly actions: ChatActions
 }
 
-export function Conversation({ id, vehicle }: ConversationProps) {
+function busy(actions: ChatActions): number {
+  return Object.values(actions.progress).filter(
+    (progress) => progress?.status === "pending" || progress?.status === "error",
+  ).length
+}
+
+export function Conversation({ vehicle, actions }: ConversationProps) {
   const { t } = useTranslation()
-  const format = useFormatters()
-  const [text, setText] = useState("")
-  const mutation = useAskAgent(id)
-  const field = useRef<HTMLTextAreaElement>(null)
-  const history = useRef<HTMLDivElement>(null)
-  const lastMessage = vehicle?.messages.at(-1)?.id
+  const [initial] = useState(() => new Set(vehicle.messages.map((message) => message.id)))
+  const list = useRef<HTMLOListElement>(null)
+  const pending = busy(actions)
+  const count = vehicle.messages.length + pending
+  const seen = useRef(count)
   useEffect(() => {
-    if (lastMessage && history.current) history.current.scrollTop = history.current.scrollHeight
-  }, [lastMessage])
-  const canSend = Boolean(vehicle && text.trim() && !mutation.isPending)
-  async function send() {
-    if (!canSend) return
-    try {
-      await mutation.mutateAsync({ text: text.trim(), session_id: null })
-      setText("")
-      field.current?.focus()
-    } catch {
-      field.current?.focus()
+    if (count <= seen.current) {
+      seen.current = count
+      return
     }
-  }
+    seen.current = count
+    const last = list.current?.lastElementChild
+    last?.scrollIntoView({
+      block: "nearest",
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    })
+  }, [count])
+  if (vehicle.messages.length === 0 && pending === 0)
+    return (
+      <EmptyState
+        icon="diagnosis"
+        title={t("workspace:empty.title")}
+        description={t("workspace:empty.description")}
+      />
+    )
   return (
-    <div className={styles.conversation}>
-      {vehicle && vehicle.messages.length === 0 ? (
-        <EmptyState
-          title={t("vehicle:chat.empty")}
-          icon="chat"
-          description={t("vehicle:chat.first")}
+    <ol
+      ref={list}
+      className={styles.list}
+      aria-label={t("workspace:conversation")}
+      aria-live="polite"
+      aria-relevant="additions"
+    >
+      {vehicle.messages.map((message) => (
+        <MessageItem
+          key={message.id}
+          message={message}
+          vehicle={vehicle}
+          actions={actions}
+          fresh={!initial.has(message.id)}
         />
-      ) : null}
-      {vehicle && vehicle.messages.length > 0 ? (
-        <ScrollArea
-          ref={history}
-          className={styles.scroll}
-          role="region"
-          aria-label={t("vehicle:panels.chat")}
-          tabIndex={0}
-        >
-          <ol
-            className={styles.history}
-            aria-label={t("vehicle:panels.chat")}
-            aria-live="polite"
-            aria-relevant="additions"
-          >
-            {vehicle.messages.map((message) => (
-              <li key={message.id} data-author={message.role} className={styles.message}>
-                {message.role === "gleam" ? (
-                  <span className={styles.author}>
-                    <span className="visually-hidden">{t("common:app.name")}</span>
-                    <BrandLogo />
-                  </span>
-                ) : (
-                  <span className="visually-hidden">{t("vehicle:chat.technician")}</span>
-                )}
-                <p>{message.text}</p>
-                <time dateTime={message.created_at} title={format.dateTime(message.created_at)}>
-                  {format.time(message.created_at)}
-                </time>
-              </li>
-            ))}
-          </ol>
-        </ScrollArea>
-      ) : null}
-      <form
-        className={styles.composer}
-        onSubmit={(event) => {
-          event.preventDefault()
-          void send()
-        }}
-      >
-        <textarea
-          ref={field}
-          maxLength={4000}
-          rows={1}
-          className={styles.input}
-          value={text}
-          readOnly={mutation.isPending}
-          aria-label={t("vehicle:chat.note")}
-          placeholder={t("vehicle:chat.placeholder")}
-          onChange={(event) => setText(event.target.value)}
-          onKeyDown={(event) => {
-            if (
-              event.key === "Enter" &&
-              !event.shiftKey &&
-              !event.nativeEvent.isComposing &&
-              canSend
-            ) {
-              event.preventDefault()
-              void send()
-            }
-          }}
-        />
-        <Button
-          type="submit"
-          className={styles.send}
-          disabled={!canSend && !mutation.isPending}
-          pending={mutation.isPending}
-          aria-label={t("vehicle:chat.send")}
-          title={t("vehicle:chat.send")}
-        >
-          <Icon name="send" size="sm" />
-        </Button>
-      </form>
-      {mutation.isError ? (
-        <p className={styles.error} role="alert">
-          {t("vehicle:chat.failed")}
-        </p>
-      ) : null}
-    </div>
+      ))}
+      <PendingItems vehicle={vehicle} actions={actions} />
+    </ol>
   )
 }

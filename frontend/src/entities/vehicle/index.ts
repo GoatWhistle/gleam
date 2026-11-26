@@ -9,6 +9,8 @@ export {
 } from "./check-state"
 export { CheckStatus } from "./check-status/check-status"
 export { FaultCode } from "./fault-code/fault-code"
+export { CHECK_PARAM, checkSearch, useSelectedCheck } from "./use-check-param"
+export { type MutationProgress, useLatestMutation } from "./use-latest-mutation"
 export {
   type QuestionInput,
   type TicketInput,
@@ -49,3 +51,16 @@ export {
   vehicleBody,
   vehicleName,
 } from "./vehicle-terms"
+export {
+  allowsTicket,
+  explanationOf,
+  isAnomaly,
+  OUTCOME_ADVICE,
+  OUTCOME_ICON,
+  OUTCOME_LABEL,
+  OUTCOME_TONE,
+  RECHECK_CONFIDENCE,
+  verdictMessage,
+  WARNING_ICON,
+  WARNING_TEXT,
+} from "./verdict"

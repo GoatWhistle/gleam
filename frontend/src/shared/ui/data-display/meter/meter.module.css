@@ -1,0 +1,60 @@
+.meter {
+  --meter-fill: var(--text-primary);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-4) var(--space-12);
+  min-inline-size: 0;
+}
+
+.warning {
+  --meter-fill: var(--status-warning);
+}
+
+.danger {
+  --meter-fill: var(--status-danger);
+}
+
+.label {
+  composes: secondaryText from "../../../styles/compose.module.css";
+}
+
+.value {
+  composes: monoText from "../../../styles/compose.module.css";
+  font-size: var(--font-size-body);
+}
+
+.track {
+  position: relative;
+  grid-column: 1 / -1;
+  block-size: var(--space-8);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-sunken);
+  box-shadow: var(--shadow-ring);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--meter-fill);
+  transform: scaleX(var(--meter-value));
+  transform-origin: left center;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+.mark {
+  position: absolute;
+  inset-block: calc(-1 * var(--space-4));
+  inset-inline-start: calc(var(--meter-mark) * 100%);
+  inline-size: var(--focus-ring-width);
+  border-radius: var(--radius-pill);
+  background-color: var(--text-primary);
+  translate: -50% 0;
+}
+
+.caption {
+  composes: captionText from "../../../styles/compose.module.css";
+  grid-column: 1 / -1;
+}

@@ -40,4 +40,6 @@
   --term-min: 160px;
   --prose-measure: 68ch;
   --field-max-width: 480px;
+  --dialog-width: 640px;
+  --rail-width: 400px;
 }
