@@ -4,6 +4,21 @@
   min-inline-size: 0;
 }
 
+.chart {
+  min-inline-size: 0;
+}
+
+@media (min-width: 75rem) {
+  .history {
+    grid-template-columns: minmax(0, 2fr) minmax(var(--panel-min), 1fr);
+    align-items: start;
+  }
+
+  .chart {
+    grid-row: span 2;
+  }
+}
+
 .timeline {
   container: timeline / inline-size;
   display: grid;

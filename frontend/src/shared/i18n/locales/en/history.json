@@ -1,9 +1,10 @@
 {
   "chart": {
     "title": "Anomaly score by check",
-    "description": "The model treats a check as an anomaly from a score of 0.50. A break in the line marks a failed check.",
+    "description": "The model treats a check as an anomaly from a score of 0.50. A dotted line passes over a failed check that has no score.",
     "threshold": "Threshold {{value}}",
-    "gap": "failed"
+    "gap": "failed",
+    "choose": "Choose a check on the chart"
   },
   "trend": {
     "rising": "Score rising",
