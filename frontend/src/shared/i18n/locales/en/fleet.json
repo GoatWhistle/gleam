@@ -1,0 +1,27 @@
+{
+  "title": "Fleet",
+  "description": "Each vehicle’s position from its latest check. Quarantine comes first, then by anomaly score within each group.",
+  "summary": {
+    "legend": "Show fleet vehicles",
+    "all": "Whole fleet",
+    "allMeaning": "Every vehicle by priority"
+  },
+  "list": "Fleet vehicles by priority",
+  "reason": {
+    "recording_failed": "Recording failed, record again",
+    "no_check": "No checks yet"
+  },
+  "reasons": "Basis",
+  "unavailable": {
+    "title": "Fleet summary unavailable"
+  },
+  "empty": {
+    "title": "The fleet is empty",
+    "description": "Load the customer fleet with the seed-fleet command described in the run guide."
+  },
+  "filtered": {
+    "title": "No vehicles in this group",
+    "description": "Choose another group or the whole fleet."
+  },
+  "refreshFailed": "Could not refresh the summary"
+}

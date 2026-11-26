@@ -20,6 +20,7 @@ export { Checkbox, type CheckboxProps } from "./forms/checkbox/checkbox"
 export {
   type RadioCardOption,
   RadioCards,
+  type RadioCardsLayout,
   type RadioCardsProps,
 } from "./forms/radio-cards/radio-cards"
 export {
