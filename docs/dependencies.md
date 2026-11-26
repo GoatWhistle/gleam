@@ -54,7 +54,7 @@
 
 | Модель или набор | Версия, источник | Лицензия | Где используется | Изменялась ли |
 |---|---|---|---|---|
-| DeepSeek `deepseek-flash` | DeepSeek-V4.1-Flash-1017, [api-docs.deepseek.com](https://api-docs.deepseek.com/quick_start/pricing) | Условия API DeepSeek | Основная языковая модель агента: выбор инструмента, ответы, черновик заявки | Нет |
+| DeepSeek V4 Flash | `DeepSeek-V4-Flash` через OpenAI-совместимый API `api-ai.mai.ru`; цены для расчёта стоимости — [api-docs.deepseek.com](https://api-docs.deepseek.com/quick_start/pricing) | Условия поставщика API | Основная языковая модель агента: выбор инструмента, ответы, черновик заявки | Нет |
 | Qwen2.5 7B Instruct | `qwen2.5:7b-instruct` в Ollama | Apache-2.0 | Запасная модель без ключа | Нет |
 | BGE-M3 | `bge-m3` в Ollama | MIT | Эмбеддинги фрагментов руководств и вопросов | Нет |
 | Руководства на двигатели | 6 PDF от заказчика, текст по страницам в `data/manuals/` | Предоставлены заказчиком, общедоступные (QA 18) | База знаний | Текст извлечён, OCR на страницах-картинках |
