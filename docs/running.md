@@ -14,16 +14,24 @@ Compose поднимает PostgreSQL с pgvector, миграции, Ollama, з�
 cp .env.example .env
 docker buildx bake
 docker compose up -d
-docker compose exec ollama ollama pull bge-m3
-docker compose exec ollama ollama pull qwen2.5:7b-instruct
 docker compose exec backend python -m app.cli seed-fleet
 docker compose exec backend python -m app.cli build-index
 ```
 
+Стенд работает уже без моделей Ollama: вердикты, заявки, ответы фрагментами руководства со страницами,
+поиск по словам. Поиск по смыслу и ответы языковой модели включаются после скачивания моделей
+(5,9 ГБ), перезапуск не нужен:
+
+```bash
+docker compose exec ollama ollama pull bge-m3
+docker compose exec ollama ollama pull qwen2.5:7b-instruct
+```
+
 `seed-fleet` загружает 50 машин и номера проверок из файла заказчика, затем запрашивает результат
-каждой проверки у Mock ML. `build-index` режет тексты руководств на фрагменты и считает эмбеддинги
-через Ollama. Векторы берутся из кэша `data/manuals/embeddings/`, поэтому сборка занимает 12,6 с;
-без кэша на CPU это заняло 34 мин 43 с для 3176 фрагментов (машина разработчика, 2026-11-26). Обе команды можно повторять: `seed-fleet` не дублирует записи, `build-index` заменяет
+каждой проверки у Mock ML. `build-index` режет тексты руководств на фрагменты и берёт их векторы из
+кэша `data/manuals/embeddings/`: сборка заняла 12,6 с и не обращается к Ollama. Без кэша векторы
+считает Ollama, на CPU это заняло 34 мин 43 с для 3176 фрагментов (машина разработчика,
+2026-11-26). Обе команды можно повторять: `seed-fleet` не дублирует записи, `build-index` заменяет
 индекс целиком.
 
 Интерфейс: http://localhost:8080, API: http://localhost:8000, Swagger: http://localhost:8000/docs.

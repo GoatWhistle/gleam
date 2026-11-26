@@ -114,8 +114,6 @@ uv run python benchmarks/rag_eval.py
 cp .env.example .env
 docker buildx bake
 docker compose up -d
-docker compose exec ollama ollama pull bge-m3
-docker compose exec ollama ollama pull qwen2.5:7b-instruct
 docker compose exec backend python -m app.cli seed-fleet
 docker compose exec backend python -m app.cli build-index
 ```
@@ -123,8 +121,14 @@ docker compose exec backend python -m app.cli build-index
 Интерфейс: http://localhost:8080, API и Swagger: http://localhost:8000/docs.
 
 `seed-fleet` загружает 50 машин заказчика и результаты их проверок из Mock ML. `build-index` берёт
-векторы из кэша `data/manuals/embeddings/` и собирает индекс за 12,6 с; без кэша на CPU это заняло
-34 мин 43 с. Первый запуск скачивает модели Ollama на 5,9 ГБ.
+векторы из кэша `data/manuals/embeddings/` и собирает индекс за 12,6 с. Стенд уже работает без
+моделей: вердикты, заявки, ответы фрагментами руководства, поиск по словам. Поиск по смыслу и ответы
+языковой модели включаются после скачивания моделей Ollama (5,9 ГБ):
+
+```bash
+docker compose exec ollama ollama pull bge-m3
+docker compose exec ollama ollama pull qwen2.5:7b-instruct
+```
 
 <details>
 <summary>Модель, разработка и проверки</summary>
@@ -165,8 +169,8 @@ cd frontend && npm ci && npm run verify
   платные вызовы делаются только по решению команды.
 - **Поиск промахивается на давлении масла.** 3 из 40 контрольных вопросов, все про давление масла.
   Вопросы составила команда, скрытые вопросы жюри могут отличаться.
-- **Стенд пока локальный.** Публичного адреса нет; первый запуск дольше 5 минут из-за скачивания
-  моделей.
+- **Стенд пока локальный.** Публичного адреса нет. Без скачанных моделей поиск идёт только по
+  словам: нужная страница в первых 8 фрагментах в 80 % контрольных вопросов против 92,5 %.
 
 Все ограничения с цифрами — в [ограничениях](docs/limitations.md).
 
