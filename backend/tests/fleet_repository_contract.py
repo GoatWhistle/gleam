@@ -2,6 +2,7 @@ from collections.abc import Callable, Coroutine
 from datetime import UTC, datetime, timedelta
 
 from app.usecase.dto import (
+    AnswerRecord,
     CheckRecord,
     CitationRecord,
     DiagnosisRecord,
@@ -109,6 +110,18 @@ def message(message_id: str, vehicle_id: str, minutes: int, with_diagnosis: bool
         text="" if with_diagnosis else "Что проверить?",
         diagnosis=diagnosis("S-2", 0.9) if with_diagnosis else None,
         verdict=VerdictRecord(outcome="anomaly", warnings=("low_confidence",))
+        if with_diagnosis
+        else None,
+        answer=AnswerRecord(
+            insufficient=False,
+            no_instruction=False,
+            observations="Свист ремня",
+            hypotheses="Ослабло натяжение",
+            checks="Проверить прогиб",
+            repair="Подтянуть ремень",
+            limitations="",
+            unsupported_numbers=("12",),
+        )
         if with_diagnosis
         else None,
         citations=(

@@ -87,6 +87,18 @@ class ToolCallRecord:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class AnswerRecord:
+    insufficient: bool
+    no_instruction: bool
+    observations: str
+    hypotheses: str
+    checks: str
+    repair: str
+    limitations: str
+    unsupported_numbers: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class MessageRecord:
     id: str
     vehicle_id: str
@@ -95,6 +107,7 @@ class MessageRecord:
     text: str
     diagnosis: DiagnosisRecord | None
     verdict: VerdictRecord | None
+    answer: AnswerRecord | None
     citations: tuple[CitationRecord, ...]
     tools: tuple[ToolCallRecord, ...]
     mode: str | None

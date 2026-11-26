@@ -8,6 +8,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from app.usecase.dto import (
+    AnswerRecord,
     CitationRecord,
     DiagnosisRecord,
     MessageRecord,
@@ -17,15 +18,16 @@ from app.usecase.dto import (
 
 ADD_MESSAGE = """
 INSERT INTO messages (
-    id, vehicle_id, session_id, role, text, diagnosis, citations, tools, mode, created_at
+    id, vehicle_id, session_id, role, text, diagnosis, answer, citations, tools, mode, created_at
 ) VALUES (
-    %(id)s, %(vehicle_id)s, %(session_id)s, %(role)s, %(text)s, %(diagnosis)s, %(citations)s,
-    %(tools)s, %(mode)s, %(created_at)s
+    %(id)s, %(vehicle_id)s, %(session_id)s, %(role)s, %(text)s, %(diagnosis)s, %(answer)s,
+    %(citations)s, %(tools)s, %(mode)s, %(created_at)s
 )
 """
 
 LIST_FOR_VEHICLE = """
-SELECT id, vehicle_id, session_id, role, text, diagnosis, citations, tools, mode, created_at
+SELECT
+    id, vehicle_id, session_id, role, text, diagnosis, answer, citations, tools, mode, created_at
 FROM messages
 WHERE vehicle_id = %(vehicle_id)s
 ORDER BY created_at, id
@@ -52,6 +54,7 @@ class PostgresConversationRepository:
                     "role": message.role,
                     "text": message.text,
                     "diagnosis": diagnosis,
+                    "answer": None if message.answer is None else Jsonb(asdict(message.answer)),
                     "citations": Jsonb([asdict(item) for item in message.citations]),
                     "tools": Jsonb([asdict(item) for item in message.tools]),
                     "mode": message.mode,
@@ -76,6 +79,12 @@ def _message(row: Mapping[str, Any]) -> MessageRecord:
         verdict = VerdictRecord(
             outcome=stored["verdict"]["outcome"], warnings=tuple(stored["verdict"]["warnings"])
         )
+    stored_answer = row["answer"]
+    answer = None
+    if stored_answer is not None:
+        fields = dict(stored_answer)
+        fields["unsupported_numbers"] = tuple(fields["unsupported_numbers"])
+        answer = AnswerRecord(**fields)
     return MessageRecord(
         id=str(row["id"]),
         vehicle_id=row["vehicle_id"],
@@ -84,6 +93,7 @@ def _message(row: Mapping[str, Any]) -> MessageRecord:
         text=row["text"],
         diagnosis=diagnosis,
         verdict=verdict,
+        answer=answer,
         citations=tuple(CitationRecord(**item) for item in row["citations"]),
         tools=tuple(ToolCallRecord(**item) for item in row["tools"]),
         mode=row["mode"],

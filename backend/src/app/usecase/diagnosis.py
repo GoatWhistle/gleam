@@ -41,6 +41,7 @@ class RunDiagnosis:
             text="",
             diagnosis=record,
             verdict=verdict_record(verdict_for(diagnosis)),
+            answer=None,
             citations=(),
             tools=(ToolCallRecord(tool=GET_DIAGNOSIS, summary=tool_summary(diagnosis)),),
             mode="none",
