@@ -141,6 +141,8 @@ def test_fault_the_engine_cannot_have_is_a_model_error(stand: TestClient) -> Non
     assert draft["reason"] == "fault_mismatch"
     assert "ошибка модели диагностики" in draft["recommendation"]
     assert explanation.status_code == 409
+    checks = stand.get("/api/v1/vehicles/K354KC98").json()["checks"]
+    assert [c["session_id"] for c in checks if c["fault_mismatch"]] == ["S-0087"]
 
 
 def test_instruction_inside_the_description_does_not_change_the_verdict(stand: TestClient) -> None:

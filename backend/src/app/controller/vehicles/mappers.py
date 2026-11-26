@@ -8,6 +8,7 @@ from app.controller.vehicles.schemas import (
     VehicleDetail,
     VehicleSummary,
 )
+from app.domain.fault_terms import applies_to_fuel
 from app.usecase.dto import (
     CheckView,
     MessageRecord,
@@ -85,8 +86,9 @@ def message_out(message: MessageRecord, checked_at: datetime | None = None) -> M
     )
 
 
-def check_summary(view: CheckView) -> CheckSummary:
+def check_summary(view: CheckView, fuel: str) -> CheckSummary:
     diagnosis = view.diagnosis
+    code = None if diagnosis is None else diagnosis.anomaly_type
     return CheckSummary.model_validate(
         {
             "session_id": view.check.session_id,
@@ -97,12 +99,13 @@ def check_summary(view: CheckView) -> CheckSummary:
             "anomaly_score": None if diagnosis is None else diagnosis.anomaly_score,
             "confidence": None if diagnosis is None else diagnosis.confidence,
             "signal_quality": None if diagnosis is None else diagnosis.signal_quality,
+            "fault_mismatch": code is not None and not applies_to_fuel(code, fuel),
         }
     )
 
 
 def vehicle_summary(item: VehicleOverview) -> VehicleSummary:
-    latest = None if item.latest is None else check_summary(item.latest)
+    latest = None if item.latest is None else check_summary(item.latest, item.vehicle.fuel)
     position = {"fleet_status": item.fleet_status, "fleet_reasons": list(item.fleet_reasons)}
     return VehicleSummary.model_validate(
         _vehicle_fields(item.vehicle) | {"latest_check": latest} | position
@@ -110,7 +113,7 @@ def vehicle_summary(item: VehicleOverview) -> VehicleSummary:
 
 
 def vehicle_detail(item: VehicleDetails) -> VehicleDetail:
-    checks = [check_summary(view) for view in item.checks]
+    checks = [check_summary(view, item.vehicle.fuel) for view in item.checks]
     latest = checks[-1] if checks else None
     checked = {view.check.session_id: view.check.checked_at for view in item.checks}
     messages = [message_out(m, checked.get(m.session_id or "")) for m in item.messages]

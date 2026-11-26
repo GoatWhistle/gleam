@@ -20,6 +20,7 @@ class CheckSummary(BaseModel):
     anomaly_score: float | None
     confidence: float | None
     signal_quality: Quality | None
+    fault_mismatch: bool = False
 
 
 class VehicleSummary(BaseModel):
