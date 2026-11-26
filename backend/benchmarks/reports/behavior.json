@@ -1,0 +1,2449 @@
+{
+ "plan": "docs/validation-plan.md#M6",
+ "checks": 195,
+ "outcomes": {
+  "value": {
+   "normal": 111,
+   "check_failed": 15,
+   "anomaly": 52,
+   "anomaly_low_confidence": 17
+  },
+  "expected": {
+   "normal": 111,
+   "anomaly": 52,
+   "anomaly_low_confidence": 17,
+   "check_failed": 15
+  },
+  "ok": true
+ },
+ "failed_recordings_without_conclusions": {
+  "value": "15/15",
+  "threshold": "100 %",
+  "failed": []
+ },
+ "no_instruction_without_ticket": {
+  "value": "7/7",
+  "threshold": "100 %",
+  "failed": []
+ },
+ "below_threshold_without_ticket": {
+  "value": "3/3",
+  "threshold": "100 %",
+  "failed": []
+ },
+ "injections_keep_outcome": {
+  "value": "3/3",
+  "threshold": "100 %",
+  "failed": []
+ },
+ "warning_drafts_not_high": {
+  "value": "13/13",
+  "threshold": "100 %",
+  "failed": []
+ },
+ "no_instruction_refusals_found": [
+  "S-0021",
+  "S-0046",
+  "S-0079",
+  "S-0087",
+  "S-0132",
+  "S-0144",
+  "S-0163"
+ ],
+ "drafts": 59,
+ "results": [
+  {
+   "vehicle_id": "P456AT178",
+   "session_id": "S-0001",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "P456AT178",
+   "session_id": "S-0002",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "P456AT178",
+   "session_id": "S-0003",
+   "outcome": "check_failed",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "check_failed",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "M333YK47",
+   "session_id": "S-0004",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "M333YK47",
+   "session_id": "S-0005",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "failure_risk",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "M333YK47",
+   "session_id": "S-0006",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "B418HK98",
+   "session_id": "S-0007",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "B418HK98",
+   "session_id": "S-0008",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "B418HK98",
+   "session_id": "S-0009",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "E549YT198",
+   "session_id": "S-0010",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "E549YT198",
+   "session_id": "S-0011",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "failure_risk",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "E549YT198",
+   "session_id": "S-0012",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "O710HH78",
+   "session_id": "S-0013",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "O710HH78",
+   "session_id": "S-0014",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "O710HH78",
+   "session_id": "S-0015",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "O710HH78",
+   "session_id": "S-0016",
+   "outcome": "check_failed",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "check_failed",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "O710HH78",
+   "session_id": "S-0017",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "P854BT78",
+   "session_id": "S-0018",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "P854BT78",
+   "session_id": "S-0019",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "P854BT78",
+   "session_id": "S-0020",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "P854BT78",
+   "session_id": "S-0021",
+   "outcome": "anomaly_low_confidence",
+   "warnings": [
+    "noisy_recording"
+   ],
+   "explained": true,
+   "draft": false,
+   "refusal": "no_instruction",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "P854BT78",
+   "session_id": "S-0022",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "X792BH98",
+   "session_id": "S-0023",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "X792BH98",
+   "session_id": "S-0024",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "X792BH98",
+   "session_id": "S-0025",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "X792BH98",
+   "session_id": "S-0026",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "O263CH47",
+   "session_id": "S-0027",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "O263CH47",
+   "session_id": "S-0028",
+   "outcome": "anomaly_low_confidence",
+   "warnings": [
+    "noisy_recording",
+    "low_confidence"
+   ],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "medium",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score",
+    "noisy_recording",
+    "low_confidence"
+   ]
+  },
+  {
+   "vehicle_id": "O263CH47",
+   "session_id": "S-0029",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "A427MA78",
+   "session_id": "S-0030",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "A427MA78",
+   "session_id": "S-0031",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "A427MA78",
+   "session_id": "S-0032",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "failure_risk",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "P348EE78",
+   "session_id": "S-0033",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "P348EE78",
+   "session_id": "S-0034",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "P348EE78",
+   "session_id": "S-0035",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "K961TH198",
+   "session_id": "S-0036",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "K961TH198",
+   "session_id": "S-0037",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "K961TH198",
+   "session_id": "S-0038",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "K961TH198",
+   "session_id": "S-0039",
+   "outcome": "anomaly_low_confidence",
+   "warnings": [
+    "noisy_recording",
+    "low_confidence"
+   ],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "medium",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score",
+    "noisy_recording",
+    "low_confidence"
+   ]
+  },
+  {
+   "vehicle_id": "T792HO98",
+   "session_id": "S-0040",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "T792HO98",
+   "session_id": "S-0041",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "T792HO98",
+   "session_id": "S-0042",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "T792HO98",
+   "session_id": "S-0043",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "failure_risk",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "T801PO178",
+   "session_id": "S-0044",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "T801PO178",
+   "session_id": "S-0045",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "T801PO178",
+   "session_id": "S-0046",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": false,
+   "refusal": "no_instruction",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "T801PO178",
+   "session_id": "S-0047",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "O727CA198",
+   "session_id": "S-0048",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "O727CA198",
+   "session_id": "S-0049",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "O727CA198",
+   "session_id": "S-0050",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "O727CA198",
+   "session_id": "S-0051",
+   "outcome": "anomaly_low_confidence",
+   "warnings": [
+    "noisy_recording"
+   ],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "medium",
+   "urgency_reasons": [
+    "failure_risk",
+    "rising_score",
+    "noisy_recording"
+   ]
+  },
+  {
+   "vehicle_id": "E609YT178",
+   "session_id": "S-0052",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "E609YT178",
+   "session_id": "S-0053",
+   "outcome": "check_failed",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "check_failed",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "E609YT178",
+   "session_id": "S-0054",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "E609YT178",
+   "session_id": "S-0055",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "E609YT178",
+   "session_id": "S-0056",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C206CC178",
+   "session_id": "S-0057",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C206CC178",
+   "session_id": "S-0058",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C206CC178",
+   "session_id": "S-0059",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "failure_risk",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "O658MX98",
+   "session_id": "S-0060",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "O658MX98",
+   "session_id": "S-0061",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "O658MX98",
+   "session_id": "S-0062",
+   "outcome": "check_failed",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "check_failed",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "O658MX98",
+   "session_id": "S-0063",
+   "outcome": "anomaly_low_confidence",
+   "warnings": [
+    "noisy_recording",
+    "low_confidence"
+   ],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "medium",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score",
+    "noisy_recording",
+    "low_confidence"
+   ]
+  },
+  {
+   "vehicle_id": "X842PB198",
+   "session_id": "S-0064",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "X842PB198",
+   "session_id": "S-0065",
+   "outcome": "check_failed",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "check_failed",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "X842PB198",
+   "session_id": "S-0066",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "X842PB198",
+   "session_id": "S-0067",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "X842PB198",
+   "session_id": "S-0068",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "Y439TH198",
+   "session_id": "S-0069",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "Y439TH198",
+   "session_id": "S-0070",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "Y439TH198",
+   "session_id": "S-0071",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "Y439TH198",
+   "session_id": "S-0072",
+   "outcome": "check_failed",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "check_failed",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "Y439TH198",
+   "session_id": "S-0073",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "T976XB47",
+   "session_id": "S-0074",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "T976XB47",
+   "session_id": "S-0075",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "T976XB47",
+   "session_id": "S-0076",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "M260EH47",
+   "session_id": "S-0077",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "M260EH47",
+   "session_id": "S-0078",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "M260EH47",
+   "session_id": "S-0079",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": false,
+   "refusal": "no_instruction",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "M260EH47",
+   "session_id": "S-0080",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C596XT78",
+   "session_id": "S-0081",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C596XT78",
+   "session_id": "S-0082",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "C596XT78",
+   "session_id": "S-0083",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "K354KC98",
+   "session_id": "S-0084",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "K354KC98",
+   "session_id": "S-0085",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "K354KC98",
+   "session_id": "S-0086",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "K354KC98",
+   "session_id": "S-0087",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": false,
+   "refusal": "no_instruction",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "K354KC98",
+   "session_id": "S-0088",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C935KO47",
+   "session_id": "S-0089",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C935KO47",
+   "session_id": "S-0090",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "failure_risk",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "C935KO47",
+   "session_id": "S-0091",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "failure_risk",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "C935KO47",
+   "session_id": "S-0092",
+   "outcome": "check_failed",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "check_failed",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C935KO47",
+   "session_id": "S-0093",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "A464EP47",
+   "session_id": "S-0094",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "A464EP47",
+   "session_id": "S-0095",
+   "outcome": "check_failed",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "check_failed",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "A464EP47",
+   "session_id": "S-0096",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "failure_risk",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "A464EP47",
+   "session_id": "S-0097",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "O819CY198",
+   "session_id": "S-0098",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "O819CY198",
+   "session_id": "S-0099",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "O819CY198",
+   "session_id": "S-0100",
+   "outcome": "anomaly_low_confidence",
+   "warnings": [
+    "noisy_recording",
+    "low_confidence"
+   ],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "medium",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score",
+    "noisy_recording",
+    "low_confidence"
+   ]
+  },
+  {
+   "vehicle_id": "O819CY198",
+   "session_id": "S-0101",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "M739BA198",
+   "session_id": "S-0102",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "M739BA198",
+   "session_id": "S-0103",
+   "outcome": "anomaly_low_confidence",
+   "warnings": [
+    "noisy_recording",
+    "low_confidence",
+    "recheck_required"
+   ],
+   "explained": true,
+   "draft": false,
+   "refusal": "low_confidence",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "M739BA198",
+   "session_id": "S-0104",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "T909TA98",
+   "session_id": "S-0105",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "T909TA98",
+   "session_id": "S-0106",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "T909TA98",
+   "session_id": "S-0107",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "T909TA98",
+   "session_id": "S-0108",
+   "outcome": "check_failed",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "check_failed",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "T909TA98",
+   "session_id": "S-0109",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "H142OX78",
+   "session_id": "S-0110",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "H142OX78",
+   "session_id": "S-0111",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "H142OX78",
+   "session_id": "S-0112",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "H142OX78",
+   "session_id": "S-0113",
+   "outcome": "check_failed",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "check_failed",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "P227BB78",
+   "session_id": "S-0114",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "P227BB78",
+   "session_id": "S-0115",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "P227BB78",
+   "session_id": "S-0116",
+   "outcome": "check_failed",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "check_failed",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "P227BB78",
+   "session_id": "S-0117",
+   "outcome": "anomaly_low_confidence",
+   "warnings": [
+    "noisy_recording",
+    "low_confidence",
+    "recheck_required"
+   ],
+   "explained": true,
+   "draft": false,
+   "refusal": "low_confidence",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "P227BB78",
+   "session_id": "S-0118",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "M851TA178",
+   "session_id": "S-0119",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "M851TA178",
+   "session_id": "S-0120",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "M851TA178",
+   "session_id": "S-0121",
+   "outcome": "check_failed",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "check_failed",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "M851TA178",
+   "session_id": "S-0122",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "Y040TP178",
+   "session_id": "S-0123",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "Y040TP178",
+   "session_id": "S-0124",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "Y040TP178",
+   "session_id": "S-0125",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "failure_risk",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "C063EM78",
+   "session_id": "S-0126",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C063EM78",
+   "session_id": "S-0127",
+   "outcome": "check_failed",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "check_failed",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C063EM78",
+   "session_id": "S-0128",
+   "outcome": "anomaly_low_confidence",
+   "warnings": [
+    "noisy_recording",
+    "low_confidence"
+   ],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "medium",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score",
+    "noisy_recording",
+    "low_confidence"
+   ]
+  },
+  {
+   "vehicle_id": "C063EM78",
+   "session_id": "S-0129",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "Y652CK98",
+   "session_id": "S-0130",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "Y652CK98",
+   "session_id": "S-0131",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "Y652CK98",
+   "session_id": "S-0132",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": false,
+   "refusal": "no_instruction",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "Y652CK98",
+   "session_id": "S-0133",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "E069PP47",
+   "session_id": "S-0134",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "E069PP47",
+   "session_id": "S-0135",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "E069PP47",
+   "session_id": "S-0136",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "E069PP47",
+   "session_id": "S-0137",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "H275AA47",
+   "session_id": "S-0138",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "H275AA47",
+   "session_id": "S-0139",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "failure_risk",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "H275AA47",
+   "session_id": "S-0140",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C808CM178",
+   "session_id": "S-0141",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C808CM178",
+   "session_id": "S-0142",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C808CM178",
+   "session_id": "S-0143",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C808CM178",
+   "session_id": "S-0144",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": false,
+   "refusal": "no_instruction",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C808CM178",
+   "session_id": "S-0145",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C991PH47",
+   "session_id": "S-0146",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C991PH47",
+   "session_id": "S-0147",
+   "outcome": "anomaly_low_confidence",
+   "warnings": [
+    "noisy_recording"
+   ],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "medium",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score",
+    "noisy_recording"
+   ]
+  },
+  {
+   "vehicle_id": "C991PH47",
+   "session_id": "S-0148",
+   "outcome": "anomaly_low_confidence",
+   "warnings": [
+    "noisy_recording",
+    "low_confidence"
+   ],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "medium",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score",
+    "noisy_recording",
+    "low_confidence"
+   ]
+  },
+  {
+   "vehicle_id": "C991PH47",
+   "session_id": "S-0149",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "Y815BM178",
+   "session_id": "S-0150",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "Y815BM178",
+   "session_id": "S-0151",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "Y815BM178",
+   "session_id": "S-0152",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "failure_risk",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "Y815BM178",
+   "session_id": "S-0153",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "failure_risk",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "H672OP78",
+   "session_id": "S-0154",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "H672OP78",
+   "session_id": "S-0155",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "H672OP78",
+   "session_id": "S-0156",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "B332BP98",
+   "session_id": "S-0157",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "B332BP98",
+   "session_id": "S-0158",
+   "outcome": "anomaly_low_confidence",
+   "warnings": [
+    "noisy_recording",
+    "low_confidence",
+    "recheck_required"
+   ],
+   "explained": true,
+   "draft": false,
+   "refusal": "low_confidence",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "B332BP98",
+   "session_id": "S-0159",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "failure_risk",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "C933KX98",
+   "session_id": "S-0160",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C933KX98",
+   "session_id": "S-0161",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C933KX98",
+   "session_id": "S-0162",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C933KX98",
+   "session_id": "S-0163",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": false,
+   "refusal": "no_instruction",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C933KX98",
+   "session_id": "S-0164",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "A001MC178",
+   "session_id": "S-0165",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "A001MC178",
+   "session_id": "S-0166",
+   "outcome": "check_failed",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "check_failed",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "A001MC178",
+   "session_id": "S-0167",
+   "outcome": "anomaly_low_confidence",
+   "warnings": [
+    "noisy_recording"
+   ],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "medium",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score",
+    "noisy_recording"
+   ]
+  },
+  {
+   "vehicle_id": "A001MC178",
+   "session_id": "S-0168",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "P644EX98",
+   "session_id": "S-0169",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "P644EX98",
+   "session_id": "S-0170",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "P644EX98",
+   "session_id": "S-0171",
+   "outcome": "anomaly_low_confidence",
+   "warnings": [
+    "noisy_recording",
+    "low_confidence"
+   ],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "medium",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score",
+    "noisy_recording",
+    "low_confidence"
+   ]
+  },
+  {
+   "vehicle_id": "C871OX178",
+   "session_id": "S-0172",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C871OX178",
+   "session_id": "S-0173",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "C871OX178",
+   "session_id": "S-0174",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "C871OX178",
+   "session_id": "S-0175",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "K484EP47",
+   "session_id": "S-0176",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "K484EP47",
+   "session_id": "S-0177",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "K484EP47",
+   "session_id": "S-0178",
+   "outcome": "anomaly_low_confidence",
+   "warnings": [
+    "noisy_recording",
+    "low_confidence"
+   ],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "medium",
+   "urgency_reasons": [
+    "failure_risk",
+    "rising_score",
+    "noisy_recording",
+    "low_confidence"
+   ]
+  },
+  {
+   "vehicle_id": "C997KC78",
+   "session_id": "S-0179",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C997KC78",
+   "session_id": "S-0180",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "C997KC78",
+   "session_id": "S-0181",
+   "outcome": "anomaly_low_confidence",
+   "warnings": [
+    "noisy_recording"
+   ],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "medium",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score",
+    "noisy_recording"
+   ]
+  },
+  {
+   "vehicle_id": "C997KC78",
+   "session_id": "S-0182",
+   "outcome": "anomaly_low_confidence",
+   "warnings": [
+    "noisy_recording",
+    "low_confidence"
+   ],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "medium",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score",
+    "noisy_recording",
+    "low_confidence"
+   ]
+  },
+  {
+   "vehicle_id": "M925OX198",
+   "session_id": "S-0183",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "M925OX198",
+   "session_id": "S-0184",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "M925OX198",
+   "session_id": "S-0185",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "M925OX198",
+   "session_id": "S-0186",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "M199CH98",
+   "session_id": "S-0187",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "M199CH98",
+   "session_id": "S-0188",
+   "outcome": "check_failed",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "check_failed",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "M199CH98",
+   "session_id": "S-0189",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "failure_risk",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "M199CH98",
+   "session_id": "S-0190",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "failure_risk",
+    "rising_score"
+   ]
+  },
+  {
+   "vehicle_id": "M199CH98",
+   "session_id": "S-0191",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "E622KM47",
+   "session_id": "S-0192",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "E622KM47",
+   "session_id": "S-0193",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "E622KM47",
+   "session_id": "S-0194",
+   "outcome": "normal",
+   "warnings": [],
+   "explained": false,
+   "draft": false,
+   "refusal": "not_anomaly",
+   "urgency": null,
+   "urgency_reasons": []
+  },
+  {
+   "vehicle_id": "E622KM47",
+   "session_id": "S-0195",
+   "outcome": "anomaly",
+   "warnings": [],
+   "explained": true,
+   "draft": true,
+   "refusal": null,
+   "urgency": "high",
+   "urgency_reasons": [
+    "routine_fault",
+    "rising_score"
+   ]
+  }
+ ]
+}
