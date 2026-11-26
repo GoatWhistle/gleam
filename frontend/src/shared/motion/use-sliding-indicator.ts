@@ -11,6 +11,8 @@ export interface SlidingIndicator<TList extends HTMLElement> {
 interface IndicatorBox {
   readonly start: number
   readonly end: number
+  readonly top: number
+  readonly bottom: number
 }
 
 interface Glide {
@@ -19,21 +21,33 @@ interface Glide {
   readonly to: IndicatorBox
 }
 
-function measureIndicator(list: HTMLElement, item: HTMLElement): IndicatorBox {
+function measureIndicator(list: HTMLElement, item: HTMLElement, block: boolean): IndicatorBox {
   const listBox = list.getBoundingClientRect()
   const itemBox = item.getBoundingClientRect()
   const start = itemBox.left - listBox.left - list.clientLeft
-  return { start, end: list.clientWidth - start - itemBox.width }
+  const top = block ? itemBox.top - listBox.top - list.clientTop : 0
+  return {
+    start,
+    end: list.clientWidth - start - itemBox.width,
+    top,
+    bottom: block ? list.clientHeight - top - itemBox.height : 0,
+  }
 }
 
 export function indicatorClip(box: IndicatorBox, radius: number): string {
-  return `inset(0px ${box.end}px 0px ${box.start}px round ${radius}px)`
+  return `inset(${box.top}px ${box.end}px ${box.bottom}px ${box.start}px round ${radius}px)`
+}
+
+function between(from: number, to: number, progress: number): number {
+  return from + (to - from) * progress
 }
 
 export function boxAt(from: IndicatorBox, to: IndicatorBox, progress: number): IndicatorBox {
   return {
-    start: from.start + (to.start - from.start) * progress,
-    end: from.end + (to.end - from.end) * progress,
+    start: between(from.start, to.start, progress),
+    end: between(from.end, to.end, progress),
+    top: between(from.top, to.top, progress),
+    bottom: between(from.bottom, to.bottom, progress),
   }
 }
 
@@ -44,7 +58,12 @@ function currentBox(glide: Glide | null, resting: IndicatorBox | null): Indicato
 }
 
 function sameBox(first: IndicatorBox, second: IndicatorBox): boolean {
-  return first.start === second.start && first.end === second.end
+  return (
+    first.start === second.start &&
+    first.end === second.end &&
+    first.top === second.top &&
+    first.bottom === second.bottom
+  )
 }
 
 export type RadiusToken = `--radius-${string}`
@@ -52,11 +71,12 @@ export type RadiusToken = `--radius-${string}`
 export interface SlidingIndicatorOptions {
   readonly instant?: boolean
   readonly radiusToken?: RadiusToken
+  readonly block?: boolean
 }
 
 export function useSlidingIndicator<TList extends HTMLElement = HTMLDivElement>(
   activeKey: string,
-  { instant = false, radiusToken = "--radius-md" }: SlidingIndicatorOptions = {},
+  { instant = false, radiusToken = "--radius-md", block = false }: SlidingIndicatorOptions = {},
 ): SlidingIndicator<TList> {
   const listRef = useRef<TList | null>(null)
   const indicatorRef = useRef<HTMLSpanElement | null>(null)
@@ -82,7 +102,7 @@ export function useSlidingIndicator<TList extends HTMLElement = HTMLDivElement>(
     const indicator = indicatorRef.current
     const item = items.current.get(activeKey)
     if (list === null || indicator === null || item === undefined) return
-    const next = measureIndicator(list, item)
+    const next = measureIndicator(list, item, block)
     const from = currentBox(glide.current, resting.current)
     glide.current?.animation.cancel()
     glide.current = null
@@ -96,7 +116,7 @@ export function useSlidingIndicator<TList extends HTMLElement = HTMLDivElement>(
       { duration: motionMs("--dur-base"), easing: readEasing("--ease-out") },
     )
     glide.current = { animation, from, to: next }
-  }, [activeKey, instant, radiusOf])
+  }, [activeKey, instant, radiusOf, block])
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -111,7 +131,7 @@ export function useSlidingIndicator<TList extends HTMLElement = HTMLDivElement>(
       const item = items.current.get(activeKey)
       const gliding = glide.current?.animation.playState === "running"
       if (indicator === null || item === undefined || gliding) return
-      resting.current = measureIndicator(list, item)
+      resting.current = measureIndicator(list, item, block)
       indicator.style.clipPath = indicatorClip(resting.current, radiusOf(indicator))
     })
     observer.observe(list)
@@ -120,7 +140,7 @@ export function useSlidingIndicator<TList extends HTMLElement = HTMLDivElement>(
       cancelAnimationFrame(frame)
       observer.disconnect()
     }
-  }, [activeKey, radiusOf])
+  }, [activeKey, radiusOf, block])
 
   return { listRef, indicatorRef, itemRef }
 }

@@ -2,7 +2,7 @@ import { useMemo } from "react"
 import { useVehicles, VehicleList, VehicleRow } from "@/entities/vehicle"
 import { useErrorText, useFormatters, useTranslation } from "@/shared/i18n"
 import { useLoadingIndicator } from "@/shared/motion"
-import { EmptyState, ErrorState, ScrollArea, Segmented, Skeleton } from "@/shared/ui"
+import { EmptyState, ErrorState, Segmented, Skeleton } from "@/shared/ui"
 import styles from "./garage.module.css"
 import {
   FILTER_LABEL,
@@ -60,18 +60,17 @@ export function Garage({ selectedId }: GarageProps) {
   const visible = ordered.filter((vehicle) => matchesFilter(vehicle, filter))
   return (
     <div className={styles.garage}>
-      <ScrollArea className={styles.filters}>
-        <Segmented
-          label={t("home:filter.legend")}
-          value={filter}
-          onChange={setFilter}
-          options={GARAGE_FILTERS.map((value) => ({
-            value,
-            label: t(FILTER_LABEL[value]),
-            count: format.integer(counts[value]),
-          }))}
-        />
-      </ScrollArea>
+      <Segmented
+        label={t("home:filter.legend")}
+        value={filter}
+        onChange={setFilter}
+        layout="wrap"
+        options={GARAGE_FILTERS.map((value) => ({
+          value,
+          label: t(FILTER_LABEL[value]),
+          count: format.integer(counts[value]),
+        }))}
+      />
       {query.isRefetchError ? (
         <ErrorState
           title={t("home:refreshFailed")}

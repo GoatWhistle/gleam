@@ -26,6 +26,7 @@ export {
 export {
   Segmented,
   type SegmentedDisplay,
+  type SegmentedLayout,
   type SegmentedOption,
   type SegmentedProps,
 } from "./forms/segmented/segmented"

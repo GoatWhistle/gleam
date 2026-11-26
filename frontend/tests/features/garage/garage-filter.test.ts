@@ -52,13 +52,13 @@ describe("garage filter", () => {
   })
 
   it("counts every filter from the latest check", () => {
-    expect(filterCounts(fleet)).toEqual({ all: 6, attention: 2, failed: 1, normal: 2 })
+    expect(filterCounts(fleet)).toEqual({ all: 6, anomaly: 2, failed: 1, normal: 2 })
   })
 
   it("keeps vehicles without a result only in the full list", () => {
     const pending = vehicle("G-200", null)
     expect(matchesFilter(pending, "all")).toBe(true)
-    expect(matchesFilter(pending, "attention")).toBe(false)
+    expect(matchesFilter(pending, "anomaly")).toBe(false)
     expect(matchesFilter(pending, "normal")).toBe(false)
   })
 })

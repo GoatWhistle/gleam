@@ -4,10 +4,6 @@
   min-inline-size: 0;
 }
 
-.filters {
-  padding-block-end: var(--space-4);
-}
-
 .loading {
   display: grid;
   gap: var(--space-12);

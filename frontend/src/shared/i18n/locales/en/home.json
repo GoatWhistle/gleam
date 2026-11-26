@@ -5,8 +5,8 @@
   "filter": {
     "legend": "Show vehicles",
     "all": "All",
-    "attention": "Need attention",
-    "failed": "Recording failed",
+    "anomaly": "With anomaly",
+    "failed": "Check failed",
     "normal": "Normal"
   },
   "unavailable": {

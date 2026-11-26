@@ -14,6 +14,7 @@
   --surface-inverse: var(--ink);
   --surface-spotlight: var(--accent-100);
   --surface-quote: var(--accent-100);
+  --surface-indicator: var(--neutral-0);
   --surface-skeleton: color-mix(in oklab, var(--neutral-0), var(--neutral-900) 8%);
 
   --text-primary: var(--ink);
@@ -80,6 +81,8 @@
   --shadow-lift:
     0 1px 2px color-mix(in oklab, var(--ink) 6%, transparent),
     0 0 0 var(--hairline) color-mix(in oklab, var(--ink) 6%, transparent);
+  --filter-lift: drop-shadow(0 1px 1px color-mix(in oklab, var(--ink) 10%, transparent))
+    drop-shadow(0 0 var(--hairline) color-mix(in oklab, var(--ink) 18%, transparent));
   --scrollbar-thumb: color-mix(in oklab, var(--ink) 20%, transparent);
   --scrollbar-thumb-hover: color-mix(in oklab, var(--ink) 38%, transparent);
 }
@@ -99,6 +102,7 @@
   --surface-inverse: var(--neutral-0);
   --surface-spotlight: var(--accent-900);
   --surface-quote: var(--accent-800);
+  --surface-indicator: var(--neutral-825);
   --surface-skeleton: color-mix(in oklab, var(--neutral-900), var(--neutral-0) 9%);
 
   --text-primary: var(--paper);
@@ -166,6 +170,9 @@
   --shadow-lift:
     inset 0 var(--hairline) 0 color-mix(in oklab, var(--neutral-0) 7%, transparent),
     0 0 0 var(--hairline) color-mix(in oklab, var(--neutral-0) 6%, transparent);
+  --filter-lift: drop-shadow(
+    0 0 var(--hairline) color-mix(in oklab, var(--neutral-0) 10%, transparent)
+  );
   --scrollbar-thumb: color-mix(in oklab, var(--neutral-0) 16%, transparent);
   --scrollbar-thumb-hover: color-mix(in oklab, var(--neutral-0) 32%, transparent);
 }
