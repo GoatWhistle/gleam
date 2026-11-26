@@ -181,6 +181,11 @@ export interface components {
             unsupported_numbers: string[];
             /** Unsupported Ban */
             unsupported_ban: boolean;
+            /**
+             * Conflicts
+             * @default
+             */
+            conflicts: string;
         };
         /** CheckSummary */
         CheckSummary: {
@@ -329,7 +334,7 @@ export interface components {
             session_id?: string | null;
         };
         /** @enum {string} */
-        Outcome: "normal" | "anomaly" | "anomaly_low_confidence" | "check_failed";
+        Outcome: "normal" | "anomaly" | "anomaly_low_confidence" | "check_failed" | "fault_mismatch";
         /** @enum {string} */
         Quality: "good" | "warning" | "bad";
         /** Reference */
@@ -352,6 +357,8 @@ export interface components {
              * @default false
              */
             acknowledged_warning: boolean;
+            /** Urgency */
+            urgency?: ("low" | "medium" | "high") | null;
         };
         /** Ticket */
         Ticket: {

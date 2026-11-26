@@ -4,6 +4,7 @@ import {
   FaultCode,
   OUTCOME_ADVICE,
   OUTCOME_ICON,
+  OUTCOME_KIND,
   OUTCOME_LABEL,
   OUTCOME_TONE,
   RECHECK_CONFIDENCE,
@@ -30,7 +31,7 @@ export function VerdictMessage({ diagnosis, time, fresh, actions }: VerdictMessa
   const { t } = useTranslation()
   const format = useFormatters()
   const { outcome, warnings, risk, risk_reasons: riskReasons } = diagnosis.verdict
-  const failed = outcome === "check_failed"
+  const kind = OUTCOME_KIND[outcome]
   return (
     <MessageShell author="gleam" time={time} fresh={fresh}>
       <p className={styles.check}>
@@ -44,11 +45,17 @@ export function VerdictMessage({ diagnosis, time, fresh, actions }: VerdictMessa
         <StatusBadge tone={OUTCOME_TONE[outcome]} icon={OUTCOME_ICON[outcome]} size="large">
           {t(OUTCOME_LABEL[outcome])}
         </StatusBadge>
-        {failed ? null : (
+        {kind === "finding" ? (
           <FaultCode code={diagnosis.anomaly_type} title={diagnosis.anomaly_title} />
-        )}
+        ) : null}
       </div>
       <p className={styles.advice}>{t(OUTCOME_ADVICE[outcome])}</p>
+      {kind === "model_error" ? (
+        <p className={styles.reported}>
+          <span>{t("workspace:verdict.modelFault")}</span>
+          <FaultCode code={diagnosis.anomaly_type} title={diagnosis.anomaly_title} />
+        </p>
+      ) : null}
       {risk === null || risk === undefined ? null : (
         <UrgencySummary
           level={risk}
@@ -57,7 +64,7 @@ export function VerdictMessage({ diagnosis, time, fresh, actions }: VerdictMessa
           reasonsLabel={t("workspace:verdict.riskBasis")}
         />
       )}
-      {failed ? null : <VerdictMetrics diagnosis={diagnosis} />}
+      {kind === "finding" ? <VerdictMetrics diagnosis={diagnosis} /> : null}
       {warnings.length > 0 ? (
         <Banner tone="warning" icon="alert" title={t("workspace:verdict.warnings")}>
           <ul className={styles.warnings}>

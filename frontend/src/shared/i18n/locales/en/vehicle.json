@@ -60,13 +60,15 @@
       "normal": "Normal",
       "anomaly": "Anomaly",
       "anomaly_low_confidence": "Anomaly, low reliability",
-      "check_failed": "Check failed"
+      "check_failed": "Check failed",
+      "fault_mismatch": "Mismatch with the vehicle record"
     },
     "advice": {
       "normal": "No anomaly found, the vehicle can stay in service.",
       "anomaly": "The unit needs a defect inspection. The manual-based explanation follows in the next message.",
       "anomaly_low_confidence": "Possible anomaly. Recording quality or model confidence is reduced, verify the finding on site.",
-      "check_failed": "The recording is unusable, record again."
+      "check_failed": "The recording is unusable, record again.",
+      "fault_mismatch": "This fault type does not occur on this vehicle’s engine, so it is a diagnostic model error, not a diagnosis. Repeat the check or run a defect inspection."
     },
     "warning": {
       "noisy_recording": "Noisy recording: model confidence is reduced.",
@@ -81,6 +83,7 @@
     "low_confidence": "Model confidence is below the threshold: repeat the check.",
     "no_instruction": "The manual for this vehicle’s engine has no instruction for the fault.",
     "no_references": "Not enough work items or manual references.",
+    "fault_mismatch": "The fault type does not occur on this vehicle’s engine: it is a diagnostic model error, so no ticket is prepared until the data is clarified.",
     "unknown": "No ticket was prepared."
   },
   "urgency": {

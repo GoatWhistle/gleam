@@ -1,4 +1,4 @@
-import { type Diagnosis, QUALITY_LABEL, RECHECK_CONFIDENCE } from "@/entities/vehicle"
+import { type Diagnosis, OUTCOME_KIND, QUALITY_LABEL, RECHECK_CONFIDENCE } from "@/entities/vehicle"
 import { useFormatters, useTranslation } from "@/shared/i18n"
 import { DataText, Disclosure, NoValue } from "@/shared/ui"
 import styles from "./verdict-basis.module.css"
@@ -10,7 +10,7 @@ interface VerdictBasisProps {
 export function VerdictBasis({ diagnosis }: VerdictBasisProps) {
   const { t } = useTranslation()
   const format = useFormatters()
-  const failed = diagnosis.verdict.outcome === "check_failed"
+  const failed = OUTCOME_KIND[diagnosis.verdict.outcome] === "no_data"
   const figure = (value: number | null) => (value === null ? <NoValue /> : format.number(value, 2))
   return (
     <>

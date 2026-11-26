@@ -23,6 +23,7 @@
   },
   "verdict": {
     "check": "Check <id>{{session}}</id> from {{date}}",
+    "modelFault": "Type reported by the diagnostic model",
     "warnings": "Warnings",
     "score": "Anomaly score",
     "confidence": "Model confidence",
