@@ -5,8 +5,8 @@
   "filter": {
     "legend": "Показать машины",
     "all": "Все",
-    "attention": "Требуют внимания",
-    "failed": "Сбой записи",
+    "anomaly": "С отклонением",
+    "failed": "Сбой проверки",
     "normal": "Норма"
   },
   "unavailable": {

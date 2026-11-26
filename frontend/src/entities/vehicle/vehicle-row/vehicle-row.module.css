@@ -33,9 +33,10 @@
   min-inline-size: 0;
 }
 
-.identity strong {
+.name {
+  composes: listTitle from "../../../shared/styles/compose.module.css";
   font-size: var(--font-size-body);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
 }
 
 .registration,
@@ -58,7 +59,6 @@
 .plate {
   composes: monoText from "../../../shared/styles/compose.module.css";
   color: var(--text-primary);
-  letter-spacing: var(--tracking-mono);
 }
 
 .fact {
@@ -99,19 +99,8 @@
 }
 
 .arrow {
+  composes: listChevron from "../../../shared/styles/compose.module.css";
   grid-area: arrow;
-  color: var(--text-muted);
-  transition: transform var(--dur-fast) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .row:hover {
-    background-color: var(--surface-hover);
-  }
-
-  .row:hover .arrow {
-    transform: translateX(var(--shift-anchor));
-  }
 }
 
 @container vehicle-list (min-width: 48rem) {

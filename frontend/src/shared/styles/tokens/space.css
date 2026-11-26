@@ -29,6 +29,7 @@
   --icon-stroke: 1.5;
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
+  --indicator-width: 2px;
   --scrollbar-size: 10px;
   --scrollbar-gutter: 2px;
   --header-height: 64px;
@@ -40,6 +41,6 @@
   --term-min: 160px;
   --prose-measure: 68ch;
   --field-max-width: 480px;
-  --dialog-width: 640px;
+  --dialog-width: 544px;
   --rail-width: 400px;
 }

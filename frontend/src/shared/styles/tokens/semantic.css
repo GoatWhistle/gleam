@@ -13,6 +13,8 @@
   --surface-overlay: var(--neutral-0);
   --surface-inverse: var(--ink);
   --surface-spotlight: var(--accent-100);
+  --surface-quote: var(--accent-100);
+  --surface-indicator: var(--neutral-0);
   --surface-skeleton: color-mix(in oklab, var(--neutral-0), var(--neutral-900) 8%);
 
   --text-primary: var(--ink);
@@ -36,6 +38,7 @@
   --border-subtle: var(--neutral-150);
   --border-strong: var(--neutral-200);
   --border-control: var(--neutral-300);
+  --border-quote: var(--accent-500);
 
   --status-danger: var(--red-600);
   --status-danger-soft: var(--red-50);
@@ -78,6 +81,8 @@
   --shadow-lift:
     0 1px 2px color-mix(in oklab, var(--ink) 6%, transparent),
     0 0 0 var(--hairline) color-mix(in oklab, var(--ink) 6%, transparent);
+  --filter-lift: drop-shadow(0 1px 1px color-mix(in oklab, var(--ink) 10%, transparent))
+    drop-shadow(0 0 var(--hairline) color-mix(in oklab, var(--ink) 18%, transparent));
   --scrollbar-thumb: color-mix(in oklab, var(--ink) 20%, transparent);
   --scrollbar-thumb-hover: color-mix(in oklab, var(--ink) 38%, transparent);
 }
@@ -96,6 +101,8 @@
   --surface-overlay: var(--neutral-875);
   --surface-inverse: var(--neutral-0);
   --surface-spotlight: var(--accent-900);
+  --surface-quote: var(--accent-800);
+  --surface-indicator: var(--neutral-825);
   --surface-skeleton: color-mix(in oklab, var(--neutral-900), var(--neutral-0) 9%);
 
   --text-primary: var(--paper);
@@ -119,6 +126,7 @@
   --border-subtle: var(--neutral-830);
   --border-strong: var(--neutral-750);
   --border-control: var(--neutral-650);
+  --border-quote: var(--accent-300);
 
   --status-danger: var(--red-300);
   --status-danger-soft: var(--red-950);
@@ -162,6 +170,9 @@
   --shadow-lift:
     inset 0 var(--hairline) 0 color-mix(in oklab, var(--neutral-0) 7%, transparent),
     0 0 0 var(--hairline) color-mix(in oklab, var(--neutral-0) 6%, transparent);
+  --filter-lift: drop-shadow(
+    0 0 var(--hairline) color-mix(in oklab, var(--neutral-0) 10%, transparent)
+  );
   --scrollbar-thumb: color-mix(in oklab, var(--neutral-0) 16%, transparent);
   --scrollbar-thumb-hover: color-mix(in oklab, var(--neutral-0) 32%, transparent);
 }

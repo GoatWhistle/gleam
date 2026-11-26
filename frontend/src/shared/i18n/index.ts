@@ -14,6 +14,7 @@ export {
 } from "./locale"
 export { LocaleProvider, type LocaleProviderProps } from "./locale-provider"
 export { NAMESPACES, type Namespace } from "./resources"
+export { RichMessage, type RichMessageProps } from "./rich-message"
 export { useDocumentTitle } from "./use-document-title"
 export { useErrorText } from "./use-error-text"
 export { useFormatters } from "./use-formatters"

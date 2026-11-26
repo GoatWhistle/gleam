@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { useVehicle } from "@/entities/vehicle"
+import { ORIGIN_LABEL, ORIGIN_PATH, useVehicle, type VehicleOrigin } from "@/entities/vehicle"
 import { isApiError } from "@/shared/api"
 import { useErrorText, useTranslation } from "@/shared/i18n"
 import { useLoadingIndicator } from "@/shared/motion"
@@ -11,12 +11,13 @@ import { type WorkspacePanel, WorkspaceTabs } from "./workspace-tabs/workspace-t
 
 interface VehicleWorkspaceProps {
   readonly id: string
+  readonly origin: VehicleOrigin
   readonly panel: WorkspacePanel
   readonly history: ReactNode
   readonly layer?: ReactNode
 }
 
-function Missing() {
+function Missing({ origin }: { readonly origin: VehicleOrigin }) {
   const { t } = useTranslation()
   return (
     <EmptyState
@@ -24,15 +25,15 @@ function Missing() {
       title={t("workspace:missing.title")}
       description={t("workspace:missing.description")}
       action={
-        <ButtonLink to="/" icon="back" variant="secondary">
-          {t("vehicle:garage")}
+        <ButtonLink to={ORIGIN_PATH[origin]} icon="back" variant="secondary">
+          {t(ORIGIN_LABEL[origin])}
         </ButtonLink>
       }
     />
   )
 }
 
-export function VehicleWorkspace({ id, panel, history, layer }: VehicleWorkspaceProps) {
+export function VehicleWorkspace({ id, origin, panel, history, layer }: VehicleWorkspaceProps) {
   const { t } = useTranslation()
   const errorText = useErrorText()
   const query = useVehicle(id)
@@ -43,8 +44,14 @@ export function VehicleWorkspace({ id, panel, history, layer }: VehicleWorkspace
   })
   return (
     <div className={styles.workspace} data-stale={indicator === "stale" || undefined}>
-      <ButtonLink to="/" icon="back" variant="ghost" size="compact" className={styles.back}>
-        {t("vehicle:garage")}
+      <ButtonLink
+        to={ORIGIN_PATH[origin]}
+        icon="back"
+        variant="ghost"
+        size="compact"
+        className={styles.back}
+      >
+        {t(ORIGIN_LABEL[origin])}
       </ButtonLink>
       {vehicle === undefined ? <h1 className={styles.title}>{t("vehicle:title")}</h1> : null}
       {vehicle === undefined && query.isPending ? (
@@ -53,7 +60,9 @@ export function VehicleWorkspace({ id, panel, history, layer }: VehicleWorkspace
           {indicator === "skeleton" ? <Skeleton lines={4} /> : null}
         </div>
       ) : null}
-      {vehicle === undefined && isApiError(query.error, "not_found") ? <Missing /> : null}
+      {vehicle === undefined && isApiError(query.error, "not_found") ? (
+        <Missing origin={origin} />
+      ) : null}
       {vehicle === undefined && query.isError && !isApiError(query.error, "not_found") ? (
         <ErrorState
           title={t("vehicle:unavailable.chat")}

@@ -11,6 +11,7 @@ export const OUTCOME_LABEL: Readonly<Record<Outcome, MessageKey>> = {
   anomaly: "vehicle:verdict.outcome.anomaly",
   anomaly_low_confidence: "vehicle:verdict.outcome.anomaly_low_confidence",
   check_failed: "vehicle:verdict.outcome.check_failed",
+  fault_mismatch: "vehicle:verdict.outcome.fault_mismatch",
 }
 
 export const OUTCOME_ADVICE: Readonly<Record<Outcome, MessageKey>> = {
@@ -18,6 +19,7 @@ export const OUTCOME_ADVICE: Readonly<Record<Outcome, MessageKey>> = {
   anomaly: "vehicle:verdict.advice.anomaly",
   anomaly_low_confidence: "vehicle:verdict.advice.anomaly_low_confidence",
   check_failed: "vehicle:verdict.advice.check_failed",
+  fault_mismatch: "vehicle:verdict.advice.fault_mismatch",
 }
 
 export const OUTCOME_ICON: Readonly<Record<Outcome, IconName>> = {
@@ -25,6 +27,7 @@ export const OUTCOME_ICON: Readonly<Record<Outcome, IconName>> = {
   anomaly: "alert",
   anomaly_low_confidence: "uncertain",
   check_failed: "failed",
+  fault_mismatch: "mismatch",
 }
 
 export const OUTCOME_TONE: Readonly<Record<Outcome, StatusTone>> = {
@@ -32,6 +35,17 @@ export const OUTCOME_TONE: Readonly<Record<Outcome, StatusTone>> = {
   anomaly: "warning",
   anomaly_low_confidence: "warning",
   check_failed: "danger",
+  fault_mismatch: "danger",
+}
+
+export type OutcomeKind = "finding" | "model_error" | "no_data"
+
+export const OUTCOME_KIND: Readonly<Record<Outcome, OutcomeKind>> = {
+  normal: "finding",
+  anomaly: "finding",
+  anomaly_low_confidence: "finding",
+  check_failed: "no_data",
+  fault_mismatch: "model_error",
 }
 
 export const WARNING_TEXT: Readonly<Record<VerdictWarning, MessageKey>> = {

@@ -14,12 +14,20 @@ export interface SegmentedOption<T extends string> {
 
 export type SegmentedDisplay = "label" | "icon" | "short"
 
+export type SegmentedLayout = "inline" | "wrap"
+
+const LAYOUT_CLASS: Readonly<Record<SegmentedLayout, string | undefined>> = {
+  inline: undefined,
+  wrap: styles.wrap,
+}
+
 export interface SegmentedProps<T extends string> {
   readonly label: string
   readonly options: readonly SegmentedOption<T>[]
   readonly value: T
   readonly onChange: (value: T) => void
   readonly display?: SegmentedDisplay
+  readonly layout?: SegmentedLayout
   readonly className?: string | undefined
 }
 
@@ -55,6 +63,7 @@ export function Segmented<T extends string>({
   value,
   onChange,
   display = "label",
+  layout = "inline",
   className,
 }: SegmentedProps<T>) {
   const name = useId()
@@ -62,16 +71,19 @@ export function Segmented<T extends string>({
   const { listRef, indicatorRef, itemRef } = useSlidingIndicator<HTMLFieldSetElement>(value, {
     instant: modality.instant,
     radiusToken: "--radius-md",
+    block: true,
   })
-  return (
+  const group = (
     <fieldset
       ref={listRef}
-      className={clsx(styles.segmented, className)}
+      className={clsx(styles.segmented, LAYOUT_CLASS[layout], className)}
       onKeyDown={modality.onKeyDown}
       onPointerDown={modality.onPointerDown}
     >
       <legend className="visually-hidden">{label}</legend>
-      <span ref={indicatorRef} className={styles.indicator} aria-hidden="true" />
+      <span className={styles.lift} aria-hidden="true">
+        <span ref={indicatorRef} className={styles.indicator} />
+      </span>
       {options.map((option) => (
         <label
           key={option.value}
@@ -99,4 +111,5 @@ export function Segmented<T extends string>({
       ))}
     </fieldset>
   )
+  return layout === "wrap" ? <div className={styles.frame}>{group}</div> : group
 }

@@ -7,11 +7,12 @@ export interface RadioCardOption<T extends string> {
   readonly content: ReactNode
 }
 
-export type RadioCardsLayout = "scroll" | "grid"
+export type RadioCardsLayout = "scroll" | "grid" | "row"
 
 const LAYOUT_CLASS: Readonly<Record<RadioCardsLayout, string | undefined>> = {
   scroll: undefined,
   grid: styles.grid,
+  row: styles.row,
 }
 
 export interface RadioCardsProps<T extends string> {
@@ -32,7 +33,7 @@ export function RadioCards<T extends string>({
   className,
 }: RadioCardsProps<T>) {
   const name = useId()
-  return (
+  const group = (
     <fieldset className={clsx(styles.cards, LAYOUT_CLASS[layout], className)}>
       <legend className="visually-hidden">{label}</legend>
       {options.map((option) => (
@@ -50,4 +51,5 @@ export function RadioCards<T extends string>({
       ))}
     </fieldset>
   )
+  return layout === "row" ? <div className={styles.frame}>{group}</div> : group
 }

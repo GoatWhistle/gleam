@@ -4,6 +4,8 @@ import type { TicketDraft } from "./vehicle.types"
 
 export type Urgency = TicketDraft["urgency"]
 
+export const URGENCY_LEVELS: readonly Urgency[] = ["low", "medium", "high"]
+
 export type RefusalReason =
   | "no_diagnosis"
   | "check_failed"
@@ -11,6 +13,7 @@ export type RefusalReason =
   | "low_confidence"
   | "no_instruction"
   | "no_references"
+  | "fault_mismatch"
 
 export type UrgencyReason =
   | "failure_risk"
@@ -26,6 +29,7 @@ const REFUSAL_TEXT: Readonly<Record<RefusalReason, MessageKey>> = {
   low_confidence: "vehicle:refusal.low_confidence",
   no_instruction: "vehicle:refusal.no_instruction",
   no_references: "vehicle:refusal.no_references",
+  fault_mismatch: "vehicle:refusal.fault_mismatch",
 }
 
 const URGENCY_REASON_TEXT: Readonly<Record<UrgencyReason, MessageKey>> = {

@@ -4,14 +4,17 @@ import {
   FaultCode,
   OUTCOME_ADVICE,
   OUTCOME_ICON,
+  OUTCOME_KIND,
   OUTCOME_LABEL,
   OUTCOME_TONE,
   RECHECK_CONFIDENCE,
+  URGENCY_LABEL,
+  UrgencySummary,
   WARNING_ICON,
   WARNING_TEXT,
 } from "@/entities/vehicle"
-import { useFormatters, useTranslation } from "@/shared/i18n"
-import { Banner, Icon, StatusBadge } from "@/shared/ui"
+import { RichMessage, useFormatters, useTranslation } from "@/shared/i18n"
+import { Banner, Icon, MonoText, StatusBadge } from "@/shared/ui"
 import { MessageShell } from "../message-shell/message-shell"
 import { VerdictBasis } from "../verdict-basis/verdict-basis"
 import { VerdictMetrics } from "../verdict-metrics/verdict-metrics"
@@ -27,26 +30,41 @@ interface VerdictMessageProps {
 export function VerdictMessage({ diagnosis, time, fresh, actions }: VerdictMessageProps) {
   const { t } = useTranslation()
   const format = useFormatters()
-  const { outcome, warnings } = diagnosis.verdict
-  const failed = outcome === "check_failed"
+  const { outcome, warnings, risk, risk_reasons: riskReasons } = diagnosis.verdict
+  const kind = OUTCOME_KIND[outcome]
   return (
     <MessageShell author="gleam" time={time} fresh={fresh}>
       <p className={styles.check}>
-        {t("workspace:verdict.check", {
-          session: diagnosis.session_id,
-          date: format.day(diagnosis.checked_at),
-        })}
+        <RichMessage
+          messageKey="workspace:verdict.check"
+          values={{ session: diagnosis.session_id, date: format.day(diagnosis.checked_at) }}
+          parts={{ id: <MonoText /> }}
+        />
       </p>
       <div className={styles.headline}>
         <StatusBadge tone={OUTCOME_TONE[outcome]} icon={OUTCOME_ICON[outcome]} size="large">
           {t(OUTCOME_LABEL[outcome])}
         </StatusBadge>
-        {failed ? null : (
+        {kind === "finding" ? (
           <FaultCode code={diagnosis.anomaly_type} title={diagnosis.anomaly_title} />
-        )}
+        ) : null}
       </div>
       <p className={styles.advice}>{t(OUTCOME_ADVICE[outcome])}</p>
-      {failed ? null : <VerdictMetrics diagnosis={diagnosis} />}
+      {kind === "model_error" ? (
+        <p className={styles.reported}>
+          <span>{t("workspace:verdict.modelFault")}</span>
+          <FaultCode code={diagnosis.anomaly_type} title={diagnosis.anomaly_title} />
+        </p>
+      ) : null}
+      {risk === null || risk === undefined ? null : (
+        <UrgencySummary
+          level={risk}
+          reasons={riskReasons}
+          title={t("workspace:verdict.risk", { level: t(URGENCY_LABEL[risk]) })}
+          reasonsLabel={t("workspace:verdict.riskBasis")}
+        />
+      )}
+      {kind === "finding" ? <VerdictMetrics diagnosis={diagnosis} /> : null}
       {warnings.length > 0 ? (
         <Banner tone="warning" icon="alert" title={t("workspace:verdict.warnings")}>
           <ul className={styles.warnings}>

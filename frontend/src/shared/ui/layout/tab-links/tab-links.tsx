@@ -1,4 +1,5 @@
 import { Link, type To } from "react-router"
+import { useInputModality, useSlidingIndicator } from "../../../motion"
 import { Icon, type IconName } from "../../primitives/icon/icon"
 import styles from "./tab-links.module.css"
 
@@ -16,11 +17,24 @@ export interface TabLinksProps {
 }
 
 export function TabLinks({ label, items }: TabLinksProps) {
+  const modality = useInputModality()
+  const current = items.find((item) => item.current)?.key ?? ""
+  const { listRef, indicatorRef, itemRef } = useSlidingIndicator<HTMLElement>(current, {
+    instant: modality.instant,
+    radiusToken: "--radius-xs",
+  })
   return (
-    <nav className={styles.tabs} aria-label={label}>
+    <nav
+      ref={listRef}
+      className={styles.tabs}
+      aria-label={label}
+      onKeyDown={modality.onKeyDown}
+      onPointerDown={modality.onPointerDown}
+    >
       {items.map((item) => (
         <Link
           key={item.key}
+          ref={itemRef(item.key)}
           to={item.to}
           viewTransition
           className={styles.tab}
@@ -30,6 +44,7 @@ export function TabLinks({ label, items }: TabLinksProps) {
           {item.label}
         </Link>
       ))}
+      <span ref={indicatorRef} className={styles.indicator} aria-hidden="true" />
     </nav>
   )
 }

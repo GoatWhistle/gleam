@@ -17,6 +17,14 @@
   text-wrap: pretty;
 }
 
+.reported {
+  composes: secondaryText from "../../../shared/styles/compose.module.css";
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4) var(--space-8);
+}
+
 .warnings {
   display: grid;
   gap: var(--space-8);

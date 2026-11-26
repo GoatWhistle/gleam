@@ -5,8 +5,8 @@ import {
   URGENCY_TONE,
   type VehicleDetail,
 } from "@/entities/vehicle"
-import { useFormatters, useTranslation } from "@/shared/i18n"
-import { Card, EmptyState, Icon, StatusBadge } from "@/shared/ui"
+import { RichMessage, useFormatters, useTranslation } from "@/shared/i18n"
+import { Card, EmptyState, Icon, MonoText, StatusBadge } from "@/shared/ui"
 import styles from "./vehicle-tickets.module.css"
 
 interface VehicleTicketsProps {
@@ -34,7 +34,13 @@ export function VehicleTickets({ vehicle }: VehicleTicketsProps) {
                 {ticket.ticket_id}
               </span>
               <span className={styles.meta}>
-                <span>{t("history:tickets.check", { session: ticket.session_id })}</span>
+                <span>
+                  <RichMessage
+                    messageKey="history:tickets.check"
+                    values={{ session: ticket.session_id }}
+                    parts={{ id: <MonoText /> }}
+                  />
+                </span>
                 <time dateTime={ticket.created_at}>{format.dateTime(ticket.created_at)}</time>
               </span>
               <FaultCode code={ticket.anomaly_type} title={null} />

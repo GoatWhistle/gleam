@@ -1,0 +1,31 @@
+.stat {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-8);
+  min-inline-size: 0;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+}
+
+.value {
+  font-size: var(--font-size-heading-lg);
+  font-weight: var(--weight-light);
+  font-variant-numeric: var(--font-numeric);
+  line-height: var(--line-height-display);
+  letter-spacing: var(--tracking-display);
+}
+
+.danger {
+  color: var(--text-danger);
+}
+
+.caption {
+  composes: captionText from "../../../styles/compose.module.css";
+}

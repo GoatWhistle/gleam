@@ -1,0 +1,6 @@
+.mono {
+  composes: monoText from "../../../styles/compose.module.css";
+  font-size: inherit;
+  font-weight: inherit;
+  white-space: nowrap;
+}

@@ -1,7 +1,7 @@
 {
   "chart": {
     "title": "Anomaly score by check",
-    "description": "The model treats a check as an anomaly from a score of 0.50. A break in the line marks a failed recording.",
+    "description": "The model treats a check as an anomaly from a score of 0.50. A break in the line marks a failed check.",
     "threshold": "Threshold {{value}}",
     "gap": "failed"
   },
@@ -19,6 +19,6 @@
     "title": "Vehicle tickets",
     "empty": "No tickets for this vehicle",
     "emptyHint": "Tickets sent to the maintenance system appear here with their number.",
-    "check": "Check {{session}}"
+    "check": "Check <id>{{session}}</id>"
   }
 }

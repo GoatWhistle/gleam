@@ -43,8 +43,8 @@
   },
   "language": {
     "legend": "Interface language",
-    "ru": "Russian",
-    "en": "English",
+    "ru": "RU, switch the interface to Russian",
+    "en": "EN, switch the interface to English",
     "short": {
       "ru": "RU",
       "en": "EN"

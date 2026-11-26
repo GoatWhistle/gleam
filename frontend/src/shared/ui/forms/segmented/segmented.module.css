@@ -6,14 +6,34 @@
   gap: var(--space-2);
 }
 
+.frame {
+  container: segmented / inline-size;
+  min-inline-size: 0;
+}
+
+.wrap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@container segmented (min-width: 48rem) {
+  .wrap {
+    display: inline-flex;
+  }
+}
+
+.lift {
+  position: absolute;
+  inset: 0;
+  filter: var(--filter-lift);
+  pointer-events: none;
+}
+
 .indicator {
   position: absolute;
-  inset-block: var(--space-2);
-  inset-inline: 0;
-  background-color: var(--surface-selected);
-  box-shadow: var(--shadow-raised);
+  inset: 0;
+  background-color: var(--surface-indicator);
   clip-path: inset(0 100% 0 0);
-  pointer-events: none;
 }
 
 .option {

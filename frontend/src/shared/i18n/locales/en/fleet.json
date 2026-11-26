@@ -8,7 +8,7 @@
   },
   "list": "Fleet vehicles by priority",
   "reason": {
-    "recording_failed": "Recording failed, record again",
+    "recording_failed": "Check failed, record again",
     "no_check": "No checks yet"
   },
   "reasons": "Basis",

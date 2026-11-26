@@ -14,8 +14,7 @@
 }
 
 :root[data-preference="locale"]::view-transition-group(*) {
-  animation-duration: var(--dur-fast);
-  animation-timing-function: var(--ease-out);
+  animation: none;
 }
 :root[data-preference="locale"]::view-transition-old(root) {
   animation: kf-fade-out var(--dur-fast-exit) var(--ease-out) both;
@@ -41,10 +40,14 @@
     view-transition-name: match-element;
   }
   :root[data-preference="locale"]::view-transition-old(*) {
+    width: auto;
+    height: auto;
     animation: kf-locale-out var(--dur-fast-exit) var(--ease-out) both;
     mix-blend-mode: normal;
   }
   :root[data-preference="locale"]::view-transition-new(*) {
+    width: auto;
+    height: auto;
     animation: kf-locale-in var(--dur-fast) var(--ease-out) var(--stagger) both;
     mix-blend-mode: normal;
   }

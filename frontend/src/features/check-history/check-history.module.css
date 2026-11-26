@@ -16,18 +16,28 @@
 .check {
   composes: listLink from "../../shared/styles/compose.module.css";
   display: grid;
-  gap: var(--space-8);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-8) var(--space-12);
   padding: var(--space-12) var(--space-8);
+}
+
+.check > :not(.chevron) {
+  grid-column: 1;
 }
 
 .check:active {
   scale: var(--press-scale-surface);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .check:hover {
-    background-color: var(--surface-hover);
-  }
+.date {
+  composes: listTitle from "../../shared/styles/compose.module.css";
+}
+
+.chevron {
+  composes: listChevron from "../../shared/styles/compose.module.css";
+  grid-column: 2;
+  grid-row: 1 / span 3;
 }
 
 .when {
@@ -58,15 +68,18 @@
   composes: captionText from "../../shared/styles/compose.module.css";
 }
 
-.open {
-  composes: captionText from "../../shared/styles/compose.module.css";
-  color: var(--text-accent);
-}
-
 @container timeline (min-width: 48rem) {
   .check {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.2fr) auto;
-    align-items: center;
     gap: var(--space-16);
+  }
+
+  .check > :not(.chevron) {
+    grid-column: auto;
+  }
+
+  .chevron {
+    grid-column: 4;
+    grid-row: 1;
   }
 }

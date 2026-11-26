@@ -17,6 +17,14 @@
   background-color: var(--ether-soft);
 }
 
+.section[data-kind="conflicts"] {
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--status-warning-soft);
+}
+
 .label {
   composes: captionText from "../../../shared/styles/compose.module.css";
   display: inline-flex;
@@ -27,6 +35,10 @@
 
 .section[data-kind="hypotheses"] .label {
   color: var(--text-accent);
+}
+
+.section[data-kind="conflicts"] .label {
+  color: var(--text-warning);
 }
 
 .note {

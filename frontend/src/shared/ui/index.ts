@@ -1,3 +1,4 @@
+export { DataTag } from "./data-display/data-tag/data-tag"
 export { DataText, type DataTextProps } from "./data-display/data-text/data-text"
 export {
   type ChartPoint,
@@ -10,6 +11,8 @@ export {
   type MeterProps,
   type MeterTone,
 } from "./data-display/meter/meter"
+export { MonoText, type MonoTextProps } from "./data-display/mono-text/mono-text"
+export { Stat, type StatProps, type StatTone } from "./data-display/stat/stat"
 export {
   StatusBadge,
   type StatusBadgeProps,
@@ -26,6 +29,7 @@ export {
 export {
   Segmented,
   type SegmentedDisplay,
+  type SegmentedLayout,
   type SegmentedOption,
   type SegmentedProps,
 } from "./forms/segmented/segmented"
@@ -35,7 +39,7 @@ export { PageHeader, type PageHeaderProps } from "./layout/page-header/page-head
 export { ScrollArea } from "./layout/scroll-area/scroll-area"
 export { type TabLink, TabLinks, type TabLinksProps } from "./layout/tab-links/tab-links"
 export { CloseButton, type CloseButtonProps } from "./overlays/close-button/close-button"
-export { Dialog, type DialogProps } from "./overlays/dialog/dialog"
+export { Dialog, type DialogLayout, type DialogProps } from "./overlays/dialog/dialog"
 export {
   Button,
   type ButtonProps,

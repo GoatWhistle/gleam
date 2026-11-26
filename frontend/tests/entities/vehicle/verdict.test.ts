@@ -7,7 +7,13 @@ import type {
   TicketDraft,
   VerdictWarning,
 } from "@/entities/vehicle/vehicle.types"
-import { allowsTicket, explanationOf, isAnomaly, verdictMessage } from "@/entities/vehicle/verdict"
+import {
+  allowsTicket,
+  explanationOf,
+  isAnomaly,
+  OUTCOME_KIND,
+  verdictMessage,
+} from "@/entities/vehicle/verdict"
 
 function diagnosis(outcome: Outcome, warnings: VerdictWarning[] = []): Diagnosis {
   return {
@@ -22,7 +28,7 @@ function diagnosis(outcome: Outcome, warnings: VerdictWarning[] = []): Diagnosis
     signal_quality: "good",
     description: "",
     model_version: "v1",
-    verdict: { outcome, warnings },
+    verdict: { outcome, warnings, risk: null, risk_reasons: [] },
   }
 }
 
@@ -53,6 +59,7 @@ const answer = {
   limitations: "",
   unsupported_numbers: [],
   unsupported_ban: false,
+  conflicts: "",
 }
 
 describe("verdict rules", () => {
@@ -61,6 +68,15 @@ describe("verdict rules", () => {
     expect(isAnomaly(diagnosis("anomaly_low_confidence"))).toBe(true)
     expect(isAnomaly(diagnosis("normal"))).toBe(false)
     expect(isAnomaly(diagnosis("check_failed"))).toBe(false)
+    expect(isAnomaly(diagnosis("fault_mismatch"))).toBe(false)
+  })
+
+  it("treats a fault the engine cannot have as a model error, not a finding", () => {
+    expect(OUTCOME_KIND.fault_mismatch).toBe("model_error")
+    expect(OUTCOME_KIND.anomaly).toBe("finding")
+    expect(OUTCOME_KIND.check_failed).toBe("no_data")
+    expect(allowsTicket(diagnosis("fault_mismatch"))).toBe(false)
+    expect(refusalText("fault_mismatch")).toBe("vehicle:refusal.fault_mismatch")
   })
 
   it("blocks a ticket when the check must be repeated", () => {

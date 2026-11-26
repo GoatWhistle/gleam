@@ -24,12 +24,14 @@ export {
   refusalText,
   URGENCY_ICON,
   URGENCY_LABEL,
+  URGENCY_LEVELS,
   URGENCY_MEANING,
   URGENCY_TONE,
   type Urgency,
   type UrgencyReason,
   urgencyReasonText,
 } from "./ticket-terms"
+export { UrgencyBasis, UrgencySummary } from "./urgency-summary/urgency-summary"
 export { CHECK_PARAM, checkSearch, useSelectedCheck } from "./use-check-param"
 export { type MutationProgress, useLatestMutation } from "./use-latest-mutation"
 export {
@@ -63,6 +65,14 @@ export type {
 } from "./vehicle.types"
 export { VehicleIcon } from "./vehicle-icon/vehicle-icon"
 export { VehicleList } from "./vehicle-list/vehicle-list"
+export {
+  ORIGIN_LABEL,
+  ORIGIN_PATH,
+  readVehicleOrigin,
+  rememberVehicleOrigin,
+  useVehicleOrigin,
+  type VehicleOrigin,
+} from "./vehicle-origin"
 export { VehicleRow, vehicleHref } from "./vehicle-row/vehicle-row"
 export {
   BODY_LABEL,
@@ -80,8 +90,10 @@ export {
   isAnomaly,
   OUTCOME_ADVICE,
   OUTCOME_ICON,
+  OUTCOME_KIND,
   OUTCOME_LABEL,
   OUTCOME_TONE,
+  type OutcomeKind,
   RECHECK_CONFIDENCE,
   verdictMessage,
   WARNING_ICON,

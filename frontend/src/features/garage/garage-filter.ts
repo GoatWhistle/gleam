@@ -1,20 +1,20 @@
 import { type CheckState, checkState, type Vehicle } from "@/entities/vehicle"
 import type { MessageKey } from "@/shared/i18n"
 
-export const GARAGE_FILTERS = ["all", "attention", "failed", "normal"] as const
+export const GARAGE_FILTERS = ["all", "anomaly", "failed", "normal"] as const
 
 export type GarageFilter = (typeof GARAGE_FILTERS)[number]
 
 export const FILTER_LABEL: Readonly<Record<GarageFilter, MessageKey>> = {
   all: "home:filter.all",
-  attention: "home:filter.attention",
+  anomaly: "home:filter.anomaly",
   failed: "home:filter.failed",
   normal: "home:filter.normal",
 }
 
 const FILTER_STATES: Readonly<Record<GarageFilter, readonly CheckState[]>> = {
   all: ["anomaly", "check_failed", "pending", "normal"],
-  attention: ["anomaly"],
+  anomaly: ["anomaly"],
   failed: ["check_failed"],
   normal: ["normal"],
 }
@@ -37,7 +37,7 @@ export function matchesFilter(vehicle: Vehicle, filter: GarageFilter): boolean {
 export function filterCounts(vehicles: readonly Vehicle[]): Record<GarageFilter, number> {
   return {
     all: vehicles.length,
-    attention: vehicles.filter((vehicle) => matchesFilter(vehicle, "attention")).length,
+    anomaly: vehicles.filter((vehicle) => matchesFilter(vehicle, "anomaly")).length,
     failed: vehicles.filter((vehicle) => matchesFilter(vehicle, "failed")).length,
     normal: vehicles.filter((vehicle) => matchesFilter(vehicle, "normal")).length,
   }

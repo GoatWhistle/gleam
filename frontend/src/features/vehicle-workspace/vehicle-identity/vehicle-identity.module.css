@@ -12,7 +12,8 @@
   min-inline-size: 0;
 }
 
-.name h1 {
+.title {
+  composes: pageTitle from "../../../shared/styles/compose.module.css";
   font-size: var(--font-size-heading);
   line-height: var(--line-height-heading);
   overflow-wrap: anywhere;
@@ -32,7 +33,6 @@
 .plate {
   composes: monoText from "../../../shared/styles/compose.module.css";
   font-size: var(--font-size-body);
-  letter-spacing: var(--tracking-mono);
 }
 
 .facts {

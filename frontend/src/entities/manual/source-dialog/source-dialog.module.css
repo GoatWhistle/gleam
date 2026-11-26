@@ -21,7 +21,11 @@
 
 .mark {
   border-radius: var(--radius-xs);
-  background-color: var(--surface-spotlight);
+  background-color: var(--surface-quote);
   color: var(--text-primary);
   padding-inline: var(--space-2);
+  text-decoration-line: underline;
+  text-decoration-color: var(--border-quote);
+  text-decoration-thickness: var(--focus-ring-width);
+  text-underline-offset: var(--space-4);
 }
