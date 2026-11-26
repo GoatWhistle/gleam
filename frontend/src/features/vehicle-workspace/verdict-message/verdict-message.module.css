@@ -20,6 +20,19 @@
 .warnings {
   display: grid;
   gap: var(--space-8);
+  color: var(--text-primary);
+}
+
+.warning {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-8);
+}
+
+.warning svg {
+  margin-block-start: var(--space-2);
+  color: var(--text-warning);
 }
 
 .actions {

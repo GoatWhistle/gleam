@@ -11,7 +11,7 @@ import {
   WARNING_TEXT,
 } from "@/entities/vehicle"
 import { useFormatters, useTranslation } from "@/shared/i18n"
-import { Banner, StatusBadge } from "@/shared/ui"
+import { Banner, Icon, StatusBadge } from "@/shared/ui"
 import { MessageShell } from "../message-shell/message-shell"
 import { VerdictBasis } from "../verdict-basis/verdict-basis"
 import { VerdictMetrics } from "../verdict-metrics/verdict-metrics"
@@ -48,15 +48,16 @@ export function VerdictMessage({ diagnosis, time, fresh, actions }: VerdictMessa
       <p className={styles.advice}>{t(OUTCOME_ADVICE[outcome])}</p>
       {failed ? null : <VerdictMetrics diagnosis={diagnosis} />}
       {warnings.length > 0 ? (
-        <ul className={styles.warnings} aria-label={t("workspace:verdict.warnings")}>
-          {warnings.map((warning) => (
-            <li key={warning}>
-              <Banner tone="warning" icon={WARNING_ICON[warning]}>
+        <Banner tone="warning" icon="alert" title={t("workspace:verdict.warnings")}>
+          <ul className={styles.warnings}>
+            {warnings.map((warning) => (
+              <li key={warning} className={styles.warning}>
+                <Icon name={WARNING_ICON[warning]} size="sm" />
                 {t(WARNING_TEXT[warning], { threshold: format.number(RECHECK_CONFIDENCE, 2) })}
-              </Banner>
-            </li>
-          ))}
-        </ul>
+              </li>
+            ))}
+          </ul>
+        </Banner>
       ) : null}
       <VerdictBasis diagnosis={diagnosis} />
       {actions === undefined ? null : <div className={styles.actions}>{actions}</div>}
