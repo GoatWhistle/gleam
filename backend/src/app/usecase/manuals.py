@@ -2,7 +2,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
-from app.domain.errors import CacheReadOnly, IndexNotReady, UnknownEngine
+from app.domain.errors import CacheReadOnly, EmbeddingsFailure, IndexNotReady, UnknownEngine
 from app.domain.fleet import EngineFamily, engine_family
 from app.domain.manual import ManualPage, Passage, SearchMode, passages_for, text_key
 from app.usecase.dto import (
@@ -167,7 +167,12 @@ class SearchManual:
             )
         vector: Sequence[float] = ()
         if mode is not SearchMode.LEXICAL:
-            vector = (await self._embeddings.embed_queries([query]))[0]
+            try:
+                vector = (await self._embeddings.embed_queries([query]))[0]
+            except EmbeddingsFailure:
+                if mode is SearchMode.SEMANTIC:
+                    raise
+                mode = SearchMode.LEXICAL
         async with self._uow() as uow:
             return await uow.passages.search(family.value, query, vector, mode, limit)
 

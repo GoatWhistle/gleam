@@ -1,5 +1,6 @@
 from collections.abc import Mapping, Sequence
 
+from app.domain.errors import EmbeddingsFailure
 from app.domain.inference import Vector
 
 LETTERS = "аеиоуклмнпрст"
@@ -22,6 +23,12 @@ class FakeEmbeddings:
 
     def _vector(self, text: str) -> Vector:
         return [float(text.lower().count(letter)) + 0.01 for letter in LETTERS]
+
+
+class BrokenEmbeddings(FakeEmbeddings):
+    async def embed_queries(self, texts: Sequence[str]) -> list[Vector]:
+        self.calls += 1
+        raise EmbeddingsFailure("Ollama request failed: ConnectError")
 
 
 class MemoryCache:

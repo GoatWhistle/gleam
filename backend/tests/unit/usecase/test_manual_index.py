@@ -1,11 +1,11 @@
 import asyncio
 
 import pytest
-from index_fakes import LETTERS, FakeEmbeddings
+from index_fakes import LETTERS, BrokenEmbeddings, FakeEmbeddings
 from passage_index_contract import BUILT
 from test_manual_index_sources import SOURCES, FakeLibrary, source
 
-from app.domain.errors import IndexNotReady, UnknownEngine
+from app.domain.errors import EmbeddingsFailure, IndexNotReady, UnknownEngine
 from app.domain.fleet import EngineFamily
 from app.domain.manual import SearchMode
 from app.repository.memory.uow import MemoryStore, MemoryUnitOfWork
@@ -63,6 +63,23 @@ def test_lexical_search_needs_no_embeddings() -> None:
 
     assert [hit.pdf_page for hit in hits] == [1]
     assert embeddings.calls == 0
+
+
+def test_hybrid_search_falls_back_to_words_without_embeddings() -> None:
+    store, _ = built()
+    use_case = SearchManual(lambda: MemoryUnitOfWork(store), BrokenEmbeddings(), "bge-m3")
+
+    hits = asyncio.run(use_case(EngineFamily.YAMZ_536, "зазор клапанов", SearchMode.HYBRID))
+
+    assert [hit.pdf_page for hit in hits] == [1]
+
+
+def test_semantic_search_reports_missing_embeddings() -> None:
+    store, _ = built()
+    use_case = SearchManual(lambda: MemoryUnitOfWork(store), BrokenEmbeddings(), "bge-m3")
+
+    with pytest.raises(EmbeddingsFailure):
+        asyncio.run(use_case(EngineFamily.YAMZ_536, "зазор клапанов", SearchMode.SEMANTIC))
 
 
 def test_empty_query_returns_nothing() -> None:

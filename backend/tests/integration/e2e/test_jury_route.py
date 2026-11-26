@@ -2,6 +2,7 @@ import asyncio
 import shutil
 import subprocess
 from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 
 import psycopg
@@ -16,11 +17,14 @@ from app.settings import LanguageProvider, Settings
 ROOT = Path(__file__).resolve().parents[4]
 
 
-@pytest.fixture(scope="module")
-def stand(worker_id: str) -> Iterator[TestClient]:
+OLLAMA = {"ollama": None, "no_models": "http://127.0.0.1:9"}
+
+
+@pytest.fixture(scope="module", params=sorted(OLLAMA))
+def stand(request: pytest.FixtureRequest, worker_id: str) -> Iterator[TestClient]:
     dbmate = shutil.which("dbmate")
     assert dbmate is not None, "dbmate is required for integration tests"
-    name = f"gleam_e2e_{worker_id}"
+    name = f"gleam_e2e_{worker_id}_{request.param}"
     with psycopg.connect(ADMIN_URL, autocommit=True) as admin:
         admin.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
         admin.execute(f'CREATE DATABASE "{name}"')
@@ -37,6 +41,8 @@ def stand(worker_id: str) -> Iterator[TestClient]:
         manuals_dir=str(ROOT / "data/manuals"),
         language_provider=LanguageProvider.NONE,
     )
+    if OLLAMA[request.param] is not None:
+        settings = replace(settings, ollama_url=str(OLLAMA[request.param]))
     asyncio.run(seed_fleet(settings))
     asyncio.run(build_index(settings))
     with TestClient(create_app(settings)) as client:
