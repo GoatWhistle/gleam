@@ -79,6 +79,24 @@ services:
     env_file:
       - path: .env
         required: false
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-app}?sslmode=disable
+      MOCK_ML_URL: ${MOCK_ML_URL:-http://mock-ml:8001}
+      MOCK_TOIR_URL: ${MOCK_TOIR_URL:-http://mock-toir:8002}
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      FLEET_PATH: /data/fleet/vehicles.json
+      FAULT_TYPES_PATH: /data/fleet/fault_types.json
+      MANUALS_DIR: /data/manuals
+    volumes:
+      - ./external/neurodvs-mock/data:/data/fleet:ro
+      - ./data/manuals:/data/manuals:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      mock-ml:
+        condition: service_healthy
+      mock-toir:
+        condition: service_healthy
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     healthcheck:
