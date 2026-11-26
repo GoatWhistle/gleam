@@ -1,4 +1,5 @@
 export { CitationChip } from "./citation-chip/citation-chip"
 export { type SourceRef, useManualPage } from "./manual.queries"
+export { excerpt, pageText } from "./manual-text"
 export { type HighlightPart, highlightQuote } from "./page-highlight"
 export { SourceDialog } from "./source-dialog/source-dialog"

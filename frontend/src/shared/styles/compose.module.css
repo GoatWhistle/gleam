@@ -132,3 +132,9 @@
   text-align: center;
   animation: var(--motion-fade-in);
 }
+
+.accentLabel {
+  color: var(--text-accent);
+  font-size: var(--font-size-label);
+  font-weight: var(--weight-medium);
+}

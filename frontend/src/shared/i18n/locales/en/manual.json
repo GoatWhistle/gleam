@@ -8,5 +8,12 @@
   "quoteMissing": "The quote was not found verbatim in the page text. Compare with the PDF.",
   "chip": "{{manual}}, p. {{page}}",
   "open": "Open the manual page",
-  "pageWord": "p."
+  "pageWord": "p.",
+  "pageRef": "p. {{page}}",
+  "kindRef": "{{kind}}, p. {{page}}",
+  "refTitle": "{{manual}}, p. {{page}}. Open the page",
+  "kind": {
+    "re": "OM",
+    "rk": "RM"
+  }
 }

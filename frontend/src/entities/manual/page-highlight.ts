@@ -1,3 +1,5 @@
+import { pageText } from "./manual-text"
+
 export interface HighlightPart {
   readonly text: string
   readonly marked: boolean
@@ -17,7 +19,7 @@ function collapse(source: string): Collapsed {
   for (let index = 0; index < source.length; index += 1) {
     const char = source.charAt(index)
     if (/\s/.test(char)) {
-      if (!space && text !== "") {
+      if (!space && text !== "" && !text.endsWith("-")) {
         text += " "
         origin.push(index)
       }
@@ -41,10 +43,11 @@ function locate(page: Collapsed, quote: string): [number, number] | null {
   return null
 }
 
-export function highlightQuote(page: string, quote: string | undefined): HighlightPart[] {
+export function highlightQuote(source: string, quote: string | undefined): HighlightPart[] {
+  const page = pageText(source)
   if (quote === undefined) return [{ text: page, marked: false }]
   const collapsed = collapse(page)
-  const range = locate(collapsed, quote)
+  const range = locate(collapsed, pageText(quote))
   if (range === null) return [{ text: page, marked: false }]
   const start = collapsed.origin[range[0]] ?? 0
   const last = collapsed.origin[range[1] - 1] ?? page.length - 1

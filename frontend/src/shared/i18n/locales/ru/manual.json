@@ -8,5 +8,12 @@
   "quoteMissing": "Цитата не найдена в тексте страницы дословно. Сверьте с PDF.",
   "chip": "{{manual}}, с. {{page}}",
   "open": "Открыть страницу руководства",
-  "pageWord": "с."
+  "pageWord": "с.",
+  "pageRef": "с. {{page}}",
+  "kindRef": "{{kind}}, с. {{page}}",
+  "refTitle": "{{manual}}, с. {{page}}. Открыть страницу",
+  "kind": {
+    "re": "РЭ",
+    "rk": "РК"
+  }
 }

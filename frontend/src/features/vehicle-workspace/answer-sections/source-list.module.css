@@ -1,0 +1,39 @@
+.sources {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.document {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4) var(--space-8);
+}
+
+.name {
+  composes: secondaryText from "../../../shared/styles/compose.module.css";
+}
+
+.pages {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.excerpts {
+  display: grid;
+  flex-basis: 100%;
+  gap: var(--space-8);
+}
+
+.excerpt {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-8);
+}
+
+.quote {
+  composes: secondaryText from "../../../shared/styles/compose.module.css";
+  max-inline-size: var(--prose-measure);
+}

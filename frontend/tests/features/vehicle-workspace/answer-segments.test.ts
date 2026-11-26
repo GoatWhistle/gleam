@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest"
-import { answerSegments } from "@/features/vehicle-workspace/answer-text/answer-segments"
+import {
+  answerSegments,
+  listItems,
+  unwrapReferences,
+} from "@/features/vehicle-workspace/answer-text/answer-segments"
 
 const MANUAL = "236-3902150-B RE"
 
@@ -67,5 +71,35 @@ describe("answer segments", () => {
     expect(answerSegments("Plain text", [], "p.", [])).toEqual([
       { kind: "text", text: "Plain text" },
     ])
+  })
+})
+
+describe("unwrapReferences", () => {
+  it("drops the brackets around page references and keeps the clause", () => {
+    const segments = unwrapReferences(answerSegments("A (M1, p. 7, item z). B", ["M1"], "p.", []))
+    expect(segments.map((segment) => segment.text).join("|")).toBe("A |M1, p. 7|, item z. B")
+  })
+
+  it("drops a repeated reference to the same page", () => {
+    const segments = unwrapReferences(answerSegments("A (M1, p. 7; M1, p. 7).", ["M1"], "p.", []))
+    expect(segments.map((segment) => segment.text).join("|")).toBe("A |M1, p. 7|.")
+  })
+
+  it("joins neighbouring references with a space", () => {
+    const segments = unwrapReferences(answerSegments("A (M1, p. 7; M1, p. 9).", ["M1"], "p.", []))
+    expect(segments.map((segment) => segment.text).join("|")).toBe("A |M1, p. 7| |M1, p. 9|.")
+  })
+})
+
+describe("listItems", () => {
+  it("splits a numbered run into items", () => {
+    expect(listItems("1. Check the valve. 2. Replace the membrane.")).toEqual([
+      "Check the valve.",
+      "Replace the membrane.",
+    ])
+  })
+
+  it("keeps plain text whole", () => {
+    expect(listItems("Tighten to 2. Then check.")).toEqual(["Tighten to 2. Then check."])
   })
 })

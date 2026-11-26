@@ -73,3 +73,71 @@ export function answerSegments(
         : [segment],
     )
 }
+
+const OPENING = /\(\s*$/
+const JOINER = /^\s*[;,]\s*$/
+const LIST_START = /(?:^|\s+)(?=\d{1,2}\.\s+\p{Lu})/u
+
+function samePage(left: AnswerSegment | undefined, right: AnswerSegment): boolean {
+  return (
+    left?.kind === "page" &&
+    right.kind === "page" &&
+    left.manual === right.manual &&
+    left.page === right.page
+  )
+}
+
+function pushMark(result: AnswerSegment[], segment: AnswerSegment): void {
+  const spaced = result.at(-1)?.text === " "
+  if (!samePage(spaced ? result.at(-2) : result.at(-1), segment)) {
+    result.push(segment)
+    return
+  }
+  if (spaced) result.pop()
+}
+
+function cleanText(
+  segments: readonly AnswerSegment[],
+  index: number,
+  text: string,
+  open: boolean,
+): { readonly text: string; readonly open: boolean } {
+  const before = segments[index - 1]?.kind === "page"
+  const after = segments[index + 1]?.kind === "page"
+  let clean = before && after && JOINER.test(text) ? " " : text
+  let inside = open
+  if (inside && clean.includes(")")) {
+    clean = clean.replace(")", "")
+    inside = false
+  }
+  if (after && OPENING.test(clean)) {
+    clean = clean.replace(OPENING, "")
+    inside = true
+  }
+  return { text: clean, open: inside }
+}
+
+export function unwrapReferences(segments: readonly AnswerSegment[]): AnswerSegment[] {
+  const result: AnswerSegment[] = []
+  let open = false
+  segments.forEach((segment, index) => {
+    if (segment.kind !== "text") {
+      pushMark(result, segment)
+      return
+    }
+    const cleaned = cleanText(segments, index, segment.text, open)
+    open = cleaned.open
+    if (cleaned.text !== "") result.push({ kind: "text", text: cleaned.text })
+  })
+  return result
+}
+
+export function listItems(text: string): string[] {
+  const parts = text
+    .split(LIST_START)
+    .map((part) => part.trim())
+    .filter((part) => part !== "")
+  const numbered = parts.every((part, index) => part.startsWith(`${(index + 1).toString()}. `))
+  if (parts.length < 2 || !numbered) return [text]
+  return parts.map((part) => part.replace(/^\d{1,2}\.\s+/, ""))
+}

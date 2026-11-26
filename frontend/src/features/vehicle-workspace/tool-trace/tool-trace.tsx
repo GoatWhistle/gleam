@@ -36,23 +36,23 @@ interface ToolTraceProps {
 export function ToolTrace({ tools, mode }: ToolTraceProps) {
   const { t } = useTranslation()
   const label = (call: ToolCall) => (isKnown(call.tool) ? t(TOOL_LABEL[call.tool]) : call.tool)
+  const steps = (
+    <span className={styles.line}>
+      {tools.map((call, index) => (
+        <Fragment key={`${call.tool}-${index.toString()}`}>
+          {index > 0 ? <Icon name="chevron" size="sm" className={styles.separator} /> : null}
+          <span className={styles.step}>
+            <Icon name={isKnown(call.tool) ? TOOL_ICON[call.tool] : "info"} size="sm" />
+            {label(call)}
+          </span>
+        </Fragment>
+      ))}
+    </span>
+  )
   return (
     <div className={styles.trace}>
-      <p className={styles.line}>
-        {tools.map((call, index) => (
-          <Fragment key={`${call.tool}-${index.toString()}`}>
-            <span className={styles.step}>
-              <Icon name={isKnown(call.tool) ? TOOL_ICON[call.tool] : "info"} size="sm" />
-              {label(call)}
-            </span>
-            <Icon name="chevron" size="sm" className={styles.separator} />
-          </Fragment>
-        ))}
-        <span className={styles.step}>{t("workspace:tools.answer")}</span>
-      </p>
-      {mode === "none" ? <p className={styles.mode}>{t("workspace:mode.none")}</p> : null}
       {tools.length > 0 ? (
-        <Disclosure summary={t("workspace:tools.details")}>
+        <Disclosure summary={steps}>
           <ul className={styles.details}>
             {tools.map((call, index) => (
               <li key={`${call.tool}-${index.toString()}`}>
@@ -71,6 +71,7 @@ export function ToolTrace({ tools, mode }: ToolTraceProps) {
           </ul>
         </Disclosure>
       ) : null}
+      {mode === "none" ? <p className={styles.mode}>{t("workspace:mode.none")}</p> : null}
     </div>
   )
 }

@@ -1,7 +1,9 @@
 export { DataTag } from "./data-display/data-tag/data-tag"
 export { DataText, type DataTextProps } from "./data-display/data-text/data-text"
 export {
+  type ChartChoice,
   type ChartPoint,
+  type ChartTick,
   LineChart,
   type LineChartProps,
 } from "./data-display/line-chart/line-chart"
@@ -51,7 +53,11 @@ export { Chip, type ChipProps } from "./primitives/chip/chip"
 export { CopyButton, type CopyButtonProps } from "./primitives/copy-button/copy-button"
 export { Icon, type IconName, type IconProps, type IconSize } from "./primitives/icon/icon"
 export { NoValue, type NoValueProps } from "./primitives/no-value/no-value"
-export { TextButton, type TextButtonProps } from "./primitives/text-button/text-button"
+export {
+  TextButton,
+  type TextButtonProps,
+  type TextButtonVariant,
+} from "./primitives/text-button/text-button"
 export { Banner, type BannerProps, type BannerTone } from "./states/banner/banner"
 export { EmptyState, type EmptyStateProps } from "./states/empty-state/empty-state"
 export { ErrorState, type ErrorStateProps } from "./states/error-state/error-state"

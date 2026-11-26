@@ -1,9 +1,11 @@
-import { CitationChip, type SourceRef } from "@/entities/manual"
+import type { SourceRef } from "@/entities/manual"
 import type { Answer, Citation } from "@/entities/vehicle"
 import { type MessageKey, useTranslation } from "@/shared/i18n"
-import { DataTag, DataText, Icon, type IconName } from "@/shared/ui"
+import { DataTag, DataText } from "@/shared/ui"
+import { listItems } from "../answer-text/answer-segments"
 import { AnswerText } from "../answer-text/answer-text"
 import styles from "./answer-sections.module.css"
+import { SourceList } from "./source-list"
 
 type TextSection = "observations" | "hypotheses" | "checks" | "repair" | "conflicts" | "limitations"
 type Section = TextSection | "sources"
@@ -33,16 +35,6 @@ const NOTE: Readonly<Partial<Record<Section, MessageKey>>> = {
   conflicts: "workspace:answer.conflictsNote",
 }
 
-const ICON: Readonly<Record<Section, IconName>> = {
-  observations: "diagnosis",
-  hypotheses: "hypothesis",
-  checks: "success",
-  repair: "repair",
-  conflicts: "alert",
-  sources: "document",
-  limitations: "info",
-}
-
 interface AnswerSectionsProps {
   readonly answer: Answer
   readonly citations: readonly Citation[]
@@ -59,6 +51,27 @@ function uniqueCitations(citations: readonly Citation[]): Citation[] {
   })
 }
 
+interface SectionTextProps {
+  readonly text: string
+  readonly citations: readonly Citation[]
+  readonly numbers: readonly string[]
+  readonly onOpen: (source: SourceRef) => void
+}
+
+function SectionText({ text, ...rest }: SectionTextProps) {
+  const items = listItems(text)
+  if (items.length < 2) return <AnswerText text={text} {...rest} />
+  return (
+    <ol className={styles.list}>
+      {items.map((item) => (
+        <li key={item}>
+          <AnswerText text={item} {...rest} />
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 export function AnswerSections({ answer, citations, onOpen }: AnswerSectionsProps) {
   const { t } = useTranslation()
   const sources = uniqueCitations(citations)
@@ -71,38 +84,16 @@ export function AnswerSections({ answer, citations, onOpen }: AnswerSectionsProp
       {visible.map((section) => (
         <section key={section} className={styles.section} data-kind={section}>
           <p className={styles.label}>
-            <Icon name={ICON[section]} size="sm" />
             {t(LABEL[section])}
             {section === "sources" && !quotes ? null : <DataTag />}
           </p>
           {NOTE[section] === undefined ? null : <p className={styles.note}>{t(NOTE[section])}</p>}
           {section === "sources" ? (
-            <ul className={quotes ? styles.quotes : styles.chips}>
-              {sources.map((item) => (
-                <li key={`${item.slug}-${item.pdf_page.toString()}`}>
-                  <CitationChip
-                    manual={item.manual}
-                    page={item.pdf_page}
-                    onOpen={() =>
-                      onOpen({
-                        manual: item.manual,
-                        slug: item.slug,
-                        page: item.pdf_page,
-                        quote: item.quote,
-                      })
-                    }
-                  />
-                  {quotes ? (
-                    <DataText as="blockquote" tagged={false} className={styles.quote}>
-                      {item.quote}
-                    </DataText>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          ) : (
+            <SourceList sources={sources} quotes={quotes} onOpen={onOpen} />
+          ) : null}
+          {section === "sources" ? null : (
             <DataText as="div" tagged={false}>
-              <AnswerText
+              <SectionText
                 text={answer[section]}
                 citations={citations}
                 numbers={answer.unsupported_numbers}

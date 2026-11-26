@@ -27,9 +27,6 @@
 
 .label {
   composes: captionText from "../../../shared/styles/compose.module.css";
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4);
   font-weight: var(--weight-semibold);
 }
 
@@ -45,24 +42,14 @@
   composes: captionText from "../../../shared/styles/compose.module.css";
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
+.list {
+  display: grid;
   gap: var(--space-8);
+  padding-inline-start: var(--space-20);
+  list-style: decimal;
 }
 
-.quotes {
-  display: grid;
-  gap: var(--space-12);
-}
-
-.quotes li {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-4);
-}
-
-.quote {
-  composes: secondaryText from "../../../shared/styles/compose.module.css";
-  white-space: pre-wrap;
+.list li::marker {
+  color: var(--text-secondary);
+  font-variant-numeric: var(--font-numeric);
 }
