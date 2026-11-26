@@ -24,9 +24,3 @@
   display: grid;
   gap: var(--space-16);
 }
-
-@media (min-width: 75rem) {
-  .back {
-    display: none;
-  }
-}
