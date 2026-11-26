@@ -27,7 +27,8 @@
 }
 
 .form:focus-within {
-  border-color: var(--focus-ring);
+  border-color: var(--ether);
+  box-shadow: var(--shadow-agent-focus);
 }
 
 .input {
