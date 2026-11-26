@@ -1,0 +1,79 @@
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+
+from app.domain.diagnosis import Diagnosis
+from app.domain.fleet import EngineFamily
+from app.usecase.dto import (
+    AnswerRecord,
+    CitationRecord,
+    DiagnosisRecord,
+    MessageRecord,
+    PassageHit,
+    ToolCallRecord,
+    VehicleRecord,
+    VerdictRecord,
+)
+
+QUOTE_CHARS = 300
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class AgentContext:
+    vehicle: VehicleRecord
+    family: EngineFamily
+    sessions: tuple[str, ...]
+    session_id: str | None
+    diagnosis: DiagnosisRecord | None
+    verdict: VerdictRecord | None
+    history: tuple[MessageRecord, ...]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class AgentReply:
+    answer: AnswerRecord
+    citations: tuple[CitationRecord, ...]
+    tools: tuple[ToolCallRecord, ...]
+    mode: str
+    fresh_diagnosis: Diagnosis | None
+    ticket_requested: bool
+
+
+def empty_answer(insufficient: bool, no_instruction: bool = False) -> AnswerRecord:
+    return AnswerRecord(
+        insufficient=insufficient,
+        no_instruction=no_instruction,
+        observations="",
+        hypotheses="",
+        checks="",
+        repair="",
+        limitations="",
+        unsupported_numbers=(),
+    )
+
+
+def claims_insufficient(raw: object) -> bool:
+    return isinstance(raw, Mapping) and bool(raw.get("insufficient"))
+
+
+def cited_indices(fields: Mapping[str, object]) -> list[object]:
+    value = fields.get("citations")
+    return list(value) if isinstance(value, list) else []
+
+
+def citations_for(passages: Sequence[PassageHit]) -> tuple[CitationRecord, ...]:
+    seen: set[tuple[str, int]] = set()
+    result = []
+    for hit in passages:
+        if (hit.slug, hit.pdf_page) in seen:
+            continue
+        seen.add((hit.slug, hit.pdf_page))
+        result.append(
+            CitationRecord(
+                manual=hit.designation,
+                slug=hit.slug,
+                pdf_page=hit.pdf_page,
+                quote=hit.text[:QUOTE_CHARS],
+                ocr=hit.ocr,
+            )
+        )
+    return tuple(result)
