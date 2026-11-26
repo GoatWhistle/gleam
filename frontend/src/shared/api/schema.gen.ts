@@ -454,6 +454,13 @@ export interface components {
             /** Fuel */
             fuel: string;
             latest_check: components["schemas"]["CheckSummary"] | null;
+            /**
+             * Fleet Status
+             * @enum {string}
+             */
+            fleet_status: "normal" | "attention" | "quarantine";
+            /** Fleet Reasons */
+            fleet_reasons: string[];
             /** Checks */
             checks: components["schemas"]["CheckSummary"][];
             /** Messages */
@@ -479,6 +486,13 @@ export interface components {
             /** Fuel */
             fuel: string;
             latest_check: components["schemas"]["CheckSummary"] | null;
+            /**
+             * Fleet Status
+             * @enum {string}
+             */
+            fleet_status: "normal" | "attention" | "quarantine";
+            /** Fleet Reasons */
+            fleet_reasons: string[];
         };
         /** Verdict */
         Verdict: {

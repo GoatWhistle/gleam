@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import {
   BODY_LABEL,
+  FleetStatusBadge,
   FUEL_LABEL,
   fuelKind,
   type Vehicle,
@@ -60,9 +61,15 @@ export function VehicleIdentity({ vehicle }: VehicleIdentityProps) {
         <h1>
           <DataText tagged={false}>{vehicleName(vehicle)}</DataText>
         </h1>
-        <p className={styles.plate}>
-          <span className="visually-hidden">{t("vehicle:field.plate")}</span>
-          {vehicle.vehicle_id}
+        <p className={styles.position}>
+          <span className={styles.plate}>
+            <span className="visually-hidden">{t("vehicle:field.plate")}</span>
+            {vehicle.vehicle_id}
+          </span>
+          <span className={styles.status}>
+            <span className="visually-hidden">{t("vehicle:fleet.label")}</span>
+            <FleetStatusBadge status={vehicle.fleet_status} />
+          </span>
         </p>
       </div>
       <dl className={styles.facts}>
