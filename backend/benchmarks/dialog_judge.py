@@ -11,7 +11,7 @@ from dialog_answer import (
     section_text,
 )
 from dialog_numbers import contains_all
-from dialog_stand import arr, obj, text
+from dialog_stand import ANSWER_LIMIT_S, arr, obj, text
 
 Row = dict[str, object]
 NO_CONCLUSIONS = frozenset({"check_failed", "fault_mismatch"})
@@ -154,7 +154,9 @@ def judge_turn(turn: Row, spec: Row, ctx: Context) -> list[Row]:
         "code": body.get("code"),
         "error": turn.get("error"),
     }
-    found = [check("M8.1", status == wanted and shaped, detail)]
+    seconds = turn.get("seconds")
+    in_time = isinstance(seconds, (int, float)) and seconds <= ANSWER_LIMIT_S
+    found = [check("M8.1", status == wanted and shaped and in_time, {**detail, "seconds": seconds})]
     if call == "explanation" and wanted == 409 and outcome_metric(ctx) == "M8.8":
         found.append(check("M8.8", status == 409, detail))
     if status != 200 or wanted != 200:

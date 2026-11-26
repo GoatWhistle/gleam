@@ -11,7 +11,7 @@ from dialog_answer import Context, citation_keys, facts_text
 from dialog_collect import collect
 from dialog_judge import judge_scenario, judge_turn
 from dialog_numbers import system_lines
-from dialog_stand import Stand, StandUnavailable, arr, obj, text
+from dialog_stand import UNREACHABLE, Stand, StandUnavailable, arr, obj, text
 from dialog_summary import summarize
 
 from app.usecase.agent_prompts import SYSTEM
@@ -86,7 +86,8 @@ class Run:
             f"status={statuses} mode={modes} {result['seconds']}s",
             flush=True,
         )
-        if 0 in statuses:
+        errors = {text(obj(t).get("error")) for t in arr(result.get("turns"))}
+        if errors & UNREACHABLE:
             return StandUnavailable(f"{result['id']}: the stand stopped answering at {API}")
         self._modes.extend(modes)
         probe = self._modes[:PROBE_TURNS]

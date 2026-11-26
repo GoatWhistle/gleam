@@ -3,7 +3,9 @@ from dataclasses import dataclass
 
 import httpx
 
-TIMEOUT_S = 180.0
+TIMEOUT_S = 300.0
+ANSWER_LIMIT_S = 180.0
+UNREACHABLE = frozenset({"ConnectError", "ConnectTimeout"})
 ERROR_TEXT = 500
 
 

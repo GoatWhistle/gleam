@@ -22,7 +22,7 @@ OPERATION = re.compile(
     re.IGNORECASE,
 )
 SENTENCE = re.compile(r"[.!?;]+")
-SYSTEM_LINE = 30
+SYSTEM_LINE = 60
 
 
 def canonical(number: str) -> str:
