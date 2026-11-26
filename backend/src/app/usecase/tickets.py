@@ -1,11 +1,10 @@
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 
-from app.domain.answer import unsupported_numbers, valid_indices
 from app.domain.errors import ModelFailure, NotFound, WarningNotAcknowledged
 from app.domain.fleet import engine_family
-from app.domain.inference import JsonSchema, StructuredRequest
+from app.domain.inference import StructuredRequest
 from app.domain.ticket import Refusal, decide_urgency, needs_acknowledgement, refusal
 from app.domain.verdict import Verdict, verdict_for
 from app.usecase.agent_prompts import SYSTEM, render_diagnosis, render_passages, render_vehicle
@@ -13,7 +12,6 @@ from app.usecase.diagnosis_records import diagnosis_from_record, verdict_record
 from app.usecase.dto import (
     DiagnosisRecord,
     PassageHit,
-    ReferenceRecord,
     TicketDraftRecord,
     TicketRecord,
     VehicleRecord,
@@ -21,26 +19,12 @@ from app.usecase.dto import (
 from app.usecase.instructions import FindInstructions
 from app.usecase.interface import LanguageModel, MaintenanceSystem, UnitOfWorkFactory
 from app.usecase.recommendation import defect_recommendation
-
-OFFLINE_REFERENCES = 3
-MAX_ITEMS = 10
-
-TICKET_SCHEMA: JsonSchema = {
-    "type": "object",
-    "properties": {
-        "conclusion": {"type": "string"},
-        "operations": {"type": "array", "items": {"type": "string"}},
-        "spare_parts": {"type": "array", "items": {"type": "string"}},
-        "citations": {"type": "array", "items": {"type": "integer"}},
-    },
-    "required": ["conclusion", "operations", "spare_parts", "citations"],
-}
-
-TICKET_TASK = (
-    "ЗАДАЧА: составь заявку на дефектовку. conclusion — диагноз одним предложением. "
-    "operations — работы по шагам, только из фрагментов. spare_parts — запчасти, только если "
-    "они названы во фрагментах, иначе пустой список. citations — номера фрагментов, на которых "
-    "основаны работы."
+from app.usecase.ticket_content import (
+    TICKET_SCHEMA,
+    TICKET_TASK,
+    TicketContent,
+    model_content,
+    offline_content,
 )
 
 
@@ -49,14 +33,6 @@ class DraftOutcome:
     draft: TicketDraftRecord | None
     refusal: Refusal | None
     recommendation: str | None = None
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class _Content:
-    conclusion: str
-    operations: tuple[str, ...]
-    spare_parts: tuple[str, ...]
-    references: tuple[ReferenceRecord, ...]
 
 
 class DraftTicket:
@@ -101,7 +77,8 @@ class DraftTicket:
         content = await self._compose(vehicle, record, verdict, list(lookup.passages))
         denied = refusal(verdict, True, len(content.operations), len(content.references))
         if denied is not None:
-            return DraftOutcome(draft=None, refusal=denied)
+            text = defect_recommendation(vehicle, record, view.check.checked_at)
+            return DraftOutcome(draft=None, refusal=denied, recommendation=text)
         scores = [
             v.diagnosis.anomaly_score
             for v in checks
@@ -134,8 +111,8 @@ class DraftTicket:
         record: DiagnosisRecord,
         verdict: Verdict,
         passages: list[PassageHit],
-    ) -> _Content:
-        fallback = _offline(record, passages)
+    ) -> TicketContent:
+        fallback = offline_content(record, passages)
         if self._language is None:
             return fallback
         sessions = (record.session_id,)
@@ -153,7 +130,7 @@ class DraftTicket:
             )
         except ModelFailure:
             return fallback
-        return _from_model(completion.output, passages) or fallback
+        return model_content(completion.output, passages) or fallback
 
 
 class SubmitTicket:
@@ -196,52 +173,3 @@ class SubmitTicket:
             saved = await uow.tickets.save_ticket(record)
             await uow.commit()
         return saved
-
-
-def _offline(record: DiagnosisRecord, passages: Sequence[PassageHit]) -> _Content:
-    chosen = _references(passages[:OFFLINE_REFERENCES])
-    return _Content(
-        conclusion=f"Подозрение: {record.anomaly_title} по акустической проверке {record.session_id}",
-        operations=tuple(f"Проверка по {ref.manual}, с. {ref.pdf_page}" for ref in chosen),
-        spare_parts=(),
-        references=chosen,
-    )
-
-
-def _from_model(output: Mapping[str, object], passages: Sequence[PassageHit]) -> _Content | None:
-    conclusion = str(output.get("conclusion") or "").strip()
-    operations = _strings(output.get("operations"))
-    raw_citations = output.get("citations")
-    indices = valid_indices(raw_citations if isinstance(raw_citations, list) else [], len(passages))
-    cited = [passages[i - 1] for i in indices]
-    references = _references(cited)
-    if not conclusion or not operations or not references:
-        return None
-    if unsupported_numbers(operations, [hit.text for hit in cited]):
-        return None
-    return _Content(
-        conclusion=conclusion,
-        operations=operations,
-        spare_parts=_strings(output.get("spare_parts")),
-        references=references,
-    )
-
-
-def _strings(value: object) -> tuple[str, ...]:
-    if not isinstance(value, list):
-        return ()
-    items = (str(item).strip() for item in value if isinstance(item, str))
-    return tuple(item for item in items if item)[:MAX_ITEMS]
-
-
-def _references(passages: Sequence[PassageHit]) -> tuple[ReferenceRecord, ...]:
-    seen: set[tuple[str, int]] = set()
-    result = []
-    for hit in passages:
-        key = (hit.designation, hit.pdf_page)
-        if key not in seen:
-            seen.add(key)
-            result.append(
-                ReferenceRecord(manual=hit.designation, slug=hit.slug, pdf_page=hit.pdf_page)
-            )
-    return tuple(result)

@@ -1,11 +1,13 @@
 import re
 from collections.abc import Iterable, Mapping
 
+from app.domain.answer import sentences
+
 FAULT_TERMS: Mapping[str, tuple[str, ...]] = {
     "F01": ("клапан", "коромысл", "толкател", "газораспредел", "распределительн"),
     "F02": ("давлени* масл", "масл* насос", "вкладыш"),
     "F03": ("перегрев", "охлаждающ", "термостат", "прокладк* головк", "радиатор", "водян* насос"),
-    "F04": ("ремн", "ремен", "натяжн", "шкив"),
+    "F04": ("ремн", "ремен", "натяжн"),
     "F05": ("генератор",),
     "F06": ("сцеплени",),
     "F07": ("коробк* передач",),
@@ -28,8 +30,6 @@ PROCEDURE_MARKERS = (
     "установить",
     "отрегулир",
     "способ устранения",
-    "причин",
-    "неисправност",
     "затяж",
 )
 
@@ -57,6 +57,8 @@ PROCEDURE_PATTERN = _word_starts(PROCEDURE_MARKERS)
 DOT_LEADER = re.compile(r"(?:\.\s?){5,}|…{2,}")
 CONTENTS_HEADING = re.compile(r"(?<![0-9a-zа-яё])(?:содержание|оглавление)(?![0-9a-zа-яё])")
 CONTENTS_LEADERS = 2
+PARAGRAPH = re.compile(r"\n\s*\n")
+LINE_END = re.compile(r"[.!?;:]$")
 
 
 def mentions_fault(text: str, code: str) -> bool:
@@ -72,11 +74,39 @@ def is_contents(text: str) -> bool:
     )
 
 
+def text_units(text: str) -> list[str]:
+    units: list[str] = []
+    for paragraph in PARAGRAPH.split(text):
+        joined = ""
+        for raw in paragraph.split("\n"):
+            line = raw.strip()
+            if not line:
+                continue
+            if joined.endswith("-"):
+                joined = joined[:-1] + line
+            elif joined and LINE_END.search(joined):
+                units.extend(sentences(joined))
+                joined = line
+            else:
+                joined = f"{joined} {line}".strip()
+        if joined:
+            units.extend(sentences(joined))
+    return units
+
+
+def procedure_lines(text: str, code: str) -> list[str]:
+    pattern = FAULT_PATTERNS.get(code)
+    if pattern is None or is_contents(text.lower()):
+        return []
+    return [
+        unit
+        for unit in text_units(text)
+        if pattern.search(unit.lower()) and PROCEDURE_PATTERN.search(unit.lower())
+    ]
+
+
 def is_instruction(text: str, code: str) -> bool:
-    lowered = text.lower()
-    if is_contents(lowered):
-        return False
-    return mentions_fault(lowered, code) and PROCEDURE_PATTERN.search(lowered) is not None
+    return bool(procedure_lines(text, code))
 
 
 def search_terms(code: str) -> str:

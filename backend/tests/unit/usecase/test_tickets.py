@@ -56,7 +56,9 @@ def test_draft_without_a_model_cites_the_instruction_pages() -> None:
         ("routine_fault",),
     )
     assert [(r.manual, r.pdf_page) for r in draft.references] == [("yamz-236m2-rk РК", 43)]
-    assert draft.operations == ("Проверка по yamz-236m2-rk РК, с. 43",)
+    assert draft.operations == (
+        "Проверить и отрегулировать зазоры между коромыслом и клапаном 0,25-0,3 мм",
+    )
     assert draft.spare_parts == ()
 
 
@@ -86,7 +88,27 @@ def test_model_answer_without_citations_falls_back_to_the_instruction() -> None:
     )
 
     assert outcome.draft is not None
-    assert outcome.draft.operations == ("Проверка по yamz-236m2-rk РК, с. 43",)
+    assert outcome.draft.operations == (
+        "Проверить и отрегулировать зазоры между коромыслом и клапаном 0,25-0,3 мм",
+    )
+
+
+def test_fragment_markers_never_reach_the_maintenance_system() -> None:
+    outcome = draft_for(
+        garage(),
+        outputs=[
+            {
+                "conclusion": "Увеличенный зазор (фрагмент [1])",
+                "operations": ["Проверить зазоры щупом (фрагмент [1])", "Отрегулировать [1]."],
+                "spare_parts": [],
+                "citations": [1],
+            }
+        ],
+    )
+
+    assert outcome.draft is not None
+    assert outcome.draft.conclusion == "Увеличенный зазор"
+    assert outcome.draft.operations == ("Проверить зазоры щупом", "Отрегулировать.")
 
 
 def test_check_without_diagnosis_is_refused() -> None:
@@ -213,4 +235,6 @@ def test_model_operations_with_numbers_absent_from_cited_pages_are_rejected() ->
     )
 
     assert outcome.draft is not None
-    assert outcome.draft.operations == ("Проверка по yamz-236m2-rk РК, с. 43",)
+    assert outcome.draft.operations == (
+        "Проверить и отрегулировать зазоры между коромыслом и клапаном 0,25-0,3 мм",
+    )

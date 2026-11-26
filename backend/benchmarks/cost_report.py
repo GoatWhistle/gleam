@@ -22,7 +22,8 @@ from app.usecase.conversation import AnswerMessage
 from app.usecase.diagnosis import ExplainCheck, RunDiagnosis
 from app.usecase.instructions import FindInstructions
 from app.usecase.manuals import SearchManual
-from app.usecase.tickets import TICKET_SCHEMA, DraftTicket
+from app.usecase.ticket_content import TICKET_SCHEMA
+from app.usecase.tickets import DraftTicket
 
 HERE = Path(__file__).resolve().parent
 REPORT = HERE / "reports" / "cost.json"

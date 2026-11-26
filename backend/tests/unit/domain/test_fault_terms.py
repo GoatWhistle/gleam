@@ -1,6 +1,12 @@
 import pytest
 
-from app.domain.fault_terms import FAULT_TERMS, applies_to_fuel, is_instruction, mentions_fault
+from app.domain.fault_terms import (
+    FAULT_TERMS,
+    applies_to_fuel,
+    is_instruction,
+    mentions_fault,
+    procedure_lines,
+)
 
 
 @pytest.mark.parametrize(
@@ -63,3 +69,37 @@ def test_contents_page_is_not_an_instruction() -> None:
 
 def test_specification_table_without_a_procedure_is_not_an_instruction() -> None:
     assert not is_instruction("Зазор между клапаном и коромыслом, мм 0,25-0,30", "F01")
+
+
+def test_node_and_procedure_must_meet_in_one_sentence() -> None:
+    text = "Ремень вентилятора показан на рисунке 12.\nПроверить уровень масла в картере."
+
+    assert not is_instruction(text, "F04")
+
+
+def test_tdc_mark_on_the_pulley_is_not_a_belt_instruction() -> None:
+    text = "Установить коленчатый вал в положение ВМТ, совместив метку на шкиве с указателем."
+
+    assert not is_instruction(text, "F04")
+
+
+def test_troubleshooting_row_about_the_node_is_an_instruction() -> None:
+    text = "Пробуксовка ремня вентилятора\nОтрегулировать натяжение ремня вентилятора"
+
+    assert is_instruction(text, "F04")
+
+
+def test_causes_alone_are_not_a_procedure() -> None:
+    assert not is_instruction("Возможные причины неисправности генератора", "F05")
+
+
+def test_procedure_lines_are_quoted_verbatim() -> None:
+    text = (
+        "Привод генератора.\nПроверить натяжение ремня привода генератора. "
+        "Прогиб ремня 10-15 мм.\nЗаменить ремень при износе."
+    )
+
+    assert procedure_lines(text, "F04") == [
+        "Проверить натяжение ремня привода генератора.",
+        "Заменить ремень при износе.",
+    ]
