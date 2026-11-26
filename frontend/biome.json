@@ -11,7 +11,6 @@
       "!dist",
       "!node_modules",
       "!src/shared/api/schema.gen.ts",
-      "!src/shared/api/vehicle.gen.ts",
       "!test-results",
       "!playwright-report",
       "!screenshots",

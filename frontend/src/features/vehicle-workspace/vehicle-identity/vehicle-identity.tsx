@@ -1,41 +1,81 @@
-import { type VehicleDetail, VehiclePortrait } from "@/entities/vehicle"
-import { useLocale, useTranslation } from "@/shared/i18n"
+import type { ReactNode } from "react"
+import {
+  BODY_LABEL,
+  FUEL_LABEL,
+  fuelKind,
+  type Vehicle,
+  VehicleIcon,
+  vehicleBody,
+  vehicleName,
+} from "@/entities/vehicle"
+import { useTranslation } from "@/shared/i18n"
+import { DataText, Icon, type IconName } from "@/shared/ui"
 import styles from "./vehicle-identity.module.css"
 
 interface VehicleIdentityProps {
-  readonly vehicle: VehicleDetail
+  readonly vehicle: Vehicle
+}
+
+interface Fact {
+  readonly key: string
+  readonly icon: IconName
+  readonly label: string
+  readonly value: ReactNode
 }
 
 export function VehicleIdentity({ vehicle }: VehicleIdentityProps) {
   const { t } = useTranslation()
-  const { locale } = useLocale()
-  const symptom = locale === "en" ? vehicle.symptom_en : vehicle.symptom
+  const body = vehicleBody(vehicle.vehicle_type)
+  const fuel = fuelKind(vehicle.fuel)
+  const facts: readonly Fact[] = [
+    {
+      key: "garage",
+      icon: "garage",
+      label: t("vehicle:field.garage"),
+      value: <DataText tagged={false}>{vehicle.garage_no}</DataText>,
+    },
+    {
+      key: "engine",
+      icon: "engine",
+      label: t("vehicle:field.engine"),
+      value: <DataText tagged={false}>{vehicle.engine_model}</DataText>,
+    },
+    {
+      key: "fuel",
+      icon: "fuel",
+      label: t("vehicle:field.fuel"),
+      value: fuel === null ? <DataText>{vehicle.fuel}</DataText> : t(FUEL_LABEL[fuel]),
+    },
+    {
+      key: "body",
+      icon: "vehicle",
+      label: t("vehicle:field.body"),
+      value: body === null ? <DataText>{vehicle.vehicle_type}</DataText> : t(BODY_LABEL[body]),
+    },
+  ]
   return (
     <header className={styles.identity}>
+      <VehicleIcon vehicleType={vehicle.vehicle_type} size="large" />
       <div className={styles.name}>
-        <h1>{vehicle.model}</h1>
-        <p className={styles.plate}>{vehicle.plate}</p>
+        <h1>
+          <DataText tagged={false}>{vehicleName(vehicle)}</DataText>
+        </h1>
+        <p className={styles.plate}>
+          <span className="visually-hidden">{t("vehicle:field.plate")}</span>
+          {vehicle.vehicle_id}
+        </p>
       </div>
-      <div className={styles.portrait}>
-        <VehiclePortrait portrait={vehicle.portrait} />
-      </div>
-      <dl className={styles.fields}>
-        <div>
-          <dt>{t("vehicle:identity.year")}</dt>
-          <dd>{vehicle.year}</dd>
-        </div>
-        {vehicle.vin_suffix ? (
-          <div>
-            <dt>{t("vehicle:identity.vin")}</dt>
-            <dd>{vehicle.vin_suffix}</dd>
+      <dl className={styles.facts}>
+        {facts.map((fact) => (
+          <div key={fact.key}>
+            <dt>
+              <Icon name={fact.icon} size="sm" />
+              {fact.label}
+            </dt>
+            <dd>{fact.value}</dd>
           </div>
-        ) : null}
-        <div>
-          <dt>{t("vehicle:identity.status")}</dt>
-          <dd>{t(`vehicle:status.${vehicle.status}`)}</dd>
-        </div>
+        ))}
       </dl>
-      {symptom ? <p className={styles.symptom}>{symptom}</p> : null}
     </header>
   )
 }

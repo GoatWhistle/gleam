@@ -1,11 +1,51 @@
-export { FaultCodes } from "./fault-codes/fault-codes"
+export { CheckFigures } from "./check-figures/check-figures"
 export {
-  useSaveWorkOrder,
-  useSendMessage,
-  useVehicle,
-  useVehicles,
-  type Vehicle,
-  type VehicleDetail,
-} from "./vehicle.queries"
-export { VehiclePortrait } from "./vehicle-portrait/vehicle-portrait"
+  CHECK_STATE_ICON,
+  CHECK_STATE_LABEL,
+  CHECK_STATE_TONE,
+  type CheckState,
+  checkState,
+  QUALITY_LABEL,
+} from "./check-state"
+export { CheckStatus } from "./check-status/check-status"
+export { FaultCode } from "./fault-code/fault-code"
+export {
+  type QuestionInput,
+  type TicketInput,
+  useAskAgent,
+  useDraftTicket,
+  useRequestDiagnosis,
+  useRequestExplanation,
+  useSubmitTicket,
+  vehicleMutationKeys,
+} from "./vehicle.mutations"
+export { useVehicle, useVehicles, vehicleKeys, vehiclePath } from "./vehicle.queries"
+export type {
+  Answer,
+  CheckStatus as CheckStatusCode,
+  CheckSummary,
+  Citation,
+  Diagnosis,
+  DraftResult,
+  Message,
+  Outcome,
+  Reference,
+  SignalQuality,
+  Ticket,
+  TicketDraft,
+  ToolCall,
+  Vehicle,
+  VehicleDetail,
+  VerdictWarning,
+} from "./vehicle.types"
+export { VehicleIcon } from "./vehicle-icon/vehicle-icon"
 export { VehicleRow } from "./vehicle-row/vehicle-row"
+export {
+  BODY_LABEL,
+  FUEL_LABEL,
+  type FuelKind,
+  fuelKind,
+  type VehicleBody,
+  vehicleBody,
+  vehicleName,
+} from "./vehicle-terms"

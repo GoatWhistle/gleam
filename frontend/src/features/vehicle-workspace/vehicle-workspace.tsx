@@ -3,17 +3,14 @@ import { useTranslation } from "@/shared/i18n"
 import { useLoadingIndicator } from "@/shared/motion"
 import { ButtonLink, Card, ErrorState, Skeleton } from "@/shared/ui"
 import { Conversation } from "./conversation/conversation"
-import { PanelNavigation, type WorkspacePanel } from "./panel-navigation/panel-navigation"
 import { VehicleIdentity } from "./vehicle-identity/vehicle-identity"
 import styles from "./vehicle-workspace.module.css"
-import { WorkOrder } from "./work-order/work-order"
 
 interface VehicleWorkspaceProps {
   readonly id: string
-  readonly panel: WorkspacePanel
 }
 
-export function VehicleWorkspace({ id, panel }: VehicleWorkspaceProps) {
+export function VehicleWorkspace({ id }: VehicleWorkspaceProps) {
   const { t } = useTranslation()
   const query = useVehicle(id)
   const vehicle = query.data
@@ -35,11 +32,10 @@ export function VehicleWorkspace({ id, panel }: VehicleWorkspaceProps) {
         )}
       </div>
       <div className={styles.body}>
-        <PanelNavigation id={id} />
-        <Card aria-label={t(`vehicle:panels.${panel}`)}>
+        <Card aria-label={t("vehicle:panels.chat")}>
           {!vehicle && query.isError && !loading ? (
             <ErrorState
-              title={t(`vehicle:unavailable.${panel}`)}
+              title={t("vehicle:unavailable.chat")}
               description={t("vehicle:unavailable.detail")}
               onRetry={() => void query.refetch()}
               retryPending={query.isFetching}
@@ -50,8 +46,7 @@ export function VehicleWorkspace({ id, panel }: VehicleWorkspaceProps) {
               {indicator === "skeleton" && <Skeleton lines={3} />}
             </div>
           ) : null}
-          {panel === "chat" ? <Conversation id={id} vehicle={vehicle} /> : null}
-          {panel === "order" ? <WorkOrder id={id} vehicle={vehicle} /> : null}
+          <Conversation id={id} vehicle={vehicle} />
         </Card>
       </div>
     </div>

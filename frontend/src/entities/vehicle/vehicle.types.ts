@@ -1,0 +1,20 @@
+import type { components } from "@/shared/api"
+
+type Schemas = components["schemas"]
+
+export type Vehicle = Schemas["VehicleSummary"]
+export type VehicleDetail = Schemas["VehicleDetail"]
+export type CheckSummary = Schemas["CheckSummary"]
+export type Message = Schemas["Message"]
+export type Diagnosis = Schemas["DiagnosisOut"]
+export type Answer = Schemas["Answer"]
+export type Citation = Schemas["Citation"]
+export type ToolCall = Schemas["ToolCall"]
+export type TicketDraft = Schemas["TicketDraft"]
+export type DraftResult = Schemas["DraftResult"]
+export type Ticket = Schemas["Ticket"]
+export type Reference = Schemas["Reference"]
+export type Outcome = Schemas["Outcome"]
+export type VerdictWarning = Schemas["Warning"]
+export type SignalQuality = Schemas["Quality"]
+export type CheckStatus = Schemas["Status"]

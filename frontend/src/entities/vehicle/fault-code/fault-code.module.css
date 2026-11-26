@@ -1,0 +1,15 @@
+.fault {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+  min-inline-size: 0;
+}
+
+.code {
+  composes: monoText from "../../../shared/styles/compose.module.css";
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-xs);
+  background-color: var(--status-warning-soft);
+  color: var(--text-warning);
+}
