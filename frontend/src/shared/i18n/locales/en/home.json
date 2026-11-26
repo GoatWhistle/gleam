@@ -16,7 +16,6 @@
     "description": "Vehicles sent for diagnosis will appear here."
   },
   "refreshFailed": "Could not refresh the vehicle list",
-  "openDiagnostics": "Open diagnostics",
   "inspection": "Photo inspection",
   "inspectionHint": "Select a part in a photo and save the crop.",
   "sample": "Sample frame"

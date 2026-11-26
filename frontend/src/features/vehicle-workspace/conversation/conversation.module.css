@@ -57,7 +57,7 @@
 
 .composer {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   padding: var(--space-4);
   border: var(--hairline) solid var(--border-control);
@@ -82,23 +82,6 @@
 
 .input::placeholder {
   color: var(--text-secondary);
-}
-
-.camera {
-  composes: pressable from "../../../shared/styles/compose.module.css";
-  display: grid;
-  place-items: center;
-  inline-size: var(--target-min);
-  min-block-size: var(--target-min);
-  color: var(--text-secondary);
-  border-radius: var(--radius-pill);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .camera:hover {
-    background-color: var(--surface-hover);
-    color: var(--text-primary);
-  }
 }
 
 .send {

@@ -40,7 +40,6 @@ export function WorkOrder({ id, vehicle }: WorkOrderProps) {
         id="work-order-text"
         rows={5}
         maxLength={4000}
-        disabled={!id}
         value={draft.text}
         readOnly={mutation.isPending}
         placeholder={t("vehicle:order.placeholder")}

@@ -12,10 +12,6 @@
   border-block-start: var(--hairline) solid var(--border-strong);
   padding-block-start: var(--space-16);
 }
-.diagnostics {
-  padding-block-start: var(--space-16);
-  border-block-start: var(--hairline) solid var(--border-subtle);
-}
 @media (max-width: 47.99rem) {
   .panels {
     grid-template-columns: minmax(0, 1fr);

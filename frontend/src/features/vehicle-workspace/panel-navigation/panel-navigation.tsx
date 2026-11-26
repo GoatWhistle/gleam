@@ -3,7 +3,7 @@ import { useTranslation } from "@/shared/i18n"
 import { Icon } from "@/shared/ui"
 import styles from "./panel-navigation.module.css"
 
-const PANELS = ["chat", "scanner", "order"] as const
+const PANELS = ["chat", "order"] as const
 export type WorkspacePanel = (typeof PANELS)[number]
 
 interface PanelNavigationProps {
@@ -12,7 +12,7 @@ interface PanelNavigationProps {
 
 export function PanelNavigation({ id }: PanelNavigationProps) {
   const { t } = useTranslation()
-  const base = id ? `/vehicles/${encodeURIComponent(id)}` : "/diagnostics"
+  const base = `/vehicles/${encodeURIComponent(id)}`
   return (
     <nav className={styles.nav} aria-label={t("vehicle:navigation")}>
       {PANELS.map((item) => (
