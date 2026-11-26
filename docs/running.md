@@ -69,6 +69,7 @@ uv run uvicorn app.main:create_app --factory --reload
 | `DEEPSEEK_API_KEY` | пусто | Ключ DeepSeek, только в `.env` |
 | `DEEPSEEK_MODEL` | `deepseek-flash` | Модель DeepSeek. Имя `deepseek-chat` на странице цен DeepSeek больше не указано (проверено 2026-11-26) |
 | `OLLAMA_CHAT_MODEL` | `qwen2.5:7b-instruct` | Запасная модель, меняется без правки кода |
+| `OLLAMA_NUM_CTX` | `12288` | Окно контекста запасной модели в токенах. При 4096 Ollama молча обрезает начало промпта с правилами |
 | `FLEET_PATH`, `FAULT_TYPES_PATH`, `MANUALS_DIR` | Папки, подключённые в Compose | Реестр парка, справочник неисправностей, тексты руководств |
 | `BACKEND_PORT`, `FRONTEND_PORT`, `POSTGRES_PORT`, `OLLAMA_PORT`, `MOCK_ML_PORT`, `MOCK_TOIR_PORT` | 8000, 8080, 5432, 11434, 8001, 8002 | Порты на хосте |
 

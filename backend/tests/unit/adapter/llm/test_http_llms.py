@@ -76,6 +76,7 @@ def test_ollama_sends_the_schema_as_format() -> None:
     completion = ollama(httpx.MockTransport(handler))
 
     assert seen[0]["format"] == REQUEST.schema
+    assert seen[0]["options"] == {"temperature": 0, "num_ctx": 12288}
     assert seen[0]["stream"] is False
     assert completion.output == {"answer": "да"}
 

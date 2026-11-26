@@ -16,8 +16,10 @@ class OllamaChatModel:
         model: str,
         timeout_s: float = 300.0,
         transport: httpx.AsyncBaseTransport | None = None,
+        context_tokens: int = 12288,
     ) -> None:
         self._model = model
+        self._context_tokens = context_tokens
         self._client = httpx.AsyncClient(base_url=base_url, timeout=timeout_s, transport=transport)
 
     async def complete(self, request: StructuredRequest) -> Completion:
@@ -25,7 +27,7 @@ class OllamaChatModel:
             "model": self._model,
             "stream": False,
             "format": request.schema,
-            "options": {"temperature": 0},
+            "options": {"temperature": 0, "num_ctx": self._context_tokens},
             "messages": [
                 {"role": "system", "content": request.system},
                 {"role": "user", "content": request.prompt},

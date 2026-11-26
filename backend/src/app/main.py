@@ -96,7 +96,11 @@ def build_language_model(settings: Settings) -> LanguageModel | None:
                 settings.deepseek_api_key, settings.deepseek_model, settings.deepseek_url
             )
         case LanguageProvider.OLLAMA:
-            return OllamaChatModel(settings.ollama_url, settings.ollama_chat_model)
+            return OllamaChatModel(
+                settings.ollama_url,
+                settings.ollama_chat_model,
+                context_tokens=settings.ollama_context_tokens,
+            )
 
 
 def _missing_llm_group(settings: Settings, exc: ModuleNotFoundError) -> ConfigError:

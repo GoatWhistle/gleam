@@ -43,7 +43,11 @@ def language_for(config: Settings) -> tuple[LanguageModel, str]:
     if config.language_provider is LanguageProvider.DEEPSEEK and config.deepseek_api_key:
         model = DeepSeekModel(config.deepseek_api_key, config.deepseek_model, config.deepseek_url)
         return model, "deepseek"
-    return OllamaChatModel(config.ollama_url, config.ollama_chat_model), "ollama"
+    return OllamaChatModel(
+        config.ollama_url,
+        config.ollama_chat_model,
+        context_tokens=config.ollama_context_tokens,
+    ), "ollama"
 
 
 def grounded_text(reply: AgentReply) -> str:

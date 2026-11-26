@@ -147,7 +147,13 @@ async def measure() -> dict[str, object]:
     await pool.open()
     raw_embeddings = OllamaEmbeddings(config.ollama_url, config.embedding_model)
     embeddings = RecordingEmbeddings(raw_embeddings)
-    language = RecordingLanguage(OllamaChatModel(config.ollama_url, config.ollama_chat_model))
+    language = RecordingLanguage(
+        OllamaChatModel(
+            config.ollama_url,
+            config.ollama_chat_model,
+            context_tokens=config.ollama_context_tokens,
+        )
+    )
     diagnostics = NeurodvsDiagnostics(config.mock_ml_url)
 
     def uow() -> PostgresUnitOfWork:
