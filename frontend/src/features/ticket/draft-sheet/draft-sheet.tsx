@@ -10,6 +10,7 @@ import {
 } from "@/entities/vehicle"
 import { useTranslation } from "@/shared/i18n"
 import { Banner, Checkbox, DataText } from "@/shared/ui"
+import { UrgencyChoice } from "../urgency-choice/urgency-choice"
 import type { TicketFlow } from "../use-ticket-flow"
 import styles from "./draft-sheet.module.css"
 
@@ -44,12 +45,20 @@ export function DraftSheet({ draft, vehicle, flow }: DraftSheetProps) {
       </section>
       <section className={styles.block}>
         <p className={styles.label}>{t("ticket:urgency")}</p>
-        <UrgencySummary
-          level={draft.urgency}
-          reasons={draft.urgency_reasons}
-          title={t("ticket:urgencyValue", { level: t(URGENCY_LABEL[draft.urgency]) })}
-          reasonsLabel={t("ticket:reasons")}
-        />
+        {flow.ticket === undefined ? (
+          <UrgencyChoice
+            draft={draft}
+            value={flow.urgency ?? draft.urgency}
+            onChange={flow.chooseUrgency}
+          />
+        ) : (
+          <UrgencySummary
+            level={flow.ticket.urgency}
+            reasons={flow.ticket.urgency === draft.urgency ? draft.urgency_reasons : []}
+            title={t("ticket:urgencyValue", { level: t(URGENCY_LABEL[flow.ticket.urgency]) })}
+            reasonsLabel={t("ticket:reasons")}
+          />
+        )}
       </section>
       <section className={styles.block}>
         <p className={styles.label}>{t("ticket:operations")}</p>

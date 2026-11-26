@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { api, unwrap } from "@/shared/api"
+import type { Urgency } from "./ticket-terms"
 import { vehicleKeys, vehiclePath } from "./vehicle.queries"
 
 export const vehicleMutationKeys = {
@@ -18,6 +19,7 @@ export interface QuestionInput {
 export interface TicketInput {
   readonly draft_id: string
   readonly acknowledged_warning: boolean
+  readonly urgency: Urgency
 }
 
 const checkPath = (id: string, sessionId: string) => ({
@@ -99,7 +101,11 @@ export function useSubmitTicket(id: string) {
       unwrap(
         api.POST("/api/v1/vehicles/{vehicle_id}/tickets", {
           params: vehiclePath(id),
-          body: { draft_id: input.draft_id, acknowledged_warning: input.acknowledged_warning },
+          body: {
+            draft_id: input.draft_id,
+            acknowledged_warning: input.acknowledged_warning,
+            urgency: input.urgency,
+          },
         }),
       ),
     onSuccess: () => refresh(),

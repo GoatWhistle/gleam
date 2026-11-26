@@ -4,6 +4,8 @@ import type { TicketDraft } from "./vehicle.types"
 
 export type Urgency = TicketDraft["urgency"]
 
+export const URGENCY_LEVELS: readonly Urgency[] = ["low", "medium", "high"]
+
 export type RefusalReason =
   | "no_diagnosis"
   | "check_failed"

@@ -4,6 +4,7 @@ import {
   needsAcknowledgement,
   type Ticket,
   type TicketDraft,
+  type Urgency,
   useDraftTicket,
   useSubmitTicket,
   type VehicleDetail,
@@ -40,6 +41,22 @@ function earlierTickets(
   )
 }
 
+interface UrgencyChoice {
+  readonly draft: string
+  readonly urgency: Urgency
+}
+
+function useUrgencyChoice(draft: TicketDraft | null) {
+  const [choice, setChoice] = useState<UrgencyChoice | null>(null)
+  const chosen = choice !== null && choice.draft === draft?.id ? choice.urgency : undefined
+  return {
+    urgency: chosen ?? draft?.urgency,
+    choose: (value: Urgency) => {
+      if (draft !== null) setChoice({ draft: draft.id, urgency: value })
+    },
+  }
+}
+
 function sameSession(draft: TicketDraft | null, sessionId: string | undefined) {
   return draft !== null && draft.session_id === sessionId ? draft : null
 }
@@ -69,6 +86,7 @@ export function useTicketFlow(
   }, [needsDraft, sessionId, mutate])
   const warned = draft !== null && needsAcknowledgement(draft)
   const confirmed = draft !== null && acknowledged === draft.id
+  const { urgency, choose } = useUrgencyChoice(draft)
   return {
     draft,
     earlier,
@@ -84,11 +102,14 @@ export function useTicketFlow(
     warned,
     confirmed,
     acknowledge: (value: boolean) => setAcknowledged(value && draft !== null ? draft.id : null),
+    urgency,
+    chooseUrgency: choose,
     canSend: draft !== null && ticket === undefined && (!warned || confirmed),
     sending: submit.isPending,
     sendError: submit.isError ? submit.error : null,
     send: () => {
-      if (draft !== null) submit.mutate({ draft_id: draft.id, acknowledged_warning: confirmed })
+      if (draft === null || urgency === undefined) return
+      submit.mutate({ draft_id: draft.id, acknowledged_warning: confirmed, urgency })
     },
   }
 }

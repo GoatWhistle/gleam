@@ -9,6 +9,30 @@ import {
 } from "../ticket-terms"
 import styles from "./urgency-summary.module.css"
 
+interface UrgencyBasisProps {
+  readonly reasons: readonly string[]
+  readonly label: string
+}
+
+export function UrgencyBasis({ reasons, label }: UrgencyBasisProps) {
+  const { t } = useTranslation()
+  const texts = reasons.flatMap((reason) => {
+    const key = urgencyReasonText(reason)
+    return key === null ? [] : [{ reason, text: t(key) }]
+  })
+  if (texts.length === 0) return null
+  return (
+    <div className={styles.basis}>
+      <p className={styles.label}>{label}</p>
+      <ul className={styles.reasons}>
+        {texts.map((item) => (
+          <li key={item.reason}>{item.text}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 interface UrgencySummaryProps {
   readonly level: Urgency
   readonly reasons: readonly string[]
@@ -18,10 +42,6 @@ interface UrgencySummaryProps {
 
 export function UrgencySummary({ level, reasons, title, reasonsLabel }: UrgencySummaryProps) {
   const { t } = useTranslation()
-  const texts = reasons.flatMap((reason) => {
-    const key = urgencyReasonText(reason)
-    return key === null ? [] : [{ reason, text: t(key) }]
-  })
   return (
     <div className={styles.summary}>
       <p className={styles.level}>
@@ -30,16 +50,7 @@ export function UrgencySummary({ level, reasons, title, reasonsLabel }: UrgencyS
         </StatusBadge>
         <span className={styles.meaning}>{t(URGENCY_MEANING[level])}</span>
       </p>
-      {texts.length > 0 ? (
-        <div className={styles.basis}>
-          <p className={styles.label}>{reasonsLabel}</p>
-          <ul className={styles.reasons}>
-            {texts.map((item) => (
-              <li key={item.reason}>{item.text}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+      <UrgencyBasis reasons={reasons} label={reasonsLabel} />
     </div>
   )
 }
