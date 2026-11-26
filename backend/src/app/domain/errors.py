@@ -26,3 +26,13 @@ class DecisionFailure(ModelFailure):
 class InvalidQuestion(DomainError):
     code = "invalid_question"
     message = "Decision question is invalid"
+
+
+class UnknownEngine(DomainError):
+    code = "unknown_engine"
+    message = "No manuals for this engine"
+
+
+class InvalidDiagnosis(DomainError):
+    code = "invalid_diagnosis"
+    message = "Diagnosis does not match the diagnostics contract"
