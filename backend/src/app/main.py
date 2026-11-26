@@ -4,6 +4,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from pathlib import Path
 
 from fastapi import FastAPI
 from psycopg_pool import AsyncConnectionPool
@@ -19,6 +20,7 @@ from app.adapter.maintenance.neurodvs_http import NeurodvsMaintenance
 from app.controller.errors import ErrorHandlers
 from app.controller.router import api_router_v1
 from app.controller.vehicles.router import VehicleUseCases
+from app.repository.files import ManualLibraryFile
 from app.repository.postgres.uow import PostgresUnitOfWork
 from app.settings import ConfigError, DecisionProvider, LanguageProvider, Settings, load_settings
 from app.usecase.agent import Agent
@@ -34,6 +36,7 @@ from app.usecase.interface import (
     Logger,
     MaintenanceSystem,
 )
+from app.usecase.manual_pages import GetManualPage
 from app.usecase.manuals import SearchManual
 from app.usecase.tickets import DraftTicket, SubmitTicket
 
@@ -147,6 +150,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         draft_ticket=drafts,
         submit_ticket=SubmitTicket(uow, maintenance, _now, _new_id),
     )
+    app.state.manual_pages = GetManualPage(ManualLibraryFile(Path(config.manuals_dir)))
     ErrorHandlers(logger).register(app)
     app.include_router(api_router_v1)
     return app
