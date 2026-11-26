@@ -2,7 +2,12 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
-from app.domain.answer import unsupported_ban, unsupported_numbers, valid_indices
+from app.domain.answer import (
+    hypothesis_numbers,
+    unsupported_ban,
+    unsupported_numbers,
+    valid_indices,
+)
 from app.domain.diagnosis import Diagnosis
 from app.domain.errors import ModelFailure, ServiceUnavailable
 from app.domain.inference import StructuredRequest
@@ -177,10 +182,16 @@ class Agent:
             sections = {name: "" for name in SECTIONS} | {"limitations": sections["limitations"]}
             cited = []
         sources = [p.text for p in cited]
+        grounded = [text for name, text in sections.items() if name != "hypotheses"]
+        numbers = hypothesis_numbers(sections["hypotheses"]) + tuple(
+            n
+            for n in unsupported_numbers(grounded, sources)
+            if n not in hypothesis_numbers(sections["hypotheses"])
+        )
         answer = AnswerRecord(
             insufficient=insufficient,
             no_instruction=False,
-            unsupported_numbers=unsupported_numbers(sections.values(), sources),
+            unsupported_numbers=numbers,
             unsupported_ban=unsupported_ban(sections.values(), sources),
             **sections,
         )

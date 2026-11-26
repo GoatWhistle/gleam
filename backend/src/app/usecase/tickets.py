@@ -2,7 +2,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
-from app.domain.answer import valid_indices
+from app.domain.answer import unsupported_numbers, valid_indices
 from app.domain.errors import ModelFailure, NotFound, WarningNotAcknowledged
 from app.domain.fleet import engine_family
 from app.domain.inference import JsonSchema, StructuredRequest
@@ -211,8 +211,11 @@ def _from_model(output: Mapping[str, object], passages: Sequence[PassageHit]) ->
     operations = _strings(output.get("operations"))
     raw_citations = output.get("citations")
     indices = valid_indices(raw_citations if isinstance(raw_citations, list) else [], len(passages))
-    references = _references([passages[i - 1] for i in indices])
+    cited = [passages[i - 1] for i in indices]
+    references = _references(cited)
     if not conclusion or not operations or not references:
+        return None
+    if unsupported_numbers(operations, [hit.text for hit in cited]):
         return None
     return _Content(
         conclusion=conclusion,

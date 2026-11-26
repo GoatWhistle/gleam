@@ -1,4 +1,9 @@
-from app.domain.answer import unsupported_ban, unsupported_numbers, valid_indices
+from app.domain.answer import (
+    hypothesis_numbers,
+    unsupported_ban,
+    unsupported_numbers,
+    valid_indices,
+)
 
 
 def test_numbers_from_the_sources_are_supported() -> None:
@@ -31,3 +36,10 @@ def test_ban_without_a_prohibition_in_the_sources_is_flagged() -> None:
 
 def test_recommendation_is_not_a_ban() -> None:
     assert unsupported_ban(["Рекомендую дефектовку до выпуска"], ["Проверить"]) is False
+
+
+def test_every_number_in_a_hypothesis_is_unsourced() -> None:
+    assert hypothesis_numbers("Вероятно, износ, давление ниже 0,4 МПа и 0,4 при прогреве") == (
+        "0,4",
+    )
+    assert hypothesis_numbers("Вероятно, ослабло натяжение ремня") == ()

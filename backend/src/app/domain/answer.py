@@ -32,3 +32,11 @@ def unsupported_ban(answer: Iterable[str], sources: Iterable[str]) -> bool:
     if not BAN.search(" ".join(answer)):
         return False
     return not any(PROHIBITION.search(source) for source in sources)
+
+
+def hypothesis_numbers(hypotheses: str) -> tuple[str, ...]:
+    found: list[str] = []
+    for number in NUMBER.findall(hypotheses):
+        if number not in found:
+            found.append(number)
+    return tuple(found)

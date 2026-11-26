@@ -197,3 +197,20 @@ def test_draft_with_a_warning_needs_the_mechanics_confirmation() -> None:
 
     ticket = asyncio.run(submit("B418HK98", outcome.draft.id, acknowledged_warning=True))
     assert ticket.ticket_id == "TKT-0001"
+
+
+def test_model_operations_with_numbers_absent_from_cited_pages_are_rejected() -> None:
+    outcome = draft_for(
+        garage(),
+        outputs=[
+            {
+                "conclusion": "Увеличенный зазор",
+                "operations": ["Отрегулировать зазор до 0,5 мм"],
+                "spare_parts": [],
+                "citations": [1],
+            }
+        ],
+    )
+
+    assert outcome.draft is not None
+    assert outcome.draft.operations == ("Проверка по yamz-236m2-rk РК, с. 43",)

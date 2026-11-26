@@ -186,3 +186,18 @@ def test_ban_without_a_manual_prohibition_is_flagged() -> None:
 
     assert result.answer.unsupported_ban is True
     assert language is not None and "прямо сказано" in language.requests[0].system
+
+
+def test_numbers_in_hypotheses_are_flagged_even_if_the_manual_has_them() -> None:
+    result, _ = reply(
+        [
+            {"action": "search_manual", "query": "коренные подшипники"},
+            answering(
+                [1],
+                hypotheses="Возможно, момент затяжки ниже 421 Н*м",
+                checks="Затянуть моментом 421-461 Н*м",
+            ),
+        ]
+    )
+
+    assert result.answer.unsupported_numbers == ("421",)
