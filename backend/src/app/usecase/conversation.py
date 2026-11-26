@@ -42,6 +42,7 @@ class AnswerMessage:
                 raise NotFound(f"Vehicle {vehicle_id} not found")
             checks = await uow.fleet.list_checks([vehicle_id])
             history = await uow.conversations.list_for_vehicle(vehicle_id)
+            tickets = await uow.tickets.list_tickets(vehicle_id)
         sessions = tuple(view.check.session_id for view in checks)
         if session_id is not None and session_id not in sessions:
             raise NotFound(f"Check {session_id} of vehicle {vehicle_id} not found")
@@ -56,6 +57,8 @@ class AnswerMessage:
             diagnosis=record,
             verdict=None if record is None else stored_verdict(vehicle_id, record),
             history=tuple(history),
+            checks=tuple(checks),
+            tickets=tuple(tickets),
         )
         reply = await self._agent.answer(context, question)
         tools = reply.tools

@@ -1,8 +1,11 @@
 from app.domain.answer import (
+    about_operation,
     hypothesis_numbers,
+    keep_sentences,
     unsupported_ban,
     unsupported_numbers,
     valid_indices,
+    value_numbers,
 )
 
 
@@ -19,10 +22,11 @@ def test_invented_numbers_are_reported_once() -> None:
     assert unsupported_numbers(answer, ["моментом 421 Н·м, через 2 минуты"]) == ("500",)
 
 
-def test_section_numbers_are_checked_whole() -> None:
-    answer = ["6.3.6 Проверить давление масла", "Пункт 6.3.7 и 2.1"]
+def test_section_and_page_references_are_not_values() -> None:
+    text = "6.3.6 Проверить давление (п. 2.8, с. 53, рис. 12) с 80 до 100 °C, пункт 4"
 
-    assert unsupported_numbers(answer, ["6.3.6 Проверить давление масла, раздел 2.1"]) == ("6.3.7",)
+    assert value_numbers(text) == ["80", "100"]
+    assert unsupported_numbers([text], ["нагреть до 80-100 °C"]) == ()
 
 
 def test_document_designations_are_not_values() -> None:
@@ -44,6 +48,28 @@ def test_ban_backed_by_a_prohibition_in_the_manual_is_supported() -> None:
 
 def test_ban_without_a_prohibition_in_the_sources_is_flagged() -> None:
     assert unsupported_ban(["Нельзя выпускать машину в рейс"], ["Проверить давление масла"])
+
+
+def test_prohibition_about_something_else_does_not_back_a_ban() -> None:
+    answer = ["Эксплуатация машины запрещена до ремонта"]
+    sources = ["Запрещается резкое изменение частоты вращения коленчатого вала"]
+
+    assert unsupported_ban(answer, sources) is True
+
+
+def test_operation_questions_are_recognised() -> None:
+    assert about_operation("Можно ли своим ходом перегнать машину на базу?")
+    assert about_operation("Можно выпускать в рейс?")
+    assert not about_operation("Какой момент затяжки крышек шатунов?")
+
+
+def test_sentences_are_filtered_and_lines_kept() -> None:
+    text = "1. Проверить давление 400 кПа. Затем прогреть.\n2. Заменить фильтр 999 раз."
+
+    assert keep_sentences(text, lambda s: "999" not in s and "400" not in s) == ("Затем прогреть.")
+    assert keep_sentences(text, lambda s: "999" not in s) == (
+        "1. Проверить давление 400 кПа. Затем прогреть."
+    )
 
 
 def test_recommendation_is_not_a_ban() -> None:

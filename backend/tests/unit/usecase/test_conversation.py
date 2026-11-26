@@ -59,6 +59,39 @@ def test_question_and_grounded_answer_are_saved_in_order() -> None:
     assert [c.pdf_page for c in reply.citations] == [43]
 
 
+def test_prompt_carries_check_history_but_not_other_checks_messages() -> None:
+    store = garage()
+    ids = count(1)
+    language = ScriptedLanguage([{"action": "search_manual", "query": "зазор"}, ANSWER])
+    use_case = AnswerMessage(
+        lambda: MemoryUnitOfWork(store),
+        Agent(language, "deepseek", search(store), ScriptedDiagnostics(VALVES)),
+        lambda: NOW,
+        lambda: f"n{next(ids)}",
+    )
+    earlier = MessageRecord(
+        id="old",
+        vehicle_id="B418HK98",
+        session_id="S-0008",
+        role="technician",
+        text="Старый вопрос про другую проверку",
+        diagnosis=None,
+        verdict=None,
+        answer=None,
+        citations=(),
+        tools=(),
+        mode=None,
+        created_at=NOW,
+    )
+    store.fleet.messages[earlier.id] = earlier
+
+    asyncio.run(use_case("B418HK98", "Какой зазор в клапанах?", "S-0009"))
+
+    prompt = language.requests[0].prompt
+    assert "ИСТОРИЯ ПРОВЕРОК МАШИНЫ" in prompt and "S-0008" in prompt
+    assert "Старый вопрос про другую проверку" not in prompt
+
+
 def test_question_about_another_vehicles_check_is_not_found() -> None:
     with pytest.raises(NotFound):
         ask(garage(), [], session="S-0003")

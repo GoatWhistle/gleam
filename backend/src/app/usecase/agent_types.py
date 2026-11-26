@@ -6,10 +6,12 @@ from app.domain.diagnosis import Diagnosis
 from app.domain.fleet import EngineFamily
 from app.usecase.dto import (
     AnswerRecord,
+    CheckView,
     CitationRecord,
     DiagnosisRecord,
     MessageRecord,
     PassageHit,
+    TicketRecord,
     ToolCallRecord,
     VehicleRecord,
     VerdictRecord,
@@ -28,6 +30,8 @@ class AgentContext:
     verdict: VerdictRecord | None
     history: tuple[MessageRecord, ...]
     checked_at: datetime | None = None
+    checks: tuple[CheckView, ...] = ()
+    tickets: tuple[TicketRecord, ...] = ()
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

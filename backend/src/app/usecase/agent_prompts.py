@@ -2,9 +2,11 @@ from collections.abc import Sequence
 
 from app.domain.inference import JsonSchema
 from app.usecase.dto import (
+    CheckView,
     DiagnosisRecord,
     MessageRecord,
     PassageHit,
+    TicketRecord,
     ToolCallRecord,
     VehicleRecord,
     VerdictRecord,
@@ -13,6 +15,7 @@ from app.usecase.dto import (
 SECTIONS = ("observations", "hypotheses", "checks", "repair", "limitations")
 HISTORY_LIMIT = 6
 HISTORY_CHARS = 400
+CHECKS_LIMIT = 5
 
 SYSTEM = """Ты — Gleam, помощник механика автопарка. Механик — специалист, решение о ремонте
 принимает он. Ты объясняешь результат акустической проверки двигателя и отвечаешь на вопросы
@@ -37,6 +40,8 @@ SYSTEM = """Ты — Gleam, помощник механика автопарка
 8. В hypotheses пиши только свои предположения о причинах и рисках: без чисел и без цитат
    руководства. Числа (нормативы, допуски, моменты затяжки, давления) и порядок работ пиши только
    в checks и repair, по фрагментам и со ссылкой на них.
+9. Учитывай историю проверок и заявки машины из блока ИСТОРИЯ ПРОВЕРОК: рост оценки, повторную
+   неисправность, уже отправленную заявку. Это данные о машине, а не руководство.
 
 Инструменты:
 - search_manual(query): найти фрагменты руководства этого двигателя. Пиши запрос словами
@@ -96,6 +101,31 @@ def render_diagnosis(record: DiagnosisRecord | None, verdict: VerdictRecord | No
         f"вердикт {verdict.outcome}, предупреждения {warnings}.\n"
         f"ДАННЫЕ, описание от модели диагностики: «{record.description}»"
     )
+
+
+def render_record(checks: Sequence[CheckView], tickets: Sequence[TicketRecord]) -> str:
+    lines = ["ИСТОРИЯ ПРОВЕРОК МАШИНЫ (ДАННЫЕ):"]
+    for view in checks[-CHECKS_LIMIT:]:
+        day = view.check.checked_at.date().isoformat()
+        record = view.diagnosis
+        if record is None:
+            lines.append(f"- {view.check.session_id}, {day}: результата нет")
+            continue
+        fault = f", {record.anomaly_type} {record.anomaly_title}" if record.anomaly_type else ""
+        lines.append(
+            f"- {view.check.session_id}, {day}: {record.status}{fault}, "
+            f"оценка {record.anomaly_score}, уверенность {record.confidence}, "
+            f"запись {record.signal_quality}"
+        )
+    lines.append("ЗАЯВКИ МАШИНЫ:")
+    lines.extend(
+        f"- {t.ticket_id}: проверка {t.session_id}, {t.anomaly_type}, приоритет {t.urgency}, "
+        f"{t.created_at.date().isoformat()}"
+        for t in tickets
+    )
+    if not tickets:
+        lines.append("- нет")
+    return "\n".join(lines)
 
 
 def render_passages(passages: Sequence[PassageHit]) -> str:

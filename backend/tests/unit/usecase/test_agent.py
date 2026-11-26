@@ -218,7 +218,7 @@ def test_fragment_numbers_become_document_pages() -> None:
         "Затянуть моментом 421-461 Н*м (п. 2.8, yamz-236m2-rk РК, с. 41). "
         "Повторить (yamz-236m2-rk РК, с. 41)."
     )
-    assert result.answer.unsupported_numbers == ("2.8",)
+    assert result.answer.unsupported_numbers == ()
 
 
 def test_ticket_tool_without_the_mechanics_request_is_rejected() -> None:
@@ -234,3 +234,69 @@ def test_ticket_tool_without_the_mechanics_request_is_rejected() -> None:
     assert result.ticket_requested is False
     assert result.tools[0].summary == "rejected: the mechanic did not ask for a ticket"
     assert result.citations[0].pdf_page == 41
+
+
+def test_refusal_is_not_accepted_before_searching() -> None:
+    result, _ = reply(
+        [answering([], insufficient=True, limitations="нет"), answering([1], checks="421-461 Н*м")]
+    )
+
+    assert result.tools[0].tool == "search_manual"
+    assert "Клапанный механизм" in result.tools[0].summary
+    assert result.answer.insufficient is False
+
+
+def test_unsourced_sentence_is_removed_and_explained() -> None:
+    result, _ = reply(
+        [
+            {"action": "search_manual", "query": "коренные подшипники"},
+            answering([1], checks="Затянуть моментом 421-461 Н*м. Зазор держать 999 мм."),
+        ]
+    )
+
+    assert "999" not in result.answer.checks
+    assert result.answer.unsupported_numbers == ("999",)
+    assert "убраны утверждения с числами" in result.answer.limitations
+
+
+def test_number_from_another_found_page_cites_that_page() -> None:
+    result, _ = reply(
+        [
+            {"action": "search_manual", "query": "коренные подшипники зазор клапанов"},
+            answering([1], checks="Момент 421-461 Н*м. Зазор 0,25-0,3 мм."),
+        ]
+    )
+
+    assert result.answer.unsupported_numbers == ()
+    assert {c.pdf_page for c in result.citations} >= {41, 43}
+
+
+def test_hypothesis_sentences_with_numbers_are_removed() -> None:
+    result, _ = reply(
+        [
+            {"action": "search_manual", "query": "коренные подшипники"},
+            answering(
+                [1],
+                hypotheses="Возможно, ослаб болт. Момент мог упасть ниже 421 Н*м.",
+                checks="Затянуть моментом 421-461 Н*м",
+            ),
+        ]
+    )
+
+    assert result.answer.hypotheses == "Возможно, ослаб болт."
+
+
+def test_driving_question_searches_for_a_manual_prohibition() -> None:
+    result, _ = reply(
+        [answering([], insufficient=True), answering([], insufficient=True)],
+        question="Можно ли своим ходом перегнать машину на базу?",
+    )
+
+    assert "эксплуатация" in result.tools[0].summary
+
+
+def test_ticket_request_without_a_language_model_is_handed_back() -> None:
+    result, _ = reply(None, question="Оформи заявку на дефектовку")
+
+    assert result.ticket_requested is True
+    assert result.mode == "none"
