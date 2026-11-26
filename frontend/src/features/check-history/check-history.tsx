@@ -9,7 +9,7 @@ import {
   useVehicle,
 } from "@/entities/vehicle"
 import { useFormatters, useTranslation } from "@/shared/i18n"
-import { Card, LineChart, StatusBadge } from "@/shared/ui"
+import { Card, Icon, LineChart, StatusBadge } from "@/shared/ui"
 import styles from "./check-history.module.css"
 import { scoreTrend, TREND_ICON, TREND_LABEL, TREND_TONE } from "./check-trend"
 import { VehicleTickets } from "./vehicle-tickets/vehicle-tickets"
@@ -61,7 +61,9 @@ export function CheckHistory({ vehicleId }: CheckHistoryProps) {
                 className={styles.check}
               >
                 <span className={styles.when}>
-                  <time dateTime={check.checked_at}>{format.dateTime(check.checked_at)}</time>
+                  <time dateTime={check.checked_at} className={styles.date}>
+                    {format.dateTime(check.checked_at)}
+                  </time>
                   <span className={styles.session}>{check.session_id}</span>
                 </span>
                 <span className={styles.state}>
@@ -76,7 +78,8 @@ export function CheckHistory({ vehicleId }: CheckHistoryProps) {
                     <span className={styles.quality}>{t(QUALITY_LABEL[check.signal_quality])}</span>
                   )}
                 </span>
-                <span className={styles.open}>{t("history:timeline.open")}</span>
+                <span className="visually-hidden">{t("history:timeline.open")}</span>
+                <Icon name="chevron" size="sm" className={styles.chevron} />
               </Link>
             </li>
           ))}

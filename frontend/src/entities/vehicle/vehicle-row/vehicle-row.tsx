@@ -56,7 +56,7 @@ export function VehicleRow({ vehicle, selected = false, to, status, details }: V
         <VehicleIcon vehicleType={vehicle.vehicle_type} />
       </span>
       <span className={styles.identity}>
-        <strong>
+        <strong className={styles.name}>
           <DataText tagged={false}>{vehicleName(vehicle)}</DataText>
         </strong>
         <span className={styles.registration}>

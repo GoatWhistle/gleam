@@ -33,7 +33,8 @@
   min-inline-size: 0;
 }
 
-.identity strong {
+.name {
+  composes: listTitle from "../../../shared/styles/compose.module.css";
   font-size: var(--font-size-body);
   font-weight: var(--weight-semibold);
 }
@@ -99,19 +100,8 @@
 }
 
 .arrow {
+  composes: listChevron from "../../../shared/styles/compose.module.css";
   grid-area: arrow;
-  color: var(--text-muted);
-  transition: transform var(--dur-fast) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .row:hover {
-    background-color: var(--surface-hover);
-  }
-
-  .row:hover .arrow {
-    transform: translateX(var(--shift-anchor));
-  }
 }
 
 @container vehicle-list (min-width: 48rem) {
