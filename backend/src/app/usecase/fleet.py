@@ -1,0 +1,117 @@
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime
+
+from app.domain.diagnosis import Diagnosis
+from app.domain.errors import NotFound
+from app.domain.fleet import engine_family
+from app.usecase.dto import CheckView, DiagnosisRecord, RegistryVehicle, VehicleRecord
+from app.usecase.interface import DiagnosticsService, FleetRegistry, UnitOfWorkFactory
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class VehicleOverview:
+    vehicle: VehicleRecord
+    latest: CheckView | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class VehicleDetails:
+    vehicle: VehicleRecord
+    checks: tuple[CheckView, ...]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SeedReport:
+    vehicles: int
+    checks: int
+    diagnoses: int
+
+
+class ListVehicles:
+    def __init__(self, uow: UnitOfWorkFactory) -> None:
+        self._uow = uow
+
+    async def __call__(self) -> list[VehicleOverview]:
+        async with self._uow() as uow:
+            vehicles = await uow.fleet.list_vehicles()
+            checks = await uow.fleet.list_checks([v.vehicle_id for v in vehicles])
+        latest: dict[str, CheckView] = {}
+        for view in checks:
+            latest[view.check.vehicle_id] = view
+        return [VehicleOverview(vehicle=v, latest=latest.get(v.vehicle_id)) for v in vehicles]
+
+
+class GetVehicle:
+    def __init__(self, uow: UnitOfWorkFactory) -> None:
+        self._uow = uow
+
+    async def __call__(self, vehicle_id: str) -> VehicleDetails:
+        async with self._uow() as uow:
+            vehicle = await uow.fleet.get_vehicle(vehicle_id)
+            if vehicle is None:
+                raise NotFound(f"Vehicle {vehicle_id} not found")
+            checks = await uow.fleet.list_checks([vehicle_id])
+        return VehicleDetails(vehicle=vehicle, checks=tuple(checks))
+
+
+class SeedFleet:
+    def __init__(
+        self,
+        uow: UnitOfWorkFactory,
+        registry: FleetRegistry,
+        diagnostics: DiagnosticsService,
+        clock: Callable[[], datetime],
+    ) -> None:
+        self._uow = uow
+        self._registry = registry
+        self._diagnostics = diagnostics
+        self._clock = clock
+
+    async def __call__(self) -> SeedReport:
+        snapshot = await self._registry.load()
+        vehicles = [_vehicle_record(item) for item in snapshot.vehicles]
+        async with self._uow() as uow:
+            await uow.fleet.save_fault_types(snapshot.fault_types)
+            await uow.fleet.save_vehicles(vehicles)
+            await uow.fleet.save_checks(snapshot.checks)
+            await uow.commit()
+        records = []
+        for check in snapshot.checks:
+            diagnosis = await self._diagnostics.diagnose(check.vehicle_id, check.session_id)
+            records.append(diagnosis_record(diagnosis, self._clock()))
+        async with self._uow() as uow:
+            for record in records:
+                await uow.fleet.save_diagnosis(record)
+            await uow.commit()
+        return SeedReport(
+            vehicles=len(vehicles), checks=len(snapshot.checks), diagnoses=len(records)
+        )
+
+
+def diagnosis_record(diagnosis: Diagnosis, fetched_at: datetime) -> DiagnosisRecord:
+    return DiagnosisRecord(
+        session_id=diagnosis.session_id,
+        status=diagnosis.status.value,
+        anomaly_type=diagnosis.anomaly_type,
+        anomaly_title=diagnosis.anomaly_title,
+        anomaly_score=diagnosis.anomaly_score,
+        confidence=diagnosis.confidence,
+        signal_quality=diagnosis.signal_quality.value,
+        description=diagnosis.description,
+        model_version=diagnosis.model_version,
+        fetched_at=fetched_at,
+    )
+
+
+def _vehicle_record(item: RegistryVehicle) -> VehicleRecord:
+    return VehicleRecord(
+        vehicle_id=item.vehicle_id,
+        garage_no=item.garage_no,
+        make=item.make,
+        model=item.model,
+        vehicle_type=item.vehicle_type,
+        engine_model=item.engine_model,
+        engine_family=engine_family(item.engine_model).value,
+        fuel=item.fuel,
+    )

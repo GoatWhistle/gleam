@@ -36,3 +36,18 @@ class UnknownEngine(DomainError):
 class InvalidDiagnosis(DomainError):
     code = "invalid_diagnosis"
     message = "Diagnosis does not match the diagnostics contract"
+
+
+class NotFound(DomainError):
+    code = "not_found"
+    message = "Not found"
+
+
+class ServiceUnavailable(DomainError):
+    code = "service_unavailable"
+    message = "External service unavailable"
+
+
+class DiagnosticsUnavailable(ServiceUnavailable):
+    code = "diagnostics_unavailable"
+    message = "Diagnostics service unavailable"

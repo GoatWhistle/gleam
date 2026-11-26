@@ -1,8 +1,17 @@
-from collections.abc import Sequence
-from typing import Protocol
+from collections.abc import Callable, Sequence
+from typing import Protocol, Self
 
 from app.domain.decision import Decision, DecisionRequest
+from app.domain.diagnosis import Diagnosis
 from app.domain.inference import Completion, StructuredRequest, Vector
+from app.usecase.dto import (
+    CheckRecord,
+    CheckView,
+    DiagnosisRecord,
+    FaultTypeRecord,
+    FleetSnapshot,
+    VehicleRecord,
+)
 
 type LogValue = str | int | float | bool | None
 
@@ -31,5 +40,45 @@ class Embeddings(Protocol):
 
 class DecisionModel(Protocol):
     async def decide(self, request: DecisionRequest) -> Decision: ...
+
+    async def aclose(self) -> None: ...
+
+
+class FleetRepository(Protocol):
+    async def save_fault_types(self, items: Sequence[FaultTypeRecord]) -> None: ...
+
+    async def save_vehicles(self, items: Sequence[VehicleRecord]) -> None: ...
+
+    async def save_checks(self, items: Sequence[CheckRecord]) -> None: ...
+
+    async def save_diagnosis(self, item: DiagnosisRecord) -> None: ...
+
+    async def list_vehicles(self) -> list[VehicleRecord]: ...
+
+    async def get_vehicle(self, vehicle_id: str) -> VehicleRecord | None: ...
+
+    async def list_checks(self, vehicle_ids: Sequence[str]) -> list[CheckView]: ...
+
+
+class UnitOfWork(Protocol):
+    @property
+    def fleet(self) -> FleetRepository: ...
+
+    async def __aenter__(self) -> Self: ...
+
+    async def __aexit__(self, *exc: object) -> None: ...
+
+    async def commit(self) -> None: ...
+
+
+type UnitOfWorkFactory = Callable[[], UnitOfWork]
+
+
+class FleetRegistry(Protocol):
+    async def load(self) -> FleetSnapshot: ...
+
+
+class DiagnosticsService(Protocol):
+    async def diagnose(self, vehicle_id: str, session_id: str) -> Diagnosis: ...
 
     async def aclose(self) -> None: ...
