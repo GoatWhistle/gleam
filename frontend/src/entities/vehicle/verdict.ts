@@ -65,6 +65,7 @@ export function verdictMessage(
 }
 
 export function explanationOf(messages: readonly Message[], verdict: Message): Message | undefined {
+  if (verdict.answer !== null) return verdict
   const start = messages.indexOf(verdict)
   return messages
     .slice(start + 1)

@@ -64,6 +64,13 @@ function VerdictItem({ message, vehicle, actions, fresh }: MessageItemProps) {
 
 export function MessageItem(props: MessageItemProps) {
   const { message, vehicle, fresh } = props
+  if (message.diagnosis !== null && message.answer !== null)
+    return (
+      <>
+        <VerdictItem {...props} />
+        <AgentAnswer message={message} vehicle={vehicle} fresh={fresh} />
+      </>
+    )
   if (message.diagnosis !== null) return <VerdictItem {...props} />
   if (message.answer !== null)
     return <AgentAnswer message={message} vehicle={vehicle} fresh={fresh} />
