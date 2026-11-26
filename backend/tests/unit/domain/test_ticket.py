@@ -4,6 +4,7 @@ from app.domain.ticket import (
     Refusal,
     Urgency,
     UrgencyReason,
+    asks_for_ticket,
     decide_urgency,
     needs_acknowledgement,
     refusal,
@@ -126,3 +127,18 @@ def test_drafts_with_warnings_need_acknowledgement() -> None:
     assert needs_acknowledgement(["routine_fault", "noisy_recording"])
     assert needs_acknowledgement(["low_confidence"])
     assert not needs_acknowledgement(["failure_risk", "rising_score"])
+
+
+@pytest.mark.parametrize(
+    ("text", "asks"),
+    [
+        ("Создай заявку на дефектовку", True),
+        ("Оформи заявку", True),
+        ("нужна заявка в ТОиР", True),
+        ("Можно ли своим ходом перегнать машину на базу?", False),
+        ("Что такое заявка на дефектовку?", False),
+        ("Сделай дефектовку", False),
+    ],
+)
+def test_only_an_explicit_request_creates_a_ticket(text: str, asks: bool) -> None:
+    assert asks_for_ticket(text) is asks

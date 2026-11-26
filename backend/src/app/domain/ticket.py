@@ -1,3 +1,4 @@
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import IntEnum, StrEnum
@@ -89,3 +90,14 @@ WARNING_REASONS = frozenset(
 
 def needs_acknowledgement(urgency_reasons: Sequence[str]) -> bool:
     return any(reason in WARNING_REASONS for reason in urgency_reasons)
+
+
+TICKET_WORD = re.compile(r"(?<![а-яё])заявк", re.IGNORECASE)
+REQUEST_WORD = re.compile(
+    r"(?<![а-яё])(?:созда|оформ|сдела|отправ|подготов|составь|составить|заведи|завести|нужн)",
+    re.IGNORECASE,
+)
+
+
+def asks_for_ticket(text: str) -> bool:
+    return TICKET_WORD.search(text) is not None and REQUEST_WORD.search(text) is not None

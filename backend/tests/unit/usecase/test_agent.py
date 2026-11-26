@@ -133,7 +133,7 @@ def test_unavailable_diagnostics_is_reported_as_a_tool_result() -> None:
 
 
 def test_ticket_request_is_handed_back() -> None:
-    result, _ = reply([{"action": "create_ticket_draft"}], question="Создай заявку")
+    result, _ = reply([{"action": "create_ticket_draft"}], question="Создай заявку на дефектовку")
 
     assert result.ticket_requested is True
     assert [t.tool for t in result.tools] == ["create_ticket_draft"]
@@ -219,3 +219,18 @@ def test_fragment_numbers_become_document_pages() -> None:
         "Повторить (yamz-236m2-rk РК, с. 41)."
     )
     assert result.answer.unsupported_numbers == ("2.8",)
+
+
+def test_ticket_tool_without_the_mechanics_request_is_rejected() -> None:
+    result, _ = reply(
+        [
+            {"action": "create_ticket_draft"},
+            {"action": "search_manual", "query": "коренные подшипники"},
+            answering([1], checks="421-461 Н*м"),
+        ],
+        question="Можно ли своим ходом перегнать машину на базу?",
+    )
+
+    assert result.ticket_requested is False
+    assert result.tools[0].summary == "rejected: the mechanic did not ask for a ticket"
+    assert result.citations[0].pdf_page == 41

@@ -13,6 +13,7 @@ from app.domain.diagnosis import Diagnosis
 from app.domain.errors import ModelFailure, ServiceUnavailable
 from app.domain.inference import StructuredRequest
 from app.domain.manual import SearchMode
+from app.domain.ticket import asks_for_ticket
 from app.domain.verdict import verdict_for
 from app.usecase.agent_prompts import (
     ACTION_SCHEMA,
@@ -85,6 +86,12 @@ class Agent:
                 elif action == "get_diagnosis":
                     await self._diagnose(context, str(output.get("session_id") or ""), run)
                 elif action == "create_ticket_draft":
+                    if not asks_for_ticket(question):
+                        rejected = "rejected: the mechanic did not ask for a ticket"
+                        run.tools.append(
+                            ToolCallRecord(tool="create_ticket_draft", summary=rejected)
+                        )
+                        continue
                     run.tools.append(ToolCallRecord(tool="create_ticket_draft", summary="draft"))
                     return self._reply(empty_answer(insufficient=False), [], run, ticket=True)
                 elif action == "answer":
