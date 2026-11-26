@@ -96,6 +96,7 @@ class AnswerRecord:
     repair: str
     limitations: str
     unsupported_numbers: tuple[str, ...]
+    unsupported_ban: bool = False
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

@@ -75,6 +75,7 @@ class Answer(BaseModel):
     repair: str
     limitations: str
     unsupported_numbers: list[str]
+    unsupported_ban: bool
 
 
 class TicketOutcome(BaseModel):
@@ -189,6 +190,7 @@ def message_out(message: MessageRecord, checked_at: datetime | None = None) -> M
                 "repair": message.answer.repair,
                 "limitations": message.answer.limitations,
                 "unsupported_numbers": list(message.answer.unsupported_numbers),
+                "unsupported_ban": message.answer.unsupported_ban,
             },
             "citations": [
                 {

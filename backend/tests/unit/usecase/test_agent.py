@@ -173,3 +173,15 @@ def test_explanation_without_instruction_skips_the_model() -> None:
     assert result.answer.no_instruction is True
     assert result.answer.insufficient is True
     assert language.requests == []
+
+
+def test_ban_without_a_manual_prohibition_is_flagged() -> None:
+    result, language = reply(
+        [
+            {"action": "search_manual", "query": "давление масла"},
+            answering([3], repair="Нельзя выпускать машину в рейс до замены манометра"),
+        ]
+    )
+
+    assert result.answer.unsupported_ban is True
+    assert language is not None and "прямо сказано" in language.requests[0].system

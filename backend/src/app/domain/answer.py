@@ -2,6 +2,11 @@ import re
 from collections.abc import Iterable
 
 NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
+BAN = re.compile(
+    r"запрещ|не допускается|нельзя (?:выпускать|эксплуатировать|ехать|двигаться)|не выпускать",
+    re.IGNORECASE,
+)
+PROHIBITION = re.compile(r"запрещ|не допускается", re.IGNORECASE)
 
 
 def unsupported_numbers(answer: Iterable[str], sources: Iterable[str]) -> tuple[str, ...]:
@@ -21,3 +26,9 @@ def valid_indices(requested: Iterable[object], available: int) -> list[int]:
         if 1 <= item <= available and item not in chosen:
             chosen.append(item)
     return chosen
+
+
+def unsupported_ban(answer: Iterable[str], sources: Iterable[str]) -> bool:
+    if not BAN.search(" ".join(answer)):
+        return False
+    return not any(PROHIBITION.search(source) for source in sources)

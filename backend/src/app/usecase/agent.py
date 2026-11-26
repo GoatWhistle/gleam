@@ -2,7 +2,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
-from app.domain.answer import unsupported_numbers, valid_indices
+from app.domain.answer import unsupported_ban, unsupported_numbers, valid_indices
 from app.domain.diagnosis import Diagnosis
 from app.domain.errors import ModelFailure, ServiceUnavailable
 from app.domain.inference import StructuredRequest
@@ -172,11 +172,12 @@ class Agent:
         if insufficient:
             sections = {name: "" for name in SECTIONS} | {"limitations": sections["limitations"]}
             cited = []
-        numbers = unsupported_numbers(sections.values(), [p.text for p in cited])
+        sources = [p.text for p in cited]
         answer = AnswerRecord(
             insufficient=insufficient,
             no_instruction=False,
-            unsupported_numbers=numbers,
+            unsupported_numbers=unsupported_numbers(sections.values(), sources),
+            unsupported_ban=unsupported_ban(sections.values(), sources),
             **sections,
         )
         return self._reply(answer, cited, run)

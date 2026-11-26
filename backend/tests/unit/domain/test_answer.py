@@ -1,4 +1,4 @@
-from app.domain.answer import unsupported_numbers, valid_indices
+from app.domain.answer import unsupported_ban, unsupported_numbers, valid_indices
 
 
 def test_numbers_from_the_sources_are_supported() -> None:
@@ -16,3 +16,18 @@ def test_invented_numbers_are_reported_once() -> None:
 
 def test_only_existing_passage_numbers_are_kept_in_order() -> None:
     assert valid_indices([3, 1, 3, 0, 9, True, "2", 2], available=3) == [3, 1, 2]
+
+
+def test_ban_backed_by_a_prohibition_in_the_manual_is_supported() -> None:
+    answer = ["Эксплуатация без термостата запрещена"]
+    sources = ["Внимание! Запрещается эксплуатация двигателя без термостата"]
+
+    assert unsupported_ban(answer, sources) is False
+
+
+def test_ban_without_a_prohibition_in_the_sources_is_flagged() -> None:
+    assert unsupported_ban(["Нельзя выпускать машину в рейс"], ["Проверить давление масла"])
+
+
+def test_recommendation_is_not_a_ban() -> None:
+    assert unsupported_ban(["Рекомендую дефектовку до выпуска"], ["Проверить"]) is False
