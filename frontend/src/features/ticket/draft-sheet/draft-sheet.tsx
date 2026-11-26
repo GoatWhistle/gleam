@@ -9,7 +9,7 @@ import {
   type VehicleDetail,
 } from "@/entities/vehicle"
 import { useTranslation } from "@/shared/i18n"
-import { Banner, Checkbox, DataText } from "@/shared/ui"
+import { Banner, Checkbox, DataTag, DataText } from "@/shared/ui"
 import { UrgencyChoice } from "../urgency-choice/urgency-choice"
 import type { TicketFlow } from "../use-ticket-flow"
 import styles from "./draft-sheet.module.css"
@@ -61,7 +61,10 @@ export function DraftSheet({ draft, vehicle, flow }: DraftSheetProps) {
         )}
       </section>
       <section className={styles.block}>
-        <p className={styles.label}>{t("ticket:operations")}</p>
+        <p className={styles.label}>
+          {t("ticket:operations")}
+          <DataTag />
+        </p>
         <DataText as="div" tagged={false}>
           <ol className={styles.operations}>
             {draft.operations.map((operation, index) => (
@@ -71,7 +74,10 @@ export function DraftSheet({ draft, vehicle, flow }: DraftSheetProps) {
         </DataText>
       </section>
       <section className={styles.block}>
-        <p className={styles.label}>{t("ticket:parts")}</p>
+        <p className={styles.label}>
+          {t("ticket:parts")}
+          {draft.spare_parts.length === 0 ? null : <DataTag />}
+        </p>
         {draft.spare_parts.length === 0 ? (
           <p className={styles.meaning}>{t("ticket:noParts")}</p>
         ) : (

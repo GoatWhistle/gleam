@@ -7,7 +7,7 @@ import {
   type VehicleDetail,
 } from "@/entities/vehicle"
 import { useTranslation } from "@/shared/i18n"
-import { Button, ButtonLink } from "@/shared/ui"
+import { Button, ButtonLink, DataText } from "@/shared/ui"
 import { AgentAnswer } from "../agent-answer/agent-answer"
 import { MessageShell } from "../message-shell/message-shell"
 import type { ChatActions } from "../use-chat-actions"
@@ -76,7 +76,9 @@ export function MessageItem(props: MessageItemProps) {
     return <AgentAnswer message={message} vehicle={vehicle} fresh={fresh} />
   return (
     <MessageShell author={message.role} time={message.created_at} fresh={fresh}>
-      <p className={styles.text}>{message.text}</p>
+      <DataText as="p" className={styles.text}>
+        {message.text}
+      </DataText>
     </MessageShell>
   )
 }

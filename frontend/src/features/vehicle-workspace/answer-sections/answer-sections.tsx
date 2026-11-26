@@ -1,7 +1,7 @@
 import { CitationChip, type SourceRef } from "@/entities/manual"
 import type { Answer, Citation } from "@/entities/vehicle"
 import { type MessageKey, useTranslation } from "@/shared/i18n"
-import { DataText, Icon, type IconName } from "@/shared/ui"
+import { DataTag, DataText, Icon, type IconName } from "@/shared/ui"
 import { AnswerText } from "../answer-text/answer-text"
 import styles from "./answer-sections.module.css"
 
@@ -73,6 +73,7 @@ export function AnswerSections({ answer, citations, onOpen }: AnswerSectionsProp
           <p className={styles.label}>
             <Icon name={ICON[section]} size="sm" />
             {t(LABEL[section])}
+            {section === "sources" && !quotes ? null : <DataTag />}
           </p>
           {NOTE[section] === undefined ? null : <p className={styles.note}>{t(NOTE[section])}</p>}
           {section === "sources" ? (

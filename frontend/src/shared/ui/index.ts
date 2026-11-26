@@ -1,3 +1,4 @@
+export { DataTag } from "./data-display/data-tag/data-tag"
 export { DataText, type DataTextProps } from "./data-display/data-text/data-text"
 export {
   type ChartPoint,
