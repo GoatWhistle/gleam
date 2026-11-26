@@ -11,6 +11,8 @@ from psycopg_pool import AsyncConnectionPool
 from app.adapter.decision.lexical import LexicalDecisionModel
 from app.adapter.decision.system_one import SystemOneModel
 from app.adapter.diagnostics.neurodvs_http import NeurodvsDiagnostics
+from app.adapter.llm.deepseek import DeepSeekModel
+from app.adapter.llm.ollama import OllamaChatModel
 from app.adapter.log.stdlib import StdlibLogger
 from app.controller.errors import ErrorHandlers
 from app.controller.router import api_router_v1
@@ -33,6 +35,8 @@ class Providers:
     async def aclose(self) -> None:
         await self.decision.aclose()
         await self.diagnostics.aclose()
+        if isinstance(self.language, DeepSeekModel | OllamaChatModel):
+            await self.language.aclose()
         await self.pool.close()
 
 
@@ -64,6 +68,14 @@ def build_language_model(settings: Settings) -> LanguageModel | None:
             except ModuleNotFoundError as exc:
                 raise _missing_llm_group(settings, exc) from exc
             return CodexAgentModel()
+        case LanguageProvider.DEEPSEEK:
+            if not settings.deepseek_api_key:
+                raise ConfigError("LANGUAGE_MODEL=deepseek needs DEEPSEEK_API_KEY in .env")
+            return DeepSeekModel(
+                settings.deepseek_api_key, settings.deepseek_model, settings.deepseek_url
+            )
+        case LanguageProvider.OLLAMA:
+            return OllamaChatModel(settings.ollama_url, settings.ollama_chat_model)
 
 
 def _missing_llm_group(settings: Settings, exc: ModuleNotFoundError) -> ConfigError:

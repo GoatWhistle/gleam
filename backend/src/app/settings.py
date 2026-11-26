@@ -11,6 +11,9 @@ FAULT_TYPES_PATH = "../external/neurodvs-mock/data/fault_types.json"
 MANUALS_DIR = "../data/manuals"
 OLLAMA_URL = "http://127.0.0.1:11434"
 EMBEDDING_MODEL = "bge-m3"
+DEEPSEEK_URL = "https://api.deepseek.com"
+DEEPSEEK_MODEL = "deepseek-chat"
+OLLAMA_CHAT_MODEL = "qwen2.5:7b-instruct"
 
 
 class DecisionProvider(StrEnum):
@@ -22,6 +25,8 @@ class LanguageProvider(StrEnum):
     NONE = "none"
     CLAUDE = "claude"
     CODEX = "codex"
+    DEEPSEEK = "deepseek"
+    OLLAMA = "ollama"
 
 
 class ConfigError(Exception):
@@ -43,6 +48,10 @@ class Settings:
     manuals_dir: str = MANUALS_DIR
     ollama_url: str = OLLAMA_URL
     embedding_model: str = EMBEDDING_MODEL
+    deepseek_api_key: str | None = None
+    deepseek_url: str = DEEPSEEK_URL
+    deepseek_model: str = DEEPSEEK_MODEL
+    ollama_chat_model: str = OLLAMA_CHAT_MODEL
 
 
 def load_settings(env: Mapping[str, str]) -> Settings:
@@ -62,6 +71,10 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         manuals_dir=env.get("MANUALS_DIR") or MANUALS_DIR,
         ollama_url=env.get("OLLAMA_URL") or OLLAMA_URL,
         embedding_model=env.get("EMBEDDING_MODEL") or EMBEDDING_MODEL,
+        deepseek_api_key=env.get("DEEPSEEK_API_KEY") or None,
+        deepseek_url=env.get("DEEPSEEK_URL") or DEEPSEEK_URL,
+        deepseek_model=env.get("DEEPSEEK_MODEL") or DEEPSEEK_MODEL,
+        ollama_chat_model=env.get("OLLAMA_CHAT_MODEL") or OLLAMA_CHAT_MODEL,
     )
 
 
