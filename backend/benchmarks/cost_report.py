@@ -55,6 +55,7 @@ class Step:
     input_tokens: int = 0
     output_tokens: int = 0
     seconds: float = 0.0
+    failures: int = 0
 
 
 class RecordingLanguage:
@@ -63,8 +64,12 @@ class RecordingLanguage:
         self.steps: dict[str, Step] = defaultdict(Step)
 
     async def complete(self, request: StructuredRequest) -> Completion:
-        completion = await self._inner.complete(request)
         step = self.steps[_label(request)]
+        try:
+            completion = await self._inner.complete(request)
+        except Exception:
+            step.failures += 1
+            raise
         step.calls += 1
         step.input_tokens += completion.usage.input_tokens or 0
         step.output_tokens += completion.usage.output_tokens or 0
@@ -98,12 +103,14 @@ def _label(request: StructuredRequest) -> str:
     return "final_answer"
 
 
-def _snapshot(language: RecordingLanguage, embeddings: OllamaEmbeddings) -> dict[str, Step]:
+def _snapshot(
+    language: RecordingLanguage, embeddings: RecordingEmbeddings, raw: OllamaEmbeddings
+) -> dict[str, Step]:
     copy = {
-        name: Step(s.calls, s.input_tokens, s.output_tokens, s.seconds)
+        name: Step(s.calls, s.input_tokens, s.output_tokens, s.seconds, s.failures)
         for name, s in language.steps.items()
     }
-    copy["query_embedding"] = Step(0, embeddings.prompt_tokens, 0, 0.0)
+    copy["query_embedding"] = Step(embeddings.calls, raw.prompt_tokens, 0, 0.0)
     return copy
 
 
@@ -116,16 +123,29 @@ def _delta(after: dict[str, Step], before: dict[str, Step]) -> dict[str, Step]:
             step.input_tokens - old.input_tokens,
             step.output_tokens - old.output_tokens,
             step.seconds - old.seconds,
+            step.failures - old.failures,
         )
-    return {name: step for name, step in result.items() if step.input_tokens or step.calls}
+    return {
+        name: step
+        for name, step in result.items()
+        if step.input_tokens or step.calls or step.failures
+    }
 
 
-def _cost(steps: dict[str, Step], peak: bool) -> float:
+def _cost(runs: list[dict[str, Step]], peak: bool) -> float:
     rate_in = INPUT_PEAK if peak else INPUT_OFF_PEAK
     rate_out = OUTPUT_PEAK if peak else OUTPUT_OFF_PEAK
-    tokens_in = sum(s.input_tokens for name, s in steps.items() if name != "query_embedding")
-    tokens_out = sum(s.output_tokens for s in steps.values())
-    return (tokens_in * rate_in + tokens_out * rate_out) / 1_000_000
+    total = 0.0
+    for name in {name for run in runs for name in run} - {"query_embedding"}:
+        steps = [run.get(name, Step()) for run in runs]
+        calls = sum(s.calls for s in steps)
+        if calls == 0:
+            continue
+        attempts = sum(s.calls + s.failures for s in steps) / len(runs)
+        tokens_in = sum(s.input_tokens for s in steps) / calls
+        tokens_out = sum(s.output_tokens for s in steps) / calls
+        total += attempts * (tokens_in * rate_in + tokens_out * rate_out)
+    return total / 1_000_000
 
 
 def _mean(runs: list[dict[str, Step]]) -> dict[str, dict[str, float]]:
@@ -136,6 +156,7 @@ def _mean(runs: list[dict[str, Step]]) -> dict[str, dict[str, float]]:
             "input_tokens": sum(r.get(name, Step()).input_tokens for r in runs) / len(runs),
             "output_tokens": sum(r.get(name, Step()).output_tokens for r in runs) / len(runs),
             "seconds": sum(r.get(name, Step()).seconds for r in runs) / len(runs),
+            "failures": sum(r.get(name, Step()).failures for r in runs) / len(runs),
         }
         for name in names
     }
@@ -175,15 +196,15 @@ async def measure() -> dict[str, object]:
     scenarios, questions = [], []
     try:
         for vehicle, session in DIAGNOSES:
-            before = _snapshot(language, raw_embeddings)
+            before = _snapshot(language, embeddings, raw_embeddings)
             await run_diagnosis(vehicle, session)
             await explain(vehicle, session)
             await drafts(vehicle, session)
-            scenarios.append(_delta(_snapshot(language, raw_embeddings), before))
+            scenarios.append(_delta(_snapshot(language, embeddings, raw_embeddings), before))
         for vehicle, session, text in QUESTIONS:
-            before = _snapshot(language, raw_embeddings)
+            before = _snapshot(language, embeddings, raw_embeddings)
             await answer(vehicle, text, session)
-            questions.append(_delta(_snapshot(language, raw_embeddings), before))
+            questions.append(_delta(_snapshot(language, embeddings, raw_embeddings), before))
     finally:
         await embeddings.aclose()
         await diagnostics.aclose()
@@ -194,15 +215,17 @@ async def measure() -> dict[str, object]:
 def _report(
     scenarios: list[dict[str, Step]], questions: list[dict[str, Step]], model: str
 ) -> dict[str, object]:
-    scenario_peak = sum(_cost(s, True) for s in scenarios) / len(scenarios)
-    scenario_off = sum(_cost(s, False) for s in scenarios) / len(scenarios)
-    question_peak = sum(_cost(q, True) for q in questions) / len(questions)
-    question_off = sum(_cost(q, False) for q in questions) / len(questions)
+    scenario_peak = _cost(scenarios, True)
+    scenario_off = _cost(scenarios, False)
+    question_peak = _cost(questions, True)
+    question_off = _cost(questions, False)
     checks = VEHICLES * CHECKS_PER_VEHICLE_PER_MONTH
     per_check_peak = ANOMALY_SHARE * scenario_peak + QUESTIONS_PER_CHECK * question_peak
     per_check_off = ANOMALY_SHARE * scenario_off + QUESTIONS_PER_CHECK * question_off
     return {
-        "method": "Токены измерены на локальной модели Ollama и умножены на цены DeepSeek",
+        "method": "Токены измерены на локальной модели Ollama и умножены на цены DeepSeek. "
+        "Шаг стоит как среднее число токенов успешного вызова, умноженное на число попыток: "
+        "неудачный вызов локальной модели считается так, будто API ответил",
         "token_model": model,
         "prices": {
             "source": PRICE_SOURCE,

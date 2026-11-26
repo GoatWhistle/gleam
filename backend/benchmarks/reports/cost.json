@@ -1,0 +1,92 @@
+{
+ "method": "Токены измерены на локальной модели Ollama и умножены на цены DeepSeek. Шаг стоит как среднее число токенов успешного вызова, умноженное на число попыток: неудачный вызов локальной модели считается так, будто API ответил",
+ "token_model": "qwen2.5:7b-instruct",
+ "prices": {
+  "source": "https://api-docs.deepseek.com/quick_start/pricing",
+  "read_on": "2026-11-26",
+  "model": "deepseek-flash (DeepSeek-V4.1-Flash-1017)",
+  "usd_per_1m_input_cache_miss": {
+   "peak": 0.3,
+   "off_peak": 0.15
+  },
+  "usd_per_1m_output": {
+   "peak": 1.2,
+   "off_peak": 0.6
+  }
+ },
+ "scenario": {
+  "definition": "Получение результата диагностики с объяснением по руководству и черновик заявки на дефектовку",
+  "sample": [
+   "B418HK98/S-0009",
+   "E549YT198/S-0011",
+   "O819CY198/S-0099"
+  ],
+  "steps": {
+   "query_embedding": {
+    "calls": 2.0,
+    "input_tokens": 53.333333333333336,
+    "output_tokens": 0.0,
+    "seconds": 0.0,
+    "failures": 0.0
+   },
+   "ticket_draft": {
+    "calls": 1.0,
+    "input_tokens": 2848.0,
+    "output_tokens": 312.0,
+    "seconds": 57.669666666666664,
+    "failures": 0.0
+   },
+   "verdict_explanation": {
+    "calls": 1.0,
+    "input_tokens": 3022.0,
+    "output_tokens": 309.3333333333333,
+    "seconds": 98.40233333333333,
+    "failures": 0.0
+   }
+  },
+  "usd_peak": 0.002507,
+  "usd_off_peak": 0.001253
+ },
+ "question": {
+  "sample": [
+   "Какой момент затяжки болтов крепления крышек коренных подшипников?",
+   "Какой момент затяжки гаек крепления крышек шатунов?",
+   "При каком давлении загорается сигнализатор аварийного давления масла?"
+  ],
+  "steps": {
+   "query_embedding": {
+    "calls": 0.6666666666666666,
+    "input_tokens": 10.0,
+    "output_tokens": 0.0,
+    "seconds": 0.0,
+    "failures": 0.0
+   },
+   "tool_choice": {
+    "calls": 1.6666666666666667,
+    "input_tokens": 3722.3333333333335,
+    "output_tokens": 189.66666666666666,
+    "seconds": 80.67633333333332,
+    "failures": 0.0
+   }
+  },
+  "usd_peak": 0.001344,
+  "usd_off_peak": 0.000672
+ },
+ "fleet": {
+  "vehicles": 50,
+  "checks_per_vehicle_per_month": 2.167,
+  "questions_per_check": 2.5,
+  "anomaly_share": 0.354,
+  "note": "50 машин и проверка раз в две недели — пример из QA 26; доля отклонений — доля anomaly среди 195 проверок заказчика; 2–3 вопроса на проверку взяты как 2,5",
+  "checks_per_month": 108.3,
+  "usd_per_month_peak": 0.4602,
+  "usd_per_month_off_peak": 0.2301
+ },
+ "indexing": {
+  "passages": 3176,
+  "characters": 2072041,
+  "embedding_model": "bge-m3 через Ollama, локально",
+  "api_cost_usd": 0,
+  "cpu_time": "34 мин 43 с без кэша, 12,6 с из кэша"
+ }
+}
