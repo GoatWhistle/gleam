@@ -64,3 +64,18 @@ def test_failed_recording_answer_has_no_hypotheses_or_repair() -> None:
     assert result.answer.hypotheses == ""
     assert result.answer.repair == ""
     assert result.answer.observations.startswith("Запись непригодна")
+
+
+def test_refusal_turns_fragment_markers_into_pages() -> None:
+    refusal = {
+        **RAW,
+        "insufficient": True,
+        "limitations": "Во фрагментах [1][2] нет нормы давления, фрагмент [7] не найден.",
+    }
+
+    result, cited = grounded_answer(refusal, [PAGE, PAGE], "")
+
+    assert result.insufficient is True
+    assert "[" not in result.limitations
+    assert "(236.01.01 РК, с. 41; 236.01.01 РК, с. 41)" in result.limitations
+    assert cited == []

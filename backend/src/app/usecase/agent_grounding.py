@@ -62,7 +62,7 @@ def grounded_answer(
         sections = {**sections, **dict.fromkeys(NO_CONCLUSION_SECTIONS, "")}
     chosen = valid_indices(cited_indices(fields), len(passages))
     if bool(fields.get("insufficient")) or not chosen:
-        return _insufficient(sections["limitations"]), []
+        return _insufficient(sections["limitations"], passages), []
     grounding = _Grounding([passages[i - 1] for i in chosen], passages, data)
     guessed = hypothesis_numbers(strip_markers(sections["hypotheses"]))
     kept = {name: keep_sentences(sections[name], grounding.keep) for name in GROUNDED}
@@ -74,7 +74,7 @@ def grounded_answer(
     if removed:
         limitations = f"{limitations} {REMOVED_NOTE}".strip()
     if not any(kept.values()):
-        return _insufficient(limitations, tuple(removed)), []
+        return _insufficient(limitations, passages, tuple(removed)), []
     texts = {**kept, "hypotheses": hypotheses, "limitations": limitations}
     shown = {name: page_markers(texts[name], passages) for name in SECTIONS}
     sources = [p.text for p in grounding.cited]
@@ -127,7 +127,9 @@ def page_markers(text: str, passages: Sequence[PassageHit]) -> str:
     return ADJACENT_PAGES.sub(r"\1; ", joined)
 
 
-def _insufficient(limitations: str, removed: tuple[str, ...] = ()) -> AnswerRecord:
+def _insufficient(
+    limitations: str, passages: Sequence[PassageHit], removed: tuple[str, ...] = ()
+) -> AnswerRecord:
     return AnswerRecord(
         insufficient=True,
         no_instruction=False,
@@ -135,6 +137,6 @@ def _insufficient(limitations: str, removed: tuple[str, ...] = ()) -> AnswerReco
         hypotheses="",
         checks="",
         repair="",
-        limitations=limitations,
+        limitations=page_markers(limitations, passages),
         unsupported_numbers=removed,
     )
