@@ -214,7 +214,7 @@ async def main(args: argparse.Namespace) -> None:
         "expected_mode": args.expect_mode,
         "started_at": started,
         "judged_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        **summarize(results),
+        **summarize(results, args.code_search),
         "results": results,
     }
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", "utf-8")
@@ -232,6 +232,7 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--expect-mode", default="deepseek")
     parser.add_argument("--rejudge", action="store_true")
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--code-search", action="store_true")
     return parser.parse_args(sys.argv[1:])
 
 

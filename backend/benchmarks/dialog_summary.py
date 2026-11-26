@@ -100,7 +100,7 @@ def latency(results: list[Row]) -> Row:
     return {call: spread(values) for call, values in sorted(timings.items())}
 
 
-def model_calls(turn: Row) -> int:
+def model_calls(turn: Row, code_search: bool) -> int:
     body = obj(turn.get("body"))
     call = text(turn.get("call"))
     if turn.get("status") != 200:
@@ -118,10 +118,11 @@ def model_calls(turn: Row) -> int:
         and not text(tools[-1].get("summary")).startswith("rejected")
     )
     drafted = obj(body.get("ticket")).get("kind") == "draft"
-    return len(tools) + (int(drafted) if ticketed else 1)
+    chosen = len(tools) - int(code_search and bool(tools))
+    return chosen + (int(drafted) if ticketed else 1)
 
 
-def calls(results: list[Row]) -> Row:
+def calls(results: list[Row], code_search: bool) -> Row:
     tools: Counter[str] = Counter()
     modes: Counter[str] = Counter()
     for turn in turns(results):
@@ -133,7 +134,8 @@ def calls(results: list[Row]) -> Row:
         "turns": len(turns(results)),
         "modes": dict(modes),
         "tool_records": dict(tools),
-        "model_calls_estimate": sum(model_calls(t) for t in turns(results)),
+        "model_calls_estimate": sum(model_calls(t, code_search) for t in turns(results)),
+        "first_search_by_code": code_search,
         "tokens": "не измерялись: API стенда их не отдаёт",
     }
 
@@ -161,7 +163,7 @@ def stand_data(results: list[Row]) -> Row:
     }
 
 
-def summarize(results: list[Row]) -> Row:
+def summarize(results: list[Row], code_search: bool = False) -> Row:
     gated, info = metric_table(results)
     return {
         "dialogs": len(results),
@@ -170,6 +172,6 @@ def summarize(results: list[Row]) -> Row:
         "informational": info,
         "categories": by_category(results),
         "latency": latency(results),
-        "calls": calls(results),
+        "calls": calls(results, code_search),
         "stand_data": stand_data(results),
     }
