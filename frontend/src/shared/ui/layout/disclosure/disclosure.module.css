@@ -1,0 +1,64 @@
+.disclosure {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.trigger {
+  composes: controlText pressable from "../../../styles/compose.module.css";
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-4);
+  margin-inline: calc(-1 * var(--space-4));
+  border-radius: var(--radius-xs);
+  color: var(--text-secondary);
+  white-space: normal;
+  text-align: start;
+}
+
+.summary {
+  min-inline-size: 0;
+}
+
+.chevron {
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.trigger[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trigger:hover {
+    color: var(--text-primary);
+  }
+}
+
+.content {
+  min-inline-size: 0;
+  clip-path: inset(0);
+  opacity: 1;
+  transition:
+    clip-path var(--dur-base) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out);
+}
+
+@starting-style {
+  .content {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+  }
+}
+
+.content[data-state="closed"] {
+  clip-path: inset(0 0 100% 0);
+  opacity: 0;
+  transition-duration: var(--dur-exit);
+}
+
+.content[data-instant] {
+  transition: none;
+}

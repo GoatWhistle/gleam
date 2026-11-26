@@ -28,6 +28,21 @@
   font-weight: var(--weight-medium);
 }
 
+.controlTrack {
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-sunken);
+}
+
+.hiddenInput {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+  appearance: none;
+}
+
 .subheadingText {
   font-size: var(--font-size-subheading);
   font-weight: var(--weight-semibold);

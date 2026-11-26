@@ -1,0 +1,18 @@
+.thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--text-accent);
+  font-weight: var(--weight-medium);
+}
+
+.spinner {
+  animation: var(--motion-spin);
+}
+
+.elapsed {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+  display: grid;
+  gap: var(--space-2);
+  font-variant-numeric: var(--font-numeric);
+}

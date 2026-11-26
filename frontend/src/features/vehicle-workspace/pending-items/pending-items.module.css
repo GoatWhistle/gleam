@@ -1,0 +1,18 @@
+.failure {
+  max-inline-size: var(--prose-measure);
+  animation: var(--motion-message-in);
+}
+
+.delivery {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.delivery[data-failed="true"] {
+  color: var(--text-danger);
+}
+
+.question {
+  white-space: pre-wrap;
+}

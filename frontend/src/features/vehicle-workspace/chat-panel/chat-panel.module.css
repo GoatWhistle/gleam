@@ -1,0 +1,32 @@
+.panel {
+  display: grid;
+  gap: var(--space-20);
+  min-inline-size: 0;
+}
+
+.dock {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--layer-sticky);
+  display: grid;
+  gap: var(--space-12);
+  margin-inline: calc(-1 * var(--space-16));
+  padding: var(--space-12) var(--space-16) max(var(--space-12), env(safe-area-inset-bottom));
+  border-block-start: var(--hairline) solid var(--border-subtle);
+  background-color: var(--surface-base);
+}
+
+.primary {
+  inline-size: 100%;
+}
+
+@media (min-width: 48rem) {
+  .dock {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .primary {
+    inline-size: fit-content;
+  }
+}

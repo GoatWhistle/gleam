@@ -18,6 +18,10 @@
   "action": {
     "back": "Back",
     "retry": "Try again",
+    "close": "Close",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Could not copy",
     "home": "Go to the start page"
   },
   "state": {

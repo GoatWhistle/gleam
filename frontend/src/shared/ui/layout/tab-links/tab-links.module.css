@@ -1,0 +1,35 @@
+.tabs {
+  composes: controlTrack from "../../../styles/compose.module.css";
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-4);
+}
+
+.tab {
+  composes: navigationLink from "../../../styles/compose.module.css";
+  padding-inline: var(--space-12);
+}
+
+.tab[aria-current="page"] {
+  background-color: var(--surface-raised);
+  box-shadow: var(--shadow-raised);
+  color: var(--text-primary);
+}
+
+.tab:active {
+  scale: var(--press-scale);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover {
+    color: var(--text-primary);
+  }
+}
+
+@media (min-width: 48rem) {
+  .tabs {
+    inline-size: fit-content;
+    grid-auto-columns: auto;
+  }
+}

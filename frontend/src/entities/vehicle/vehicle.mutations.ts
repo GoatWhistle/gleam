@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { api, unwrap } from "@/shared/api"
 import { vehicleKeys, vehiclePath } from "./vehicle.queries"
-import type { Message, VehicleDetail } from "./vehicle.types"
 
 export const vehicleMutationKeys = {
   diagnosis: (id: string) => ["vehicle-diagnosis", id] as const,
@@ -27,16 +26,11 @@ const checkPath = (id: string, sessionId: string) => ({
 
 function useRefresh(id: string) {
   const client = useQueryClient()
-  return (message?: Message) => {
-    if (message !== undefined)
-      client.setQueryData<VehicleDetail>(vehicleKeys.detail(id), (vehicle) =>
-        vehicle === undefined ? vehicle : { ...vehicle, messages: [...vehicle.messages, message] },
-      )
-    return Promise.all([
+  return () =>
+    Promise.all([
       client.invalidateQueries({ queryKey: vehicleKeys.detail(id) }),
       client.invalidateQueries({ queryKey: vehicleKeys.garage, exact: true }),
     ])
-  }
 }
 
 export function useRequestDiagnosis(id: string) {
@@ -49,7 +43,7 @@ export function useRequestDiagnosis(id: string) {
           params: checkPath(id, sessionId),
         }),
       ),
-    onSuccess: (message) => refresh(message),
+    onSuccess: () => refresh(),
   })
 }
 
@@ -63,7 +57,7 @@ export function useRequestExplanation(id: string) {
           params: checkPath(id, sessionId),
         }),
       ),
-    onSuccess: (message) => refresh(message),
+    onSuccess: () => refresh(),
   })
 }
 

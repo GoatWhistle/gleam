@@ -110,3 +110,15 @@
     opacity: 0.6;
   }
 }
+
+@keyframes kf-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes kf-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}

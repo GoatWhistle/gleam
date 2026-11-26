@@ -1,10 +1,27 @@
-import { useParams } from "react-router"
-import { VehicleWorkspace } from "@/features/vehicle-workspace"
+import { useMatch, useParams } from "react-router"
+import { Garage } from "@/features/garage"
+import { VehicleWorkspace, type WorkspacePanel } from "@/features/vehicle-workspace"
 import { useDocumentTitle, useTranslation } from "@/shared/i18n"
+import { EmptyState, ScrollArea } from "@/shared/ui"
+import styles from "./vehicle-page.module.css"
 
 export function VehiclePage() {
   const { vehicleId = "" } = useParams()
   const { t } = useTranslation()
-  useDocumentTitle(t("vehicle:panels.chat"))
-  return <VehicleWorkspace key={vehicleId} id={vehicleId} />
+  const route = useMatch("/vehicles/:vehicleId/:panel")
+  const panel: WorkspacePanel = route?.params.panel === "checks" ? "checks" : "chat"
+  useDocumentTitle(t(`workspace:tabs.${panel}`))
+  return (
+    <div className={styles.page}>
+      <ScrollArea className={styles.rail} aria-label={t("home:list")} role="region" tabIndex={0}>
+        <Garage selectedId={vehicleId} />
+      </ScrollArea>
+      <VehicleWorkspace
+        key={vehicleId}
+        id={vehicleId}
+        panel={panel}
+        history={<EmptyState icon="history" title={t("workspace:tabs.checks")} />}
+      />
+    </div>
+  )
 }

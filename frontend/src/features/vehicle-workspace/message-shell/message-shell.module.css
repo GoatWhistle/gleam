@@ -1,0 +1,48 @@
+.message {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-8);
+  inline-size: 100%;
+}
+
+.message[data-fresh="true"] {
+  animation: var(--motion-message-in);
+}
+
+.message[data-author="technician"] {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: end;
+}
+
+.author {
+  margin-block-start: var(--space-4);
+}
+
+.bubble {
+  display: grid;
+  gap: var(--space-12);
+  inline-size: fit-content;
+  max-inline-size: var(--prose-measure);
+  min-inline-size: 0;
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-xs) var(--radius-xl) var(--radius-xl) var(--radius-xl);
+  background-color: var(--chat-incoming);
+  overflow-wrap: anywhere;
+}
+
+.message[data-author="technician"] .bubble {
+  margin-inline-start: var(--space-48);
+  border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xs) var(--radius-xl);
+  background-color: var(--ether-soft);
+}
+
+.meta {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: end;
+  gap: var(--space-8);
+  font-variant-numeric: var(--font-numeric);
+}

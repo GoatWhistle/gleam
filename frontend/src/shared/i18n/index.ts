@@ -1,4 +1,4 @@
-export { DATA_LANGUAGE, matchDataTerm } from "./data-terms"
+export { DATA_LANGUAGE, dataPhrase, matchDataTerm } from "./data-terms"
 export { documentTitle, TITLE_SEPARATOR } from "./document-title"
 export { errorMessageKey } from "./error-key"
 export { createFormatters, type DateInput, type Formatters } from "./formatters"
