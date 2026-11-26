@@ -4,6 +4,8 @@ import type { Diagnosis, Message, Outcome, VerdictWarning } from "./vehicle.type
 
 export const RECHECK_CONFIDENCE = 0.5
 
+export const ANOMALY_SCORE_LINE = 0.5
+
 export const OUTCOME_LABEL: Readonly<Record<Outcome, MessageKey>> = {
   normal: "vehicle:verdict.outcome.normal",
   anomaly: "vehicle:verdict.outcome.anomaly",

@@ -64,6 +64,7 @@ export {
   vehicleName,
 } from "./vehicle-terms"
 export {
+  ANOMALY_SCORE_LINE,
   allowsTicket,
   explanationOf,
   isAnomaly,
