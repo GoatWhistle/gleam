@@ -68,6 +68,8 @@
     "hypothesisNote": "The agent’s assumption, not from the manual",
     "checks": "What to check",
     "repair": "Possible repair",
+    "conflicts": "Contradiction between manuals",
+    "conflictsNote": "The manuals disagree. The agent gives both wordings and does not pick one. Check with a specialist or the manufacturer for this engine variant.",
     "sources": "Source",
     "limitations": "Limitations",
     "insufficient": "The manual has too little data for a complete answer. A defect inspection of the unit is recommended.",

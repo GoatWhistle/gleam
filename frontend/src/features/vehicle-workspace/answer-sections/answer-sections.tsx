@@ -5,7 +5,7 @@ import { DataText, Icon, type IconName } from "@/shared/ui"
 import { AnswerText } from "../answer-text/answer-text"
 import styles from "./answer-sections.module.css"
 
-type TextSection = "observations" | "hypotheses" | "checks" | "repair" | "limitations"
+type TextSection = "observations" | "hypotheses" | "checks" | "repair" | "conflicts" | "limitations"
 type Section = TextSection | "sources"
 
 const ORDER: readonly Section[] = [
@@ -13,6 +13,7 @@ const ORDER: readonly Section[] = [
   "hypotheses",
   "checks",
   "repair",
+  "conflicts",
   "sources",
   "limitations",
 ]
@@ -22,8 +23,14 @@ const LABEL: Readonly<Record<Section, MessageKey>> = {
   hypotheses: "workspace:answer.hypotheses",
   checks: "workspace:answer.checks",
   repair: "workspace:answer.repair",
+  conflicts: "workspace:answer.conflicts",
   sources: "workspace:answer.sources",
   limitations: "workspace:answer.limitations",
+}
+
+const NOTE: Readonly<Partial<Record<Section, MessageKey>>> = {
+  hypotheses: "workspace:answer.hypothesisNote",
+  conflicts: "workspace:answer.conflictsNote",
 }
 
 const ICON: Readonly<Record<Section, IconName>> = {
@@ -31,6 +38,7 @@ const ICON: Readonly<Record<Section, IconName>> = {
   hypotheses: "hypothesis",
   checks: "success",
   repair: "repair",
+  conflicts: "alert",
   sources: "document",
   limitations: "info",
 }
@@ -66,9 +74,7 @@ export function AnswerSections({ answer, citations, onOpen }: AnswerSectionsProp
             <Icon name={ICON[section]} size="sm" />
             {t(LABEL[section])}
           </p>
-          {section === "hypotheses" ? (
-            <p className={styles.note}>{t("workspace:answer.hypothesisNote")}</p>
-          ) : null}
+          {NOTE[section] === undefined ? null : <p className={styles.note}>{t(NOTE[section])}</p>}
           {section === "sources" ? (
             <ul className={quotes ? styles.quotes : styles.chips}>
               {sources.map((item) => (
