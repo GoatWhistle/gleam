@@ -2,6 +2,7 @@
   display: grid;
   gap: var(--space-8);
   min-inline-size: 0;
+  max-inline-size: var(--prose-measure);
 }
 
 .scroller {
