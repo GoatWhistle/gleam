@@ -1,9 +1,10 @@
 # Запуск и проверки
 
-Сейчас Compose запускает фронтенд и бэкенд. У бэкенда один метод — `GET /api/v1/health`; сценарии,
-база данных и миграции будут добавлены при реализации проекта.
+Compose поднимает PostgreSQL с pgvector, миграции, Ollama, заглушки заказчика Mock ML и Mock ТОиР,
+бэкенд и фронтенд. Данные парка и руководств уже лежат в репозитории.
 
-**Читайте, если** вы запускаете шаблон · **Связано:** [архитектура](architecture.md) · [зависимости](dependencies.md)
+**Читайте, если** вы запускаете стенд · **Связано:** [архитектура](architecture.md) · [API](api.md) ·
+[зависимости](dependencies.md)
 
 ## Как запустить через Docker?
 
@@ -12,26 +13,26 @@
 ```bash
 cp .env.example .env
 docker buildx bake
-docker compose up
+docker compose up -d
+docker compose exec ollama ollama pull bge-m3
+docker compose exec ollama ollama pull qwen2.5:7b-instruct
+docker compose exec backend python -m app.cli seed-fleet
+docker compose exec backend python -m app.cli build-index
 ```
+
+`seed-fleet` загружает 50 машин и номера проверок из файла заказчика, затем запрашивает результат
+каждой проверки у Mock ML. `build-index` режет тексты руководств на фрагменты и считает эмбеддинги
+через Ollama. На CPU без GPU это заняло около 30 минут для 3176 фрагментов (машина разработчика,
+2026-11-26). Обе команды можно повторять: `seed-fleet` не дублирует записи, `build-index` заменяет
+индекс целиком.
 
 Интерфейс: http://localhost:8080, API: http://localhost:8000, Swagger: http://localhost:8000/docs.
-Образы собирает только `docker-bake.hcl`; Compose берёт готовые образы
-`<COMPOSE_PROJECT_NAME>-backend:<TAG>` и `<COMPOSE_PROJECT_NAME>-frontend:<TAG>` и не скачивает их
-из реестра. Без сборки `docker compose up` остановится с ошибкой об отсутствующем образе.
-Переменные контейнеров приходят из `.env` через `env_file`; без `.env` действуют значения по
-умолчанию. Первичная сборка требует сети для загрузки зависимостей и образов.
+Образы бэкенда, фронтенда и заглушек собирает `docker-bake.hcl`. Образы PostgreSQL, dbmate и Ollama
+Compose скачивает сам. Первичная сборка требует сети.
 
-Образ бэкенда по умолчанию собирается без SDK Claude и Codex. Чтобы включить `LANGUAGE_MODEL`,
-соберите образ с флагом `LLM`:
-
-```bash
-LLM=true docker buildx bake
-docker compose up
-```
-
-Переменные сборки (`LLM`, `TAG`, `SITE_URL`, `COMPOSE_PROJECT_NAME`) bake берёт из окружения, а не
-из `.env`.
+Без ключа DeepSeek агент работает на локальной модели Ollama (`LANGUAGE_MODEL=ollama`). На CPU ответ
+идёт десятки секунд. Режим `LANGUAGE_MODEL=none` отвечает без языковой модели: вердикт по правилам
+и фрагменты руководства со страницами.
 
 ## Как разрабатывать без Docker?
 
@@ -55,20 +56,24 @@ uv run uvicorn app.main:create_app --factory --reload
 
 ## Какие переменные читает бэкенд?
 
-Все необязательны: без них работает офлайн-реализация.
+В Compose адреса сервисов уже указывают на контейнеры. Любую из них можно переопределить в `.env`.
 
 | Переменная | По умолчанию | Что задаёт |
 |---|---|---|
-| `DECISION_MODEL` | `lexical` | `lexical` — офлайн-замена; `system_one` — HTTP-модель по контракту `/v1/systemone` |
-| `DECISION_MODEL_URL` | `https://api.typesafe.ai` | Адрес модели для `system_one`, например локальный `laya-serve` |
-| `DECISION_MODEL_API_KEY` | пусто | Ключ для `system_one`; без него заголовок `Authorization` не отправляется |
-| `DECISION_MODEL_TIMEOUT_S` | `10` | Таймаут запроса к модели, секунды |
-| `LANGUAGE_MODEL` | `none` | `none`, `claude` или `codex` |
-| `BACKEND_PORT` | `8000` | Порт бэкенда на хосте в Compose |
-| `LLM` | `false` | Сборка: `true` ставит в образ SDK Claude и Codex |
-| `TAG` | `latest` | Тег образов Compose и bake |
+| `DATABASE_URL` | PostgreSQL из Compose | Хранилище |
+| `MOCK_ML_URL` | `http://mock-ml:8001` | Сервис диагностики. Сюда подставляется рабочий сервис «НейроДВС» |
+| `MOCK_TOIR_URL` | `http://mock-toir:8002` | Система ТОиР |
+| `OLLAMA_URL` | `http://ollama:11434` | Ollama для эмбеддингов и запасной модели |
+| `EMBEDDING_MODEL` | `bge-m3` | Модель эмбеддингов. После смены нужен `build-index` |
+| `LANGUAGE_MODEL` | `ollama` в `.env.example` | `deepseek`, `ollama` или `none` |
+| `DEEPSEEK_API_KEY` | пусто | Ключ DeepSeek, только в `.env` |
+| `DEEPSEEK_MODEL` | `deepseek-chat` | Модель DeepSeek |
+| `OLLAMA_CHAT_MODEL` | `qwen2.5:7b-instruct` | Запасная модель, меняется без правки кода |
+| `FLEET_PATH`, `FAULT_TYPES_PATH`, `MANUALS_DIR` | Папки, подключённые в Compose | Реестр парка, справочник неисправностей, тексты руководств |
+| `BACKEND_PORT`, `FRONTEND_PORT`, `POSTGRES_PORT`, `OLLAMA_PORT`, `MOCK_ML_PORT`, `MOCK_TOIR_PORT` | 8000, 8080, 5432, 11434, 8001, 8002 | Порты на хосте |
 
 Неизвестное значение останавливает запуск с ошибкой, где названа переменная и допустимые значения.
+`LANGUAGE_MODEL=deepseek` без `DEEPSEEK_API_KEY` останавливает запуск с ошибкой о пропущенном ключе.
 
 ## Как проверить фронтенд и презентацию?
 
@@ -106,6 +111,9 @@ uv run pytest tests/integration
 |---|---|
 | Порт 8080 занят | Задайте свободный `FRONTEND_PORT` в `.env` |
 | Порт 8000 занят | Задайте свободный `BACKEND_PORT` в `.env` |
+| Ответ `index_not_ready` | Индекс не собран или собран другой моделью: `docker compose exec backend python -m app.cli build-index` |
+| Ответ `embeddings_failure` | Ollama не запущена или модель не скачана: `docker compose exec ollama ollama pull bge-m3` |
+| Пустой гараж | Не выполнен `seed-fleet` |
 | Ошибка состояния API | `docker compose ps backend` и `docker compose logs backend`; затем `API_UPSTREAM` |
 | `ConfigError` при старте бэкенда | Значение переменной из сообщения; допустимые перечислены там же |
 | `LANGUAGE_MODEL=claude needs package` | Образ собран без SDK: пересоберите с `LLM=true` |
