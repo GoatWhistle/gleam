@@ -1,7 +1,19 @@
-import { useLocation, useNavigate } from "react-router"
+import { Link, useLocation, useNavigate } from "react-router"
 import { useTranslation } from "@/shared/i18n"
-import { Button, ButtonLink, Icon, PageHeader } from "@/shared/ui"
+import { Button, ButtonLink, Icon, type IconName } from "@/shared/ui"
 import styles from "./not-found-recovery.module.css"
+
+interface Destination {
+  readonly to: string
+  readonly key: "garage" | "fleet" | "inspection"
+  readonly icon: IconName
+}
+
+const DESTINATIONS: readonly Destination[] = [
+  { to: "/", key: "garage", icon: "vehicle" },
+  { to: "/fleet", key: "fleet", icon: "fleet" },
+  { to: "/inspection", key: "inspection", icon: "camera" },
+]
 
 export function NotFoundRecovery() {
   const { t } = useTranslation()
@@ -17,10 +29,10 @@ export function NotFoundRecovery() {
     <section className={styles.page}>
       <div className={styles.content}>
         <span className={styles.code}>{t("common:notFound.code")}</span>
-        <PageHeader
-          title={t("common:notFound.title")}
-          description={t("common:notFound.description")}
-        />
+        <h1 className={styles.title} tabIndex={-1}>
+          {t("common:notFound.title")}
+        </h1>
+        <p className={styles.description}>{t("common:notFound.description")}</p>
         <div className={styles.path}>
           <Icon name="link" size="sm" />
           <code>{location.pathname}</code>
@@ -34,18 +46,16 @@ export function NotFoundRecovery() {
           </Button>
         </div>
       </div>
-      <aside className={styles.help}>
-        <p>{t("common:notFound.help")}</p>
-        <ButtonLink to="/" variant="secondary" icon="vehicle">
-          {t("common:shell.garage")}
-        </ButtonLink>
-        <ButtonLink to="/fleet" variant="secondary" icon="fleet">
-          {t("common:shell.fleet")}
-        </ButtonLink>
-        <ButtonLink to="/inspection" variant="secondary" icon="camera">
-          {t("common:shell.inspection")}
-        </ButtonLink>
-      </aside>
+      <nav className={styles.destinations} aria-label={t("common:notFound.help")}>
+        <p className={styles.help}>{t("common:notFound.help")}</p>
+        {DESTINATIONS.map((item) => (
+          <Link key={item.key} to={item.to} viewTransition className={styles.destination}>
+            <Icon name={item.icon} size="md" className={styles.destinationIcon} />
+            <span>{t(`common:shell.${item.key}`)}</span>
+            <Icon name="chevron" size="md" className={styles.chevron} />
+          </Link>
+        ))}
+      </nav>
     </section>
   )
 }
