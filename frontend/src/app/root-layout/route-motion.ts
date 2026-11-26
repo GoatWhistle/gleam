@@ -19,8 +19,6 @@ function isLayer(route: WorkspaceRoute): boolean {
 export function routeMotion(previous: string, next: string) {
   const origin = workspaceRoute(previous)
   const target = workspaceRoute(next)
-  if (next === "/inspection" || target?.panel === "camera") return "present"
-  if (previous === "/inspection" || origin?.panel === "camera") return "dismiss"
   if (LISTS.has(previous) && target) return "push"
   if (origin && LISTS.has(next)) return "pop"
   if (origin && target && origin.vehicleId === target.vehicleId) {

@@ -16,15 +16,12 @@ import styles from "./app-header.module.css"
 const sections = [
   { to: "/", key: "garage", icon: "vehicle" },
   { to: "/fleet", key: "fleet", icon: "fleet" },
-  { to: "/inspection", key: "inspection", icon: "camera" },
 ] as const
 
 const LIST_ORIGIN: readonly (readonly [string, VehicleOrigin])[] = [
   ["/", "garage"],
   ["/fleet", "fleet"],
 ]
-
-const INSPECTION_ROUTES = ["/inspection", "/vehicles/:vehicleId/camera"]
 
 const VEHICLE_ROUTES = [
   "/vehicles/:vehicleId",
@@ -39,7 +36,6 @@ function matches(patterns: readonly string[], pathname: string): boolean {
 function activeSection(pathname: string): string | null {
   const list = LIST_ORIGIN.find(([pattern]) => matchPath(pattern, pathname) !== null)
   if (list !== undefined) return list[0]
-  if (matches(INSPECTION_ROUTES, pathname)) return "/inspection"
   if (matches(VEHICLE_ROUTES, pathname)) return ORIGIN_PATH[readVehicleOrigin()]
   return null
 }

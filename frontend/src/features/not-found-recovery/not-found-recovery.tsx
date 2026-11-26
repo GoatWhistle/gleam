@@ -5,14 +5,13 @@ import styles from "./not-found-recovery.module.css"
 
 interface Destination {
   readonly to: string
-  readonly key: "garage" | "fleet" | "inspection"
+  readonly key: "garage" | "fleet"
   readonly icon: IconName
 }
 
 const DESTINATIONS: readonly Destination[] = [
   { to: "/", key: "garage", icon: "vehicle" },
   { to: "/fleet", key: "fleet", icon: "fleet" },
-  { to: "/inspection", key: "inspection", icon: "camera" },
 ]
 
 export function NotFoundRecovery() {
