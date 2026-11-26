@@ -12,7 +12,6 @@
   "shell": {
     "navigation": "Main navigation",
     "garage": "Garage",
-    "diagnostics": "Diagnostics",
     "inspection": "Inspection",
     "skip": "Skip to content"
   },

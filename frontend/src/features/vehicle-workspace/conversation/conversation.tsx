@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react"
-import { Link } from "react-router"
 import { useSendMessage, type VehicleDetail } from "@/entities/vehicle"
 import { useFormatters, useTranslation } from "@/shared/i18n"
 import { Button, EmptyState, Icon } from "@/shared/ui"
@@ -84,25 +83,15 @@ export function Conversation({ id, vehicle }: ConversationProps) {
           void send()
         }}
       >
-        <Link
-          viewTransition
-          className={styles.camera}
-          to={id ? `/vehicles/${encodeURIComponent(id)}/camera` : "/inspection"}
-          title={t("vehicle:chat.camera")}
-          aria-label={t("vehicle:chat.camera")}
-        >
-          <Icon name="camera" />
-        </Link>
         <textarea
           ref={field}
           maxLength={4000}
           rows={1}
-          disabled={!id}
           className={styles.input}
           value={draft.text}
           readOnly={mutation.isPending}
           aria-label={t("vehicle:chat.note")}
-          placeholder={t(id ? "vehicle:chat.placeholder" : "vehicle:select.field")}
+          placeholder={t("vehicle:chat.placeholder")}
           onChange={(event) => draft.update(event.target.value)}
           onKeyDown={(event) => {
             if (

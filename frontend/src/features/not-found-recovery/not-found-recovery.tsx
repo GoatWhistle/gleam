@@ -36,8 +36,8 @@ export function NotFoundRecovery() {
       </div>
       <aside className={styles.help}>
         <p>{t("common:notFound.help")}</p>
-        <ButtonLink to="/diagnostics" variant="secondary" icon="scanner">
-          {t("common:shell.diagnostics")}
+        <ButtonLink to="/" variant="secondary" icon="vehicle">
+          {t("common:shell.garage")}
         </ButtonLink>
         <ButtonLink to="/inspection" variant="secondary" icon="camera">
           {t("common:shell.inspection")}
