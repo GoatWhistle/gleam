@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from app.usecase.agent_prompts import render_diagnosis, render_record
+from app.usecase.agent_prompts import SYSTEM, render_diagnosis, render_explanation, render_record
 from app.usecase.dto import CheckRecord, CheckView, DiagnosisRecord, TicketRecord, VerdictRecord
 
 CHECKED = datetime(2026, 10, 27, 9, 30, tzinfo=UTC)
@@ -66,3 +66,10 @@ def test_diagnosis_block_names_the_verdict_and_warnings_in_russian() -> None:
     assert "оценка отклонения 0,56, уверенность 0,48, запись с помехами" in text
     assert "вердикт отклонение с низкой достоверностью" in text
     assert "предупреждения помехи в записи, нужна повторная проверка, заявка недоступна" in text
+
+
+def test_rules_ask_for_a_direct_short_answer_without_retelling_the_verdict() -> None:
+    assert "Первое предложение observations — прямой ответ" in SYSTEM
+    assert "Не пересказывай их" in SYSTEM
+    assert "короткое приветствие" in SYSTEM
+    assert "не пересказывай" in render_explanation(["МАШИНА: МАЗ"])
