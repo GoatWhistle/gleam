@@ -158,7 +158,7 @@ def message_out(message: MessageRecord, checked_at: datetime | None = None) -> M
         record = message.diagnosis
         diagnosis = {
             "session_id": record.session_id,
-            "checked_at": checked_at or record.fetched_at,
+            "checked_at": checked_at or record.checked_at or record.fetched_at,
             "status": record.status,
             "anomaly_type": record.anomaly_type,
             "anomaly_title": record.anomaly_title,

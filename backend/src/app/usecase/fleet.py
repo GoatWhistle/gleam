@@ -111,7 +111,9 @@ class SeedFleet:
         )
 
 
-def diagnosis_record(diagnosis: Diagnosis, fetched_at: datetime) -> DiagnosisRecord:
+def diagnosis_record(
+    diagnosis: Diagnosis, fetched_at: datetime, checked_at: datetime | None = None
+) -> DiagnosisRecord:
     return DiagnosisRecord(
         session_id=diagnosis.session_id,
         status=diagnosis.status.value,
@@ -123,6 +125,7 @@ def diagnosis_record(diagnosis: Diagnosis, fetched_at: datetime) -> DiagnosisRec
         description=diagnosis.description,
         model_version=diagnosis.model_version,
         fetched_at=fetched_at,
+        checked_at=checked_at,
     )
 
 

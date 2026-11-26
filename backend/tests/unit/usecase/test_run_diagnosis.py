@@ -9,6 +9,7 @@ from app.domain.diagnosis import CheckStatus, SignalQuality
 from app.domain.errors import DiagnosticsUnavailable, NotFound
 from app.repository.memory.uow import MemoryStore, MemoryUnitOfWork
 from app.usecase.diagnosis import RunDiagnosis
+from app.usecase.dto import MessageRecord
 
 
 def store_with_check() -> MemoryStore:
@@ -24,7 +25,9 @@ def store_with_check() -> MemoryStore:
     return store
 
 
-def run(store: MemoryStore, diagnostics: ScriptedDiagnostics, vehicle_id: str = "A1") -> object:
+def run(
+    store: MemoryStore, diagnostics: ScriptedDiagnostics, vehicle_id: str = "A1"
+) -> MessageRecord:
     ids = count(1)
     use_case = RunDiagnosis(
         lambda: MemoryUnitOfWork(store),
@@ -89,3 +92,11 @@ def test_unavailable_diagnostics_store_nothing() -> None:
         run(store, ScriptedDiagnostics(DiagnosticsUnavailable()))
     assert store.fleet.messages == {}
     assert store.fleet.diagnoses == {}
+
+
+def test_verdict_keeps_the_date_of_the_check() -> None:
+    store = store_with_check()
+    message = run(store, ScriptedDiagnostics(answer(CheckStatus.NORMAL, SignalQuality.GOOD, 0.9)))
+
+    assert message.diagnosis is not None
+    assert message.diagnosis.checked_at == check("S-1", "A1", 1).checked_at

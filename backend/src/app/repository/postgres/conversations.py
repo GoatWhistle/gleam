@@ -46,6 +46,8 @@ class PostgresConversationRepository:
         if message.diagnosis is not None and message.verdict is not None:
             snapshot = asdict(message.diagnosis)
             snapshot["fetched_at"] = message.diagnosis.fetched_at.isoformat()
+            checked = message.diagnosis.checked_at
+            snapshot["checked_at"] = None if checked is None else checked.isoformat()
             diagnosis = Jsonb({"diagnosis": snapshot, "verdict": asdict(message.verdict)})
         async with self._connection.cursor() as cursor:
             await cursor.execute(
@@ -79,6 +81,8 @@ def _message(row: Mapping[str, Any]) -> MessageRecord:
     if stored is not None:
         fields = dict(stored["diagnosis"])
         fields["fetched_at"] = datetime.fromisoformat(fields["fetched_at"])
+        checked = fields.get("checked_at")
+        fields["checked_at"] = None if checked is None else datetime.fromisoformat(checked)
         diagnosis = DiagnosisRecord(**fields)
         verdict = VerdictRecord(
             outcome=stored["verdict"]["outcome"], warnings=tuple(stored["verdict"]["warnings"])

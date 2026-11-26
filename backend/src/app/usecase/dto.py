@@ -50,6 +50,7 @@ class DiagnosisRecord:
     description: str
     model_version: str
     fetched_at: datetime
+    checked_at: datetime | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

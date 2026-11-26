@@ -35,11 +35,12 @@ class RunDiagnosis:
         async with self._uow() as uow:
             if await uow.fleet.get_vehicle(vehicle_id) is None:
                 raise NotFound(f"Vehicle {vehicle_id} not found")
-            if await uow.fleet.get_check(vehicle_id, session_id) is None:
+            check = await uow.fleet.get_check(vehicle_id, session_id)
+            if check is None:
                 raise NotFound(f"Check {session_id} of vehicle {vehicle_id} not found")
         diagnosis = await self._diagnostics.diagnose(vehicle_id, session_id)
         now = self._clock()
-        record = diagnosis_record(diagnosis, now)
+        record = diagnosis_record(diagnosis, now, check.checked_at)
         message = MessageRecord(
             id=self._ids(),
             vehicle_id=vehicle_id,
