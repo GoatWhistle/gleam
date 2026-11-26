@@ -1,7 +1,7 @@
 import re
 from collections.abc import Iterable
 
-NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
+NUMBER = re.compile(r"\d+(?:\.\d+)+|\d+(?:,\d+)?")
 BAN = re.compile(
     r"запрещ|не допускается|нельзя (?:выпускать|эксплуатировать|ехать|двигаться)|не выпускать",
     re.IGNORECASE,
@@ -9,8 +9,10 @@ BAN = re.compile(
 PROHIBITION = re.compile(r"запрещ|не допускается", re.IGNORECASE)
 
 
-def unsupported_numbers(answer: Iterable[str], sources: Iterable[str]) -> tuple[str, ...]:
-    source = " ".join(sources).replace(",", ".")
+def unsupported_numbers(
+    answer: Iterable[str], sources: Iterable[str], designations: Iterable[str] = ()
+) -> tuple[str, ...]:
+    source = " ".join([*sources, *designations]).replace(",", ".")
     missing: list[str] = []
     for number in NUMBER.findall(" ".join(answer)):
         if number.replace(",", ".") not in source and number not in missing:

@@ -19,6 +19,18 @@ def test_invented_numbers_are_reported_once() -> None:
     assert unsupported_numbers(answer, ["моментом 421 Н·м, через 2 минуты"]) == ("500",)
 
 
+def test_section_numbers_are_checked_whole() -> None:
+    answer = ["6.3.6 Проверить давление масла", "Пункт 6.3.7 и 2.1"]
+
+    assert unsupported_numbers(answer, ["6.3.6 Проверить давление масла, раздел 2.1"]) == ("6.3.7",)
+
+
+def test_document_designations_are_not_values() -> None:
+    answer = ["По 236.01.01 РК проверить подачу масла", "236.01.01 Проверить штанги"]
+
+    assert unsupported_numbers(answer, [], designations=["236.01.01 РК"]) == ()
+
+
 def test_only_existing_passage_numbers_are_kept_in_order() -> None:
     assert valid_indices([3, 1, 3, 0, 9, True, "2", 2], available=3) == [3, 1, 2]
 

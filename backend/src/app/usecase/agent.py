@@ -196,7 +196,9 @@ class Agent:
         grounded = [text for name, text in plain.items() if name != "hypotheses"]
         guessed = hypothesis_numbers(plain["hypotheses"])
         numbers = guessed + tuple(
-            n for n in unsupported_numbers(grounded, sources) if n not in guessed
+            n
+            for n in unsupported_numbers(grounded, sources, [p.designation for p in run.passages])
+            if n not in guessed
         )
         answer = AnswerRecord(
             insufficient=insufficient,
