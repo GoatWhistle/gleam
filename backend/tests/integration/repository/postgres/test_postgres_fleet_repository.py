@@ -7,7 +7,7 @@ from psycopg_pool import AsyncConnectionPool
 
 from app.repository.postgres.uow import PostgresUnitOfWork
 
-TABLES = "messages, diagnoses, checks, vehicles, fault_types"
+TABLES = "tickets, ticket_drafts, messages, diagnoses, checks, vehicles, fault_types"
 
 
 @pytest.mark.parametrize("scenario", CONTRACT, ids=lambda scenario: scenario.__name__)

@@ -173,3 +173,34 @@ class PassageHit:
     text: str
     ocr: bool
     score: float
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ReferenceRecord:
+    manual: str
+    pdf_page: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class TicketDraftRecord:
+    id: str
+    vehicle_id: str
+    session_id: str
+    anomaly_type: str
+    conclusion: str
+    urgency: str
+    urgency_reasons: tuple[str, ...]
+    operations: tuple[str, ...]
+    spare_parts: tuple[str, ...]
+    references: tuple[ReferenceRecord, ...]
+    created_at: datetime
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class TicketRecord:
+    id: str
+    draft_id: str
+    ticket_id: str
+    vehicle_id: str
+    session_id: str
+    created_at: datetime

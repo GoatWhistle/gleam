@@ -7,6 +7,7 @@ from app.repository.memory.fleet import (
     MemoryFleetRepository,
 )
 from app.repository.memory.passages import MemoryPassageIndex
+from app.repository.memory.tickets import MemoryTicketRepository
 
 
 class MemoryStore:
@@ -22,6 +23,7 @@ class MemoryUnitOfWork:
         self.fleet = MemoryFleetRepository(self._state)
         self.conversations = MemoryConversationRepository(self._state)
         self.passages = MemoryPassageIndex(self._state)
+        self.tickets = MemoryTicketRepository(self._state)
 
     async def __aenter__(self) -> Self:
         await self._store.lock.acquire()
@@ -29,6 +31,7 @@ class MemoryUnitOfWork:
         self.fleet = MemoryFleetRepository(self._state)
         self.conversations = MemoryConversationRepository(self._state)
         self.passages = MemoryPassageIndex(self._state)
+        self.tickets = MemoryTicketRepository(self._state)
         return self
 
     async def __aexit__(self, *exc: object) -> None:

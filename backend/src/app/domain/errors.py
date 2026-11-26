@@ -56,3 +56,13 @@ class DiagnosticsUnavailable(ServiceUnavailable):
 class IndexNotReady(ServiceUnavailable):
     code = "index_not_ready"
     message = "Manual index is not built for the configured embedding model"
+
+
+class MaintenanceUnavailable(ServiceUnavailable):
+    code = "maintenance_unavailable"
+    message = "Maintenance system unavailable"
+
+
+class TicketRejected(DomainError):
+    code = "ticket_rejected"
+    message = "Maintenance system rejected the ticket"

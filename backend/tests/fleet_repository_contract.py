@@ -1,6 +1,8 @@
 from collections.abc import Callable, Coroutine
 from datetime import UTC, datetime, timedelta
 
+from ticket_fakes import draft, ticket
+
 from app.usecase.dto import (
     AnswerRecord,
     CheckRecord,
@@ -170,6 +172,29 @@ async def messages_round_trip_in_time_order(uow: UnitOfWorkFactory) -> None:
     assert other == []
 
 
+async def drafts_and_tickets_round_trip(uow: UnitOfWorkFactory) -> None:
+    first = "00000000-0000-4000-8000-0000000000d1"
+    record_a = "00000000-0000-4000-8000-0000000000a1"
+    record_b = "00000000-0000-4000-8000-0000000000a2"
+    async with uow() as work:
+        await work.fleet.save_fault_types([FaultTypeRecord(code="F04", title="Ремень")])
+        await work.fleet.save_vehicles([vehicle("A1", "Г-1")])
+        await work.fleet.save_checks([check("S-2", "A1", 1)])
+        await work.tickets.save_draft(draft(first))
+        await work.commit()
+    async with uow() as work:
+        assert await work.tickets.get_draft(first) == draft(first)
+        assert await work.tickets.latest_draft("A1") == draft(first)
+        assert await work.tickets.latest_draft("B2") is None
+        saved = await work.tickets.save_ticket(ticket(record_a, first, "TKT-0001"))
+        again = await work.tickets.save_ticket(ticket(record_b, first, "TKT-0002"))
+        await work.commit()
+    assert saved == again == ticket(record_a, first, "TKT-0001")
+    async with uow() as work:
+        assert await work.tickets.list_tickets("A1") == [ticket(record_a, first, "TKT-0001")]
+        assert await work.tickets.ticket_for_draft(first) == saved
+
+
 type Scenario = Callable[[UnitOfWorkFactory], Coroutine[object, object, None]]
 
 CONTRACT: list[Scenario] = [
@@ -179,4 +204,5 @@ CONTRACT: list[Scenario] = [
     checks_come_in_time_order_with_their_latest_diagnosis,
     a_check_belongs_to_its_vehicle,
     messages_round_trip_in_time_order,
+    drafts_and_tickets_round_trip,
 ]
