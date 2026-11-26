@@ -110,7 +110,7 @@ uv run python benchmarks/rag_eval.py
 LANGUAGE_MODEL=ollama uv run python benchmarks/answer_eval.py
 ```
 
-Команды пишут `backend/benchmarks/reports/retrieval.json` и `answers.json`. Нужны запущенные PostgreSQL и Ollama и
+Команды пишут `backend/benchmarks/reports/retrieval.json` и `answers.json`; первый прогон ответов сохранён как `answers.run1.json`. Нужны запущенные PostgreSQL и Ollama и
 собранный индекс, см. «Запуск».
 
 </details>

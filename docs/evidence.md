@@ -29,7 +29,7 @@
 проверка ссылок и чисел. Модель `qwen2.5:7b-instruct` в Ollama 0.40.18 на CPU, окно 12288 токенов,
 эмбеддинги `bge-m3`. Во время прогона на той же машине шли сборки и тесты фронтенда, это влияет на
 время. Команда: `LANGUAGE_MODEL=ollama uv run python benchmarks/answer_eval.py`, отчёт
-`backend/benchmarks/reports/answers.json`.
+`backend/benchmarks/reports/answers.run1.json`.
 
 | Проверка | Метод и размер | Результат |
 |---|---|---|
