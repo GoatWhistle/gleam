@@ -35,7 +35,7 @@ services:
         condition: service_healthy
 
   ollama:
-    image: ollama/ollama:${OLLAMA_IMAGE_TAG:-0.13.0}
+    image: ollama/ollama:${OLLAMA_IMAGE_TAG:-0.40.18}
     ports:
       - "127.0.0.1:${OLLAMA_PORT:-11434}:11434"
     volumes:
