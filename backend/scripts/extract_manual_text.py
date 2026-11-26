@@ -8,6 +8,7 @@ import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[2]
 MANUALS_DIR = ROOT / "data" / "manuals"
@@ -17,6 +18,11 @@ OCR_LANGS = "rus+eng"
 OCR_MIN_WORDS = 3
 OCR_WORD = re.compile(r"[А-Яа-яЁё]{4,}")
 PAGE_HEADING = "## Страница PDF {page}"
+TABLE_PAGE = re.compile(r"способ\s+устранени", re.IGNORECASE)
+ROW_TOLERANCE = 2.5
+WORD_GAP = 2.5
+CELL_GAP = 14.0
+ROW_MARGIN = 6.0
 
 
 @dataclass(frozen=True)
@@ -151,6 +157,45 @@ def ocr_page(pdf: Path, number: int, workdir: Path) -> str:
     return normalize(result.stdout)
 
 
+def layout_text(pdf: Path, number: int) -> str:
+    result = subprocess.run(
+        ["mutool", "draw", "-q", "-F", "stext", "-o", "-", str(pdf), str(number)],
+        capture_output=True,
+        check=True,
+    )
+    chars = []
+    for char in ElementTree.fromstring(result.stdout).iter("char"):
+        quad = [float(value) for value in char.attrib["quad"].split()]
+        chars.append((float(char.attrib["y"]), quad[0], quad[2], char.attrib["c"]))
+    rows: list[list[tuple[float, float, str]]] = []
+    baseline = None
+    for y, left, right, text in sorted(chars):
+        if baseline is None or y - baseline > ROW_TOLERANCE:
+            rows.append([])
+            baseline = y
+        rows[-1].append((left, right, text))
+    visible = [sorted(c for c in row if c[2].strip()) for row in rows]
+    margin = min((row[0][0] for row in visible if row), default=0.0)
+    lines: list[str] = []
+    for row, shown in zip(rows, visible, strict=True):
+        if not shown:
+            continue
+        parts: list[str] = []
+        edge = None
+        for left, right, text in sorted(row):
+            if edge is not None and left - edge > CELL_GAP:
+                parts.append(" | ")
+            elif edge is not None and left - edge > WORD_GAP:
+                parts.append(" ")
+            parts.append(text)
+            edge = right
+        line = re.sub(r" {2,}", " ", "".join(parts)).strip(" |")
+        first = shown[0][2]
+        starts_row = (first.isupper() or first == "*") and shown[0][0] - margin < ROW_MARGIN
+        lines.append(f"\n{line}" if starts_row and lines else line)
+    return normalize("\n".join(lines))
+
+
 def extract(manual: Manual, use_ocr: bool) -> list[Page]:
     pdf = MANUALS_DIR / manual.pdf
     if not pdf.is_file():
@@ -170,6 +215,8 @@ def extract(manual: Manual, use_ocr: bool) -> list[Page]:
         for number, path in enumerate(files, start=1):
             text = normalize(path.read_text(encoding="utf-8", errors="replace"))
             low_text = visible_chars(text) < LOW_TEXT_CHARS
+            if not low_text and TABLE_PAGE.search(text):
+                text = layout_text(pdf, number)
             ocr = figure = False
             if low_text and use_ocr:
                 recognized = ocr_page(pdf, number, workdir)
