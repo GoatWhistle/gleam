@@ -114,7 +114,7 @@
   }
 }
 
-@container garage (min-width: 48rem) {
+@container vehicle-list (min-width: 48rem) {
   .row {
     grid-template-columns: auto minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr) auto;
     grid-template-areas: "icon identity unit check figures arrow";

@@ -62,7 +62,8 @@ export type {
   VerdictWarning,
 } from "./vehicle.types"
 export { VehicleIcon } from "./vehicle-icon/vehicle-icon"
-export { VehicleRow } from "./vehicle-row/vehicle-row"
+export { VehicleList } from "./vehicle-list/vehicle-list"
+export { VehicleRow, vehicleHref } from "./vehicle-row/vehicle-row"
 export {
   BODY_LABEL,
   FUEL_LABEL,

@@ -8,16 +8,6 @@
   padding-block-end: var(--space-4);
 }
 
-.list {
-  container: garage / inline-size;
-  display: grid;
-  gap: var(--space-2);
-}
-
-.list li + li {
-  border-block-start: var(--hairline) solid var(--border-subtle);
-}
-
 .loading {
   display: grid;
   gap: var(--space-12);
