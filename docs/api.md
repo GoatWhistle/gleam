@@ -14,7 +14,7 @@
 | `POST /vehicles/{vehicle_id}/checks/{session_id}/explanation` | Объяснение полученного отклонения по руководству на двигатель машины. Интерфейс вызывает его сразу после вердикта | Сообщение агента |
 | `POST /vehicles/{vehicle_id}/messages` | Вопрос механика агенту. Тело `{"text", "session_id"?}` | Сообщение агента |
 | `POST /vehicles/{vehicle_id}/ticket-draft` | Черновик заявки на дефектовку по проверке. Тело `{"session_id"}` | `{"kind": "draft", "draft"}` или `{"kind": "refusal", "reason"}` |
-| `POST /vehicles/{vehicle_id}/tickets` | Отправка показанного черновика в ТОиР. Тело `{"draft_id", "acknowledged_warning"?}` | `{"ticket_id", "draft_id", "session_id", "anomaly_type", "urgency", "created_at"}` |
+| `POST /vehicles/{vehicle_id}/tickets` | Отправка показанного черновика в ТОиР. Тело `{"draft_id", "acknowledged_warning"?, "urgency"?}`: `urgency` — приоритет, выбранный механиком вместо предложенного | `{"ticket_id", "draft_id", "session_id", "anomaly_type", "urgency", "created_at"}` |
 
 Госномер (`vehicle_id`) пишется латиницей, регистр важен: так его задаёт заказчик.
 
@@ -23,8 +23,8 @@
 | Поле | Что это |
 |---|---|
 | `role` | `technician` или `gleam` |
-| `diagnosis` | Результат проверки по контракту заказчика и `verdict`: `outcome` (`normal`, `anomaly`, `anomaly_low_confidence`, `check_failed`), `warnings` (`noisy_recording`, `low_confidence`, `recheck_required`), для отклонения — `risk` (`low`, `medium`, `high`, смысл как у приоритета заявки) и его основание `risk_reasons` |
-| `answer` | Ответ агента по блокам: `observations`, `hypotheses`, `checks`, `repair`, `limitations`; флаги `insufficient` (данных недостаточно) и `no_instruction` (в руководстве на этот двигатель нет инструкции); `unsupported_numbers` — числа ответа, которых нет в процитированных страницах |
+| `diagnosis` | Результат проверки по контракту заказчика и `verdict`: `outcome` (`normal`, `anomaly`, `anomaly_low_confidence`, `check_failed`, `fault_mismatch` — тип неисправности не подходит двигателю), `warnings` (`noisy_recording`, `low_confidence`, `recheck_required`), для отклонения — `risk` (`low`, `medium`, `high`, смысл как у приоритета заявки) и его основание `risk_reasons` |
+| `answer` | Ответ агента по блокам: `observations`, `hypotheses`, `checks`, `repair`, `conflicts` (противоречия между страницами руководств: обе формулировки со ссылками), `limitations`; флаги `insufficient` (данных недостаточно) и `no_instruction` (в руководстве на этот двигатель нет инструкции); `unsupported_numbers` — числа ответа, которых нет в процитированных страницах |
 | `citations` | Ссылки: обозначение документа, `slug`, `pdf_page` (номер страницы PDF), цитата, признак OCR |
 | `tools` | Какие инструменты вызвал агент: `get_diagnosis`, `search_manual`, `create_ticket_draft` |
 | `mode` | Чем собран ответ: `deepseek`, `ollama` или `none` (без языковой модели) |
@@ -40,6 +40,7 @@
 приоритет (`failure_risk`, `routine_fault`, `rising_score`, `noisy_recording`, `low_confidence`).
 
 Причины отказа: `no_diagnosis` — результат проверки ещё не получен; `check_failed` — сбой записи;
+`fault_mismatch` — тип неисправности не бывает у двигателя машины, это ошибка модели диагностики;
 `not_anomaly` — отклонения нет; `no_instruction` — в руководстве на двигатель машины нет инструкции
 по неисправности; `no_references` — не набралось работ или ссылок.
 
