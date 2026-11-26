@@ -6,7 +6,7 @@ from app.domain.answer import sentences
 FAULT_TERMS: Mapping[str, tuple[str, ...]] = {
     "F01": ("клапан", "коромысл", "толкател", "газораспредел", "распределительн"),
     "F02": ("давлени* масл", "масл* насос", "вкладыш"),
-    "F03": ("перегрев", "охлаждающ", "термостат", "прокладк* головк", "радиатор", "водян* насос"),
+    "F03": ("перегрев", "охлаждающ", "термостат", "проклад* головк", "радиатор", "водян* насос"),
     "F04": ("ремн", "ремен", "натяжн"),
     "F05": ("генератор",),
     "F06": ("сцеплени",),
@@ -53,6 +53,9 @@ def _word_starts(stems: Iterable[str]) -> re.Pattern[str]:
 
 
 FAULT_PATTERNS = {code: _word_starts(terms) for code, terms in FAULT_TERMS.items()}
+TERM_PATTERNS = {
+    code: tuple(_word_starts([term]) for term in terms) for code, terms in FAULT_TERMS.items()
+}
 PROCEDURE_PATTERN = _word_starts(PROCEDURE_MARKERS)
 DOT_LEADER = re.compile(r"(?:\.\s?){5,}|…{2,}")
 CONTENTS_HEADING = re.compile(r"(?<![0-9a-zа-яё])(?:содержание|оглавление)(?![0-9a-zа-яё])")
@@ -107,6 +110,11 @@ def procedure_lines(text: str, code: str) -> list[str]:
 
 def is_instruction(text: str, code: str) -> bool:
     return bool(procedure_lines(text, code))
+
+
+def term_coverage(text: str, code: str) -> int:
+    lines = " ".join(procedure_lines(text, code)).lower()
+    return sum(1 for pattern in TERM_PATTERNS.get(code, ()) if pattern.search(lines))
 
 
 def search_terms(code: str) -> str:

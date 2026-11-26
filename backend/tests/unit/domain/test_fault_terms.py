@@ -6,6 +6,7 @@ from app.domain.fault_terms import (
     is_instruction,
     mentions_fault,
     procedure_lines,
+    term_coverage,
 )
 
 
@@ -103,3 +104,12 @@ def test_procedure_lines_are_quoted_verbatim() -> None:
         "Проверить натяжение ремня привода генератора.",
         "Заменить ремень при износе.",
     ]
+
+
+def test_pages_covering_more_of_the_node_rank_higher() -> None:
+    belt = "Проверить натяжение ремня водяного насоса."
+    table = (
+        "Заменить неисправный термостат.\n\nЗаменить прокладку головки цилиндров. Промыть радиатор."
+    )
+
+    assert term_coverage(table, "F03") > term_coverage(belt, "F03")

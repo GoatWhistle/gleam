@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from app.domain.fault_terms import applies_to_fuel, is_instruction, search_terms
+from app.domain.fault_terms import applies_to_fuel, is_instruction, search_terms, term_coverage
 from app.domain.fleet import EngineFamily
 from app.domain.manual import SearchMode
 from app.usecase.dto import PassageHit
@@ -38,4 +38,5 @@ class FindInstructions:
                 continue
             seen.add(key)
             chosen.append(hit)
+        chosen.sort(key=lambda hit: term_coverage(hit.text, code), reverse=True)
         return InstructionLookup(applies=True, found=bool(chosen), passages=tuple(chosen[:LIMIT]))
