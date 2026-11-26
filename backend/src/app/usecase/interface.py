@@ -1,4 +1,4 @@
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Protocol, Self
 
 from app.domain.decision import Decision, DecisionRequest
@@ -92,6 +92,8 @@ class PassageIndex(Protocol):
         self, family: str, query: str, vector: Sequence[float], mode: SearchMode, limit: int
     ) -> list[PassageHit]: ...
 
+    async def embeddings(self) -> list[tuple[str, tuple[float, ...]]]: ...
+
 
 class TicketRepository(Protocol):
     async def save_draft(self, draft: TicketDraftRecord) -> None: ...
@@ -150,3 +152,9 @@ class MaintenanceSystem(Protocol):
     async def create_ticket(self, draft: TicketDraftRecord) -> str: ...
 
     async def aclose(self) -> None: ...
+
+
+class EmbeddingCache(Protocol):
+    async def load(self, model: str) -> dict[str, tuple[float, ...]]: ...
+
+    async def save(self, model: str, vectors: Mapping[str, Sequence[float]]) -> None: ...

@@ -1,6 +1,9 @@
 import asyncio
+import gzip
 import json
 import re
+import struct
+from collections.abc import Mapping, Sequence
 from datetime import datetime
 from pathlib import Path
 
@@ -105,3 +108,48 @@ class ManualLibraryFile:
                 )
             )
         return pages
+
+
+class EmbeddingCacheFile:
+    def __init__(self, directory: Path) -> None:
+        self._dir = directory
+
+    async def load(self, model: str) -> dict[str, tuple[float, ...]]:
+        return await asyncio.to_thread(self._read, model)
+
+    async def save(self, model: str, vectors: Mapping[str, Sequence[float]]) -> None:
+        await asyncio.to_thread(self._write, model, dict(vectors))
+
+    def _path(self, model: str) -> Path:
+        safe = re.sub(r"[^0-9a-zA-Z._-]", "_", model)
+        return self._dir / f"{safe}.f16.gz"
+
+    def _read(self, model: str) -> dict[str, tuple[float, ...]]:
+        path = self._path(model)
+        if not path.is_file():
+            return {}
+        with gzip.open(path, "rb") as stream:
+            header = json.loads(stream.readline())
+            if header.get("model") != model:
+                return {}
+            dimensions = int(header["dimensions"])
+            keys = header["keys"]
+            payload = stream.read()
+        values = struct.unpack(f"<{dimensions * len(keys)}e", payload)
+        return {
+            key: tuple(values[index * dimensions : (index + 1) * dimensions])
+            for index, key in enumerate(keys)
+        }
+
+    def _write(self, model: str, vectors: dict[str, Sequence[float]]) -> None:
+        keys = sorted(vectors)
+        dimensions = len(vectors[keys[0]]) if keys else 0
+        header = {"model": model, "dimensions": dimensions, "keys": keys}
+        flat = [float(value) for key in keys for value in vectors[key]]
+        self._dir.mkdir(parents=True, exist_ok=True)
+        with (
+            self._path(model).open("wb") as raw,
+            gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as stream,
+        ):
+            stream.write(json.dumps(header).encode("utf-8") + b"\n")
+            stream.write(struct.pack(f"<{len(flat)}e", *flat))

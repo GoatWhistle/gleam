@@ -40,6 +40,9 @@ class MemoryPassageIndex:
         ranked = sorted(scores.items(), key=lambda item: (-item[1], item[0]))[:limit]
         return [self._hit(pool[index], score) for index, score in ranked]
 
+    async def embeddings(self) -> list[tuple[str, tuple[float, ...]]]:
+        return [(p.text, p.embedding) for p in self._state.passages]
+
     def _hit(self, passage: PassageRecord, score: float) -> PassageHit:
         return PassageHit(
             slug=passage.slug,

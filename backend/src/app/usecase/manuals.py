@@ -4,7 +4,7 @@ from datetime import datetime
 
 from app.domain.errors import IndexNotReady, UnknownEngine
 from app.domain.fleet import EngineFamily, engine_family
-from app.domain.manual import ManualPage, Passage, SearchMode, passages_for
+from app.domain.manual import ManualPage, Passage, SearchMode, passages_for, text_key
 from app.usecase.dto import (
     IndexMetaRecord,
     ManualRecord,
@@ -12,7 +12,12 @@ from app.usecase.dto import (
     PassageHit,
     PassageRecord,
 )
-from app.usecase.interface import Embeddings, ManualLibrary, UnitOfWorkFactory
+from app.usecase.interface import (
+    EmbeddingCache,
+    Embeddings,
+    ManualLibrary,
+    UnitOfWorkFactory,
+)
 
 DEFAULT_LIMIT = 8
 
@@ -23,6 +28,7 @@ class IndexReport:
     passages: int
     skipped_pages: int
     dimensions: int
+    reused: int
 
 
 class BuildIndex:
@@ -35,6 +41,7 @@ class BuildIndex:
         clock: Callable[[], datetime],
         batch_size: int = 32,
         progress: Callable[[int, int], None] | None = None,
+        cache: EmbeddingCache | None = None,
     ) -> None:
         self._uow = uow
         self._library = library
@@ -43,6 +50,8 @@ class BuildIndex:
         self._clock = clock
         self._batch_size = batch_size
         self._progress = progress
+        self._cache = cache
+        self._reused = 0
 
     async def __call__(self) -> IndexReport:
         manuals: list[ManualRecord] = []
@@ -85,16 +94,42 @@ class BuildIndex:
             passages=len(records),
             skipped_pages=skipped,
             dimensions=dimensions,
+            reused=self._reused,
         )
 
     async def _embed(self, texts: Sequence[str]) -> list[Sequence[float]]:
-        vectors: list[Sequence[float]] = []
-        for start in range(0, len(texts), self._batch_size):
-            batch = texts[start : start + self._batch_size]
-            vectors.extend(await self._embeddings.embed_documents(batch))
+        cached = await self._cache.load(self._model) if self._cache is not None else {}
+        keys = [text_key(text) for text in texts]
+        missing = [index for index, key in enumerate(keys) if key not in cached]
+        self._reused = len(texts) - len(missing)
+        computed: dict[int, Sequence[float]] = {}
+        for start in range(0, len(missing), self._batch_size):
+            batch = missing[start : start + self._batch_size]
+            vectors = await self._embeddings.embed_documents([texts[i] for i in batch])
+            computed.update(zip(batch, vectors, strict=True))
             if self._progress is not None:
-                self._progress(len(vectors), len(texts))
-        return vectors
+                self._progress(len(computed), len(missing))
+        result = [computed[i] if i in computed else cached[keys[i]] for i in range(len(texts))]
+        if self._cache is not None and result:
+            await self._cache.save(self._model, dict(zip(keys, result, strict=True)))
+        return result
+
+
+class ExportEmbeddings:
+    def __init__(self, uow: UnitOfWorkFactory, cache: EmbeddingCache, embedding_model: str) -> None:
+        self._uow = uow
+        self._cache = cache
+        self._model = embedding_model
+
+    async def __call__(self) -> int:
+        async with self._uow() as uow:
+            meta = await uow.passages.meta()
+            stored = await uow.passages.embeddings()
+        if meta is None or meta.embedding_model != self._model or not stored:
+            raise IndexNotReady("Nothing to export: build the index with this embedding model")
+        vectors = {text_key(text): vector for text, vector in stored}
+        await self._cache.save(self._model, vectors)
+        return len(vectors)
 
 
 class SearchManual:

@@ -8,11 +8,11 @@ from psycopg_pool import AsyncConnectionPool
 
 from app.adapter.diagnostics.neurodvs_http import NeurodvsDiagnostics
 from app.adapter.embeddings.ollama import OllamaEmbeddings
-from app.repository.files import FleetRegistryFile, ManualLibraryFile
+from app.repository.files import EmbeddingCacheFile, FleetRegistryFile, ManualLibraryFile
 from app.repository.postgres.uow import PostgresUnitOfWork
 from app.settings import Settings, load_settings
 from app.usecase.fleet import SeedFleet, SeedReport
-from app.usecase.manuals import BuildIndex, IndexReport
+from app.usecase.manuals import BuildIndex, ExportEmbeddings, IndexReport
 
 
 async def seed_fleet(config: Settings) -> SeedReport:
@@ -42,11 +42,28 @@ async def build_index(config: Settings) -> IndexReport:
             config.embedding_model,
             lambda: datetime.now(UTC),
             progress=_progress,
+            cache=_cache(config),
         )
         return await build()
     finally:
         await embeddings.aclose()
         await pool.close()
+
+
+async def export_embeddings(config: Settings) -> int:
+    pool = AsyncConnectionPool(config.database_url, min_size=1, max_size=2, open=False)
+    await pool.open()
+    try:
+        export = ExportEmbeddings(
+            lambda: PostgresUnitOfWork(pool), _cache(config), config.embedding_model
+        )
+        return await export()
+    finally:
+        await pool.close()
+
+
+def _cache(config: Settings) -> EmbeddingCacheFile:
+    return EmbeddingCacheFile(Path(config.manuals_dir) / "embeddings")
 
 
 def _progress(done: int, total: int) -> None:
@@ -59,6 +76,7 @@ def main(argv: list[str] | None = None) -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("seed-fleet", help="load the customer fleet and its diagnoses")
     commands.add_parser("build-index", help="embed the manual text and store the search index")
+    commands.add_parser("export-embeddings", help="save index vectors to the embedding cache")
     args = parser.parse_args(argv)
     config = load_settings(os.environ)
     if args.command == "seed-fleet":
@@ -71,8 +89,11 @@ def main(argv: list[str] | None = None) -> None:
         index = asyncio.run(build_index(config))
         print(
             f"build-index: {index.manuals} manuals, {index.passages} passages, "
-            f"{index.skipped_pages} drawing pages skipped, {index.dimensions} dimensions"
+            f"{index.skipped_pages} drawing pages skipped, {index.dimensions} dimensions, "
+            f"{index.reused} vectors from cache"
         )
+    if args.command == "export-embeddings":
+        print(f"export-embeddings: {asyncio.run(export_embeddings(config))} vectors")
 
 
 if __name__ == "__main__":

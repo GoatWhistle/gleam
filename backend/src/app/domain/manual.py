@@ -1,3 +1,4 @@
+import hashlib
 import re
 from dataclasses import dataclass
 from enum import StrEnum
@@ -72,3 +73,7 @@ def _cut(body: str, lowest: int, end: int) -> int:
 def _next_start(body: str, wanted: int, end: int) -> int:
     space = body.find(" ", wanted, end)
     return space + 1 if space != -1 else wanted
+
+
+def text_key(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()

@@ -3,50 +3,13 @@ import asyncio
 import pytest
 from index_fakes import LETTERS, FakeEmbeddings
 from passage_index_contract import BUILT
+from test_manual_index_sources import SOURCES, FakeLibrary, source
 
 from app.domain.errors import IndexNotReady, UnknownEngine
 from app.domain.fleet import EngineFamily
 from app.domain.manual import SearchMode
 from app.repository.memory.uow import MemoryStore, MemoryUnitOfWork
-from app.usecase.dto import ManualSource, ManualSourcePage
 from app.usecase.manuals import BuildIndex, SearchManual
-
-
-def source(slug: str, engines: tuple[str, ...]) -> ManualSource:
-    return ManualSource(
-        slug=slug,
-        designation=f"{slug} РЭ",
-        title=slug,
-        engines=engines,
-        pdf=f"{slug}.pdf",
-        sha256="0" * 64,
-        pages=3,
-    )
-
-
-class FakeLibrary:
-    def __init__(self, sources: list[ManualSource]) -> None:
-        self._sources = sources
-
-    async def manuals(self) -> list[ManualSource]:
-        return self._sources
-
-    async def pages(self, slug: str) -> list[ManualSourcePage]:
-        return [
-            ManualSourcePage(
-                slug=slug, pdf_page=1, text="Зазор в клапанах 0,25 мм", ocr=False, figure=False
-            ),
-            ManualSourcePage(slug=slug, pdf_page=2, text="", ocr=False, figure=True),
-            ManualSourcePage(
-                slug=slug, pdf_page=3, text="Давление масла 0,4 МПа", ocr=True, figure=False
-            ),
-        ]
-
-
-SOURCES = [
-    source("yamz-536-rk", ("ЯМЗ-536",)),
-    source("zmz-409", ("ЗМЗ-40904.10", "ЗМЗ-40905.10")),
-]
 
 
 def built(model: str = "bge-m3") -> tuple[MemoryStore, FakeEmbeddings]:
@@ -63,7 +26,7 @@ def built(model: str = "bge-m3") -> tuple[MemoryStore, FakeEmbeddings]:
         progress=lambda done, total: progress.append((done, total)),
     )
     report = asyncio.run(build())
-    assert (report.manuals, report.passages, report.skipped_pages) == (2, 4, 2)
+    assert (report.manuals, report.passages, report.skipped_pages, report.reused) == (2, 4, 2, 0)
     assert progress == [(3, 4), (4, 4)]
     return store, embeddings
 

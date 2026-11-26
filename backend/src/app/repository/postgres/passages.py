@@ -38,6 +38,8 @@ ON CONFLICT (id) DO UPDATE SET
 
 GET_META = "SELECT embedding_model, dimensions, passages, built_at FROM index_meta"
 
+EXPORT = "SELECT text, embedding::text AS embedding FROM passages ORDER BY id"
+
 VECTOR_SCAN = "SET LOCAL hnsw.ef_search = 200; SET LOCAL hnsw.iterative_scan = relaxed_order"
 
 LEXICAL = """
@@ -114,6 +116,14 @@ class PostgresPassageIndex:
             built_at=built_at,
         )
 
+    async def embeddings(self) -> list[tuple[str, tuple[float, ...]]]:
+        async with self._connection.cursor(row_factory=dict_row) as cursor:
+            await cursor.execute(EXPORT)
+            return [
+                (str(row["text"]), _parse_vector(row["embedding"]))
+                for row in await cursor.fetchall()
+            ]
+
     async def search(
         self, family: str, query: str, vector: Sequence[float], mode: SearchMode, limit: int
     ) -> list[PassageHit]:
@@ -134,6 +144,11 @@ class PostgresPassageIndex:
             await cursor.execute(VECTOR_SCAN)
             await cursor.execute(QUERIES[mode], params)
             return [_hit(row) for row in await cursor.fetchall()]
+
+
+def _parse_vector(value: object) -> tuple[float, ...]:
+    text = str(value).strip("[]")
+    return tuple(float(item) for item in text.split(",")) if text else ()
 
 
 def _vector(values: Sequence[float]) -> str:

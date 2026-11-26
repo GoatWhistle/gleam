@@ -1,4 +1,4 @@
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from app.domain.inference import Vector
 
@@ -22,3 +22,14 @@ class FakeEmbeddings:
 
     def _vector(self, text: str) -> Vector:
         return [float(text.lower().count(letter)) + 0.01 for letter in LETTERS]
+
+
+class MemoryCache:
+    def __init__(self) -> None:
+        self.saved: dict[str, dict[str, tuple[float, ...]]] = {}
+
+    async def load(self, model: str) -> dict[str, tuple[float, ...]]:
+        return dict(self.saved.get(model, {}))
+
+    async def save(self, model: str, vectors: Mapping[str, Sequence[float]]) -> None:
+        self.saved[model] = {key: tuple(value) for key, value in vectors.items()}
