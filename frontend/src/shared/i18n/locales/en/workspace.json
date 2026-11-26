@@ -1,7 +1,6 @@
 {
   "conversation": "Conversation about the vehicle",
   "diagnose": "Get the diagnostic result",
-  "diagnoseAgain": "Request again",
   "tabs": {
     "label": "Vehicle sections",
     "chat": "Check",
@@ -16,9 +15,6 @@
     "description": "Press “Get the diagnostic result”. The verdict arrives at once, the manual-based explanation follows."
   },
   "picker": {
-    "title": "Checks",
-    "label": "Check to diagnose",
-    "latest": "latest",
     "none": "This vehicle has no checks."
   },
   "verdict": {

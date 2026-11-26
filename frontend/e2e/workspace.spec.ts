@@ -13,11 +13,9 @@ test.beforeEach(async ({ context }) => {
 })
 
 async function requestVerdict(page: Page): Promise<void> {
+  await expect(page.locator("#main h1")).toBeVisible()
   const first = page.getByRole("button", { name: workspace.diagnose })
-  const again = page.getByRole("button", { name: workspace.diagnoseAgain })
-  await expect(first.or(again).first()).toBeVisible()
   if (await first.isVisible()) await first.click()
-  else await again.click()
 }
 
 test("the garage lists the fleet with anomalies first and filters by status", async ({ page }) => {

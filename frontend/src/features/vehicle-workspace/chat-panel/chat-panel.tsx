@@ -1,7 +1,6 @@
 import { useSelectedCheck, type VehicleDetail, verdictMessage } from "@/entities/vehicle"
 import { useTranslation } from "@/shared/i18n"
-import { Banner, Button, Card } from "@/shared/ui"
-import { CheckPicker } from "../check-picker/check-picker"
+import { Banner, Button } from "@/shared/ui"
 import { Composer } from "../composer/composer"
 import { Conversation } from "../conversation/conversation"
 import { useChatActions } from "../use-chat-actions"
@@ -13,7 +12,7 @@ interface ChatPanelProps {
 
 export function ChatPanel({ vehicle }: ChatPanelProps) {
   const { t } = useTranslation()
-  const { selected, select } = useSelectedCheck(vehicle.checks)
+  const { selected } = useSelectedCheck(vehicle.checks)
   const actions = useChatActions(vehicle.vehicle_id)
   const session = selected?.session_id
   const verdict = verdictMessage(vehicle.messages, session)
@@ -23,31 +22,11 @@ export function ChatPanel({ vehicle }: ChatPanelProps) {
   }
   return (
     <div className={styles.panel}>
-      <Card
-        variant="plain"
-        title={t("workspace:picker.title")}
-        actions={
-          verdict === undefined ? undefined : (
-            <Button
-              variant="ghost"
-              size="compact"
-              icon="refresh"
-              pending={diagnosing}
-              onClick={request}
-            >
-              {t("workspace:diagnoseAgain")}
-            </Button>
-          )
-        }
-      >
-        {selected === undefined ? (
-          <Banner tone="info" icon="info">
-            {t("workspace:picker.none")}
-          </Banner>
-        ) : (
-          <CheckPicker checks={vehicle.checks} selected={selected.session_id} onSelect={select} />
-        )}
-      </Card>
+      {selected === undefined ? (
+        <Banner tone="info" icon="info">
+          {t("workspace:picker.none")}
+        </Banner>
+      ) : null}
       <Conversation vehicle={vehicle} actions={actions} />
       <div className={styles.dock}>
         {verdict === undefined && session !== undefined ? (
