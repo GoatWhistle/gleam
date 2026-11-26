@@ -130,6 +130,10 @@ def contexts(results: list[Row], engines: dict[str, str], mode: str) -> dict[str
     return found
 
 
+def stored_turns(result: Row) -> list[dict[str, object]]:
+    return [turn for turn in arr(result.get("turns")) if isinstance(turn, dict)]
+
+
 def page_keys(results: list[Row]) -> set[tuple[str, int]]:
     keys: set[tuple[str, int]] = set()
     for turn in (obj(t) for r in results for t in arr(r.get("turns"))):
@@ -149,7 +153,7 @@ async def judge_all(stand: Stand, results: list[Row], specs: dict[str, Row], mod
         result = next(r for r in results if r.get("id") == result_id)
         spec = specs[result_id]
         steps = [obj(t) for t in arr(spec.get("turns"))]
-        for turn, step in zip((obj(t) for t in arr(result.get("turns"))), steps, strict=True):
+        for turn, step in zip(stored_turns(result), steps, strict=True):
             turn["checks"] = judge_turn(turn, step, ctx)
         result["checks"] = judge_scenario(result, spec, ctx)
 
@@ -157,7 +161,7 @@ async def judge_all(stand: Stand, results: list[Row], specs: dict[str, Row], mod
 def strip_judgement(results: list[Row]) -> list[Row]:
     for result in results:
         result.pop("checks", None)
-        for turn in (obj(t) for t in arr(result.get("turns"))):
+        for turn in stored_turns(result):
             turn.pop("checks", None)
     return results
 
