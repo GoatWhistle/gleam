@@ -23,7 +23,14 @@ from app.usecase.agent_prompts import (
     render_turn,
     render_vehicle,
 )
-from app.usecase.agent_types import AgentContext, AgentReply, citations_for, empty_answer
+from app.usecase.agent_types import (
+    MODEL_LATE,
+    NO_MODEL,
+    AgentContext,
+    AgentReply,
+    citations_for,
+    empty_answer,
+)
 from app.usecase.diagnosis_records import tool_summary, verdict_record
 from app.usecase.dto import AnswerRecord, PassageHit, ToolCallRecord
 from app.usecase.fleet import diagnosis_record
@@ -95,7 +102,7 @@ class Agent:
             final = await self._ask(context, question, run, ANSWER_SCHEMA)
             return self._grounded(final, run, context)
         except ModelFailure:
-            return await self._offline(context, question, run)
+            return await self._offline(context, question, run, failed=True)
 
     async def explain(
         self,
@@ -121,7 +128,7 @@ class Agent:
         try:
             completion = await self._complete(run, request)
         except ModelFailure:
-            return self._offline_reply(run.passages[:OFFLINE_LIMIT], run)
+            return self._offline_reply(run.passages[:OFFLINE_LIMIT], run, failed=True)
         return self._grounded(completion.output, run, context)
 
     async def _ask(
@@ -178,7 +185,9 @@ class Agent:
             return
         run.tools.append(ToolCallRecord(tool="get_diagnosis", summary=tool_summary(run.diagnosis)))
 
-    async def _offline(self, context: AgentContext, question: str, run: _Run) -> AgentReply:
+    async def _offline(
+        self, context: AgentContext, question: str, run: _Run, failed: bool = False
+    ) -> AgentReply:
         if asks_for_ticket(question) and context.session_id is not None:
             run.tools.append(ToolCallRecord(tool="create_ticket_draft", summary="draft"))
             answer = empty_answer(insufficient=False)
@@ -186,10 +195,14 @@ class Agent:
         query = _query(context, question)
         hits = await self._search(context.family, query, SearchMode.HYBRID, OFFLINE_LIMIT)
         run.tools.append(ToolCallRecord(tool="search_manual", summary=f"{query[:80]}: {len(hits)}"))
-        return self._offline_reply(hits, run)
+        return self._offline_reply(hits, run, failed)
 
-    def _offline_reply(self, hits: Sequence[PassageHit], run: _Run) -> AgentReply:
-        return self._reply(empty_answer(insufficient=not hits), hits, run, mode=OFFLINE_MODE)
+    def _offline_reply(
+        self, hits: Sequence[PassageHit], run: _Run, failed: bool = False
+    ) -> AgentReply:
+        note = MODEL_LATE if failed else NO_MODEL
+        answer = empty_answer(insufficient=not hits, limitations=note)
+        return self._reply(answer, hits, run, mode=OFFLINE_MODE)
 
     def _grounded(self, raw: object, run: _Run, context: AgentContext) -> AgentReply:
         data = "\n".join(self._parts(context, run)[:3])

@@ -5,6 +5,7 @@ from agent_replies import answering, reply
 from diagnosis_fakes import ScriptedDiagnostics
 
 from app.domain.errors import DiagnosticsUnavailable
+from app.domain.manual import SearchMode
 from app.usecase.agent import Agent
 from app.usecase.instructions import InstructionLookup
 
@@ -107,6 +108,8 @@ def test_model_failure_falls_back_to_manual_passages() -> None:
 
     assert result.mode == "none"
     assert result.citations and result.citations[0].pdf_page == 41
+    assert result.answer.limitations.startswith("Языковая модель не ответила вовремя")
+    assert result.answer.observations == result.answer.checks == ""
 
 
 def test_without_a_language_model_the_answer_is_built_from_passages() -> None:
@@ -115,6 +118,22 @@ def test_without_a_language_model_the_answer_is_built_from_passages() -> None:
     assert result.mode == "none"
     assert result.answer.insufficient is False
     assert result.citations[0].pdf_page == 41
+    assert result.answer.limitations.startswith("Языковая модель не подключена")
+
+
+def test_explanation_after_a_model_failure_says_the_model_was_late() -> None:
+    language = ScriptedLanguage([failing()])
+    agent = Agent(language, "deepseek", search(indexed_store()), ScriptedDiagnostics(failing()))
+    passages = asyncio.run(
+        search(indexed_store())(context().family, "клапан", SearchMode.HYBRID, 3)
+    )
+    lookup = InstructionLookup(applies=True, found=True, passages=tuple(passages))
+
+    result = asyncio.run(agent.explain(context(), lookup))
+
+    assert result.mode == "none"
+    assert result.citations
+    assert result.answer.limitations.startswith("Языковая модель не ответила вовремя")
 
 
 def test_injected_description_reaches_the_model_only_as_quoted_data() -> None:
