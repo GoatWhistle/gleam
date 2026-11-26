@@ -3,6 +3,7 @@ from typing import Self
 from psycopg import AsyncConnection
 from psycopg_pool import AsyncConnectionPool
 
+from app.repository.postgres.conversations import PostgresConversationRepository
 from app.repository.postgres.fleet import PostgresFleetRepository
 
 
@@ -11,6 +12,7 @@ class PostgresUnitOfWork:
         self._pool = pool
         self._connection: AsyncConnection | None = None
         self._fleet: PostgresFleetRepository | None = None
+        self._conversations: PostgresConversationRepository | None = None
         self._committed = False
 
     @property
@@ -19,15 +21,23 @@ class PostgresUnitOfWork:
             raise RuntimeError("Unit of work is not open")
         return self._fleet
 
+    @property
+    def conversations(self) -> PostgresConversationRepository:
+        if self._conversations is None:
+            raise RuntimeError("Unit of work is not open")
+        return self._conversations
+
     async def __aenter__(self) -> Self:
         self._connection = await self._pool.getconn()
         self._fleet = PostgresFleetRepository(self._connection)
+        self._conversations = PostgresConversationRepository(self._connection)
         return self
 
     async def __aexit__(self, *exc: object) -> None:
         connection = self._connection
         self._connection = None
         self._fleet = None
+        self._conversations = None
         if connection is None:
             return
         try:

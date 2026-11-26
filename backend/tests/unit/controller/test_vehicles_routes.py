@@ -1,6 +1,7 @@
 import asyncio
 from datetime import UTC, datetime
 
+from diagnosis_fakes import NOW, ScriptedDiagnostics, answer
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from fleet_repository_contract import check, diagnosis, vehicle
@@ -9,7 +10,9 @@ from app.adapter.log.stdlib import StdlibLogger
 from app.controller.errors import ErrorHandlers
 from app.controller.router import api_router_v1
 from app.controller.vehicles.router import VehicleUseCases
+from app.domain.diagnosis import CheckStatus, SignalQuality
 from app.repository.memory.uow import MemoryStore, MemoryUnitOfWork
+from app.usecase.diagnosis import RunDiagnosis
 from app.usecase.dto import FaultTypeRecord
 from app.usecase.fleet import GetVehicle, ListVehicles
 
@@ -30,6 +33,12 @@ def client() -> TestClient:
     app.state.vehicles = VehicleUseCases(
         list_vehicles=ListVehicles(lambda: MemoryUnitOfWork(store)),
         get_vehicle=GetVehicle(lambda: MemoryUnitOfWork(store)),
+        run_diagnosis=RunDiagnosis(
+            lambda: MemoryUnitOfWork(store),
+            ScriptedDiagnostics(answer(CheckStatus.ANOMALY, SignalQuality.WARNING, 0.48)),
+            lambda: NOW,
+            lambda: "00000000-0000-4000-8000-000000000001",
+        ),
     )
     ErrorHandlers(StdlibLogger("test")).register(app)
     app.include_router(api_router_v1)
@@ -66,3 +75,25 @@ def test_unknown_vehicle_uses_the_error_envelope() -> None:
 
     assert response.status_code == 404
     assert response.json()["code"] == "not_found"
+
+
+def test_diagnosis_button_returns_the_verdict_message() -> None:
+    api = client()
+    response = api.post("/api/v1/vehicles/A1/checks/S-1/diagnosis")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["role"] == "gleam"
+    assert body["diagnosis"]["verdict"] == {
+        "outcome": "anomaly_low_confidence",
+        "warnings": ["noisy_recording", "low_confidence"],
+    }
+    assert body["tools"] == [{"tool": "get_diagnosis", "summary": "S-1: anomaly F01"}]
+    detail = api.get("/api/v1/vehicles/A1").json()
+    assert [m["id"] for m in detail["messages"]] == [body["id"]]
+
+
+def test_diagnosis_of_unknown_check_is_not_found() -> None:
+    response = client().post("/api/v1/vehicles/A1/checks/S-9/diagnosis")
+
+    assert response.status_code == 404

@@ -62,6 +62,11 @@ LIST_VEHICLES = f"SELECT {VEHICLE_COLUMNS} FROM vehicles ORDER BY garage_no, veh
 
 GET_VEHICLE = f"SELECT {VEHICLE_COLUMNS} FROM vehicles WHERE vehicle_id = %(vehicle_id)s"
 
+GET_CHECK = """
+SELECT session_id, vehicle_id, checked_at FROM checks
+WHERE session_id = %(session_id)s AND vehicle_id = %(vehicle_id)s
+"""
+
 LIST_CHECKS = """
 SELECT
     c.session_id, c.vehicle_id, c.checked_at,
@@ -106,6 +111,18 @@ class PostgresFleetRepository:
         async with self._connection.cursor(row_factory=dict_row) as cursor:
             await cursor.execute(LIST_CHECKS, {"vehicle_ids": list(vehicle_ids)})
             return [_check_view(row) for row in await cursor.fetchall()]
+
+    async def get_check(self, vehicle_id: str, session_id: str) -> CheckRecord | None:
+        async with self._connection.cursor(row_factory=dict_row) as cursor:
+            await cursor.execute(GET_CHECK, {"vehicle_id": vehicle_id, "session_id": session_id})
+            row = await cursor.fetchone()
+        if row is None:
+            return None
+        return CheckRecord(
+            session_id=str(row["session_id"]),
+            vehicle_id=str(row["vehicle_id"]),
+            checked_at=_moment(row["checked_at"]),
+        )
 
     async def _execute_many(self, query: str, rows: list[dict[str, object]]) -> None:
         if not rows:

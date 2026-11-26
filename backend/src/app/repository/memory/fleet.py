@@ -6,6 +6,7 @@ from app.usecase.dto import (
     CheckView,
     DiagnosisRecord,
     FaultTypeRecord,
+    MessageRecord,
     VehicleRecord,
 )
 
@@ -16,10 +17,15 @@ class FleetState:
     vehicles: dict[str, VehicleRecord] = field(default_factory=dict)
     checks: dict[str, CheckRecord] = field(default_factory=dict)
     diagnoses: dict[str, DiagnosisRecord] = field(default_factory=dict)
+    messages: dict[str, MessageRecord] = field(default_factory=dict)
 
     def copy(self) -> "FleetState":
         return FleetState(
-            dict(self.fault_types), dict(self.vehicles), dict(self.checks), dict(self.diagnoses)
+            dict(self.fault_types),
+            dict(self.vehicles),
+            dict(self.checks),
+            dict(self.diagnoses),
+            dict(self.messages),
         )
 
 
@@ -61,3 +67,25 @@ class MemoryFleetRepository:
         return [
             CheckView(check=c, diagnosis=self._state.diagnoses.get(c.session_id)) for c in checks
         ]
+
+    async def get_check(self, vehicle_id: str, session_id: str) -> CheckRecord | None:
+        found = self._state.checks.get(session_id)
+        return found if found is not None and found.vehicle_id == vehicle_id else None
+
+
+class MemoryConversationRepository:
+    def __init__(self, state: FleetState) -> None:
+        self._state = state
+
+    async def add(self, message: MessageRecord) -> None:
+        if message.vehicle_id not in self._state.vehicles:
+            raise LookupError(f"Unknown vehicle {message.vehicle_id}")
+        if message.id in self._state.messages:
+            raise LookupError(f"Message {message.id} already exists")
+        self._state.messages[message.id] = message
+
+    async def list_for_vehicle(self, vehicle_id: str) -> list[MessageRecord]:
+        return sorted(
+            (m for m in self._state.messages.values() if m.vehicle_id == vehicle_id),
+            key=lambda m: (m.created_at, m.id),
+        )

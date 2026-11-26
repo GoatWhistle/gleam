@@ -3,11 +3,13 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from app.usecase.dto import CheckView, VehicleRecord
+from app.usecase.dto import CheckView, MessageRecord, VehicleRecord
 from app.usecase.fleet import VehicleDetails, VehicleOverview
 
 type Status = Literal["normal", "anomaly", "check_failed"]
 type Quality = Literal["good", "warning", "bad"]
+type Outcome = Literal["normal", "anomaly", "anomaly_low_confidence", "check_failed"]
+type Warning = Literal["noisy_recording", "low_confidence"]
 
 
 class CheckSummary(BaseModel):
@@ -32,8 +34,91 @@ class VehicleSummary(BaseModel):
     latest_check: CheckSummary | None
 
 
+class Verdict(BaseModel):
+    outcome: Outcome
+    warnings: list[Warning]
+
+
+class DiagnosisOut(CheckSummary):
+    status: Status
+    signal_quality: Quality
+    description: str
+    model_version: str
+    verdict: Verdict
+
+
+class Citation(BaseModel):
+    manual: str
+    slug: str
+    pdf_page: int
+    quote: str
+    ocr: bool
+
+
+class ToolCall(BaseModel):
+    tool: str
+    summary: str
+
+
+class Message(BaseModel):
+    id: str
+    role: Literal["technician", "gleam"]
+    text: str
+    created_at: datetime
+    session_id: str | None
+    diagnosis: DiagnosisOut | None
+    citations: list[Citation]
+    tools: list[ToolCall]
+    mode: Literal["deepseek", "ollama", "none"] | None
+
+
 class VehicleDetail(VehicleSummary):
     checks: list[CheckSummary]
+    messages: list[Message]
+
+
+def message_out(message: MessageRecord, checked_at: datetime | None = None) -> Message:
+    diagnosis = None
+    if message.diagnosis is not None and message.verdict is not None:
+        record = message.diagnosis
+        diagnosis = {
+            "session_id": record.session_id,
+            "checked_at": checked_at or record.fetched_at,
+            "status": record.status,
+            "anomaly_type": record.anomaly_type,
+            "anomaly_title": record.anomaly_title,
+            "anomaly_score": record.anomaly_score,
+            "confidence": record.confidence,
+            "signal_quality": record.signal_quality,
+            "description": record.description,
+            "model_version": record.model_version,
+            "verdict": {
+                "outcome": message.verdict.outcome,
+                "warnings": list(message.verdict.warnings),
+            },
+        }
+    return Message.model_validate(
+        {
+            "id": message.id,
+            "role": message.role,
+            "text": message.text,
+            "created_at": message.created_at,
+            "session_id": message.session_id,
+            "diagnosis": diagnosis,
+            "citations": [
+                {
+                    "manual": c.manual,
+                    "slug": c.slug,
+                    "pdf_page": c.pdf_page,
+                    "quote": c.quote,
+                    "ocr": c.ocr,
+                }
+                for c in message.citations
+            ],
+            "tools": [{"tool": t.tool, "summary": t.summary} for t in message.tools],
+            "mode": message.mode,
+        }
+    )
 
 
 def check_summary(view: CheckView) -> CheckSummary:
@@ -60,7 +145,13 @@ def vehicle_summary(item: VehicleOverview) -> VehicleSummary:
 def vehicle_detail(item: VehicleDetails) -> VehicleDetail:
     checks = [check_summary(view) for view in item.checks]
     latest = checks[-1] if checks else None
-    fields = _vehicle_fields(item.vehicle) | {"latest_check": latest, "checks": checks}
+    checked = {view.check.session_id: view.check.checked_at for view in item.checks}
+    messages = [message_out(m, checked.get(m.session_id or "")) for m in item.messages]
+    fields = _vehicle_fields(item.vehicle) | {
+        "latest_check": latest,
+        "checks": checks,
+        "messages": messages,
+    }
     return VehicleDetail.model_validate(fields)
 
 

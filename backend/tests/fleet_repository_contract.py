@@ -1,7 +1,16 @@
 from collections.abc import Callable, Coroutine
 from datetime import UTC, datetime, timedelta
 
-from app.usecase.dto import CheckRecord, DiagnosisRecord, FaultTypeRecord, VehicleRecord
+from app.usecase.dto import (
+    CheckRecord,
+    CitationRecord,
+    DiagnosisRecord,
+    FaultTypeRecord,
+    MessageRecord,
+    ToolCallRecord,
+    VehicleRecord,
+    VerdictRecord,
+)
 from app.usecase.interface import UnitOfWorkFactory
 
 T0 = datetime(2026, 10, 1, 9, 0, tzinfo=UTC)
@@ -91,6 +100,63 @@ async def checks_come_in_time_order_with_their_latest_diagnosis(uow: UnitOfWorkF
     assert views[1].diagnosis == diagnosis("S-2", 0.9)
 
 
+def message(message_id: str, vehicle_id: str, minutes: int, with_diagnosis: bool) -> MessageRecord:
+    return MessageRecord(
+        id=message_id,
+        vehicle_id=vehicle_id,
+        session_id="S-2" if with_diagnosis else None,
+        role="gleam" if with_diagnosis else "technician",
+        text="" if with_diagnosis else "Что проверить?",
+        diagnosis=diagnosis("S-2", 0.9) if with_diagnosis else None,
+        verdict=VerdictRecord(outcome="anomaly", warnings=("low_confidence",))
+        if with_diagnosis
+        else None,
+        citations=(
+            CitationRecord(
+                manual="536.01.02 РК", slug="yamz-536-rk", pdf_page=112, quote="…", ocr=False
+            ),
+        )
+        if with_diagnosis
+        else (),
+        tools=(ToolCallRecord(tool="get_diagnosis", summary="S-2: anomaly F04"),)
+        if with_diagnosis
+        else (),
+        mode="none" if with_diagnosis else None,
+        created_at=T0 + timedelta(minutes=minutes),
+    )
+
+
+async def a_check_belongs_to_its_vehicle(uow: UnitOfWorkFactory) -> None:
+    async with uow() as work:
+        await work.fleet.save_vehicles([vehicle("A1", "Г-1"), vehicle("B2", "Г-2")])
+        await work.fleet.save_checks([check("S-1", "A1", 1)])
+        await work.commit()
+    async with uow() as work:
+        assert await work.fleet.get_check("A1", "S-1") == check("S-1", "A1", 1)
+        assert await work.fleet.get_check("B2", "S-1") is None
+        assert await work.fleet.get_check("A1", "S-9") is None
+
+
+async def messages_round_trip_in_time_order(uow: UnitOfWorkFactory) -> None:
+    first = "00000000-0000-4000-8000-000000000001"
+    second = "00000000-0000-4000-8000-000000000002"
+    async with uow() as work:
+        await work.fleet.save_fault_types([FaultTypeRecord(code="F04", title="Ремень")])
+        await work.fleet.save_vehicles([vehicle("A1", "Г-1"), vehicle("B2", "Г-2")])
+        await work.fleet.save_checks([check("S-2", "A1", 1)])
+        await work.conversations.add(message(second, "A1", 5, with_diagnosis=True))
+        await work.conversations.add(message(first, "A1", 1, with_diagnosis=False))
+        await work.commit()
+    async with uow() as work:
+        listed = await work.conversations.list_for_vehicle("A1")
+        other = await work.conversations.list_for_vehicle("B2")
+    assert listed == [
+        message(first, "A1", 1, with_diagnosis=False),
+        message(second, "A1", 5, with_diagnosis=True),
+    ]
+    assert other == []
+
+
 type Scenario = Callable[[UnitOfWorkFactory], Coroutine[object, object, None]]
 
 CONTRACT: list[Scenario] = [
@@ -98,4 +164,6 @@ CONTRACT: list[Scenario] = [
     saving_again_keeps_the_first_record,
     uncommitted_work_is_discarded,
     checks_come_in_time_order_with_their_latest_diagnosis,
+    a_check_belongs_to_its_vehicle,
+    messages_round_trip_in_time_order,
 ]

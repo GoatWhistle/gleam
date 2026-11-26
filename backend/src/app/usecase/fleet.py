@@ -5,7 +5,13 @@ from datetime import datetime
 from app.domain.diagnosis import Diagnosis
 from app.domain.errors import NotFound
 from app.domain.fleet import engine_family
-from app.usecase.dto import CheckView, DiagnosisRecord, RegistryVehicle, VehicleRecord
+from app.usecase.dto import (
+    CheckView,
+    DiagnosisRecord,
+    MessageRecord,
+    RegistryVehicle,
+    VehicleRecord,
+)
 from app.usecase.interface import DiagnosticsService, FleetRegistry, UnitOfWorkFactory
 
 
@@ -19,6 +25,7 @@ class VehicleOverview:
 class VehicleDetails:
     vehicle: VehicleRecord
     checks: tuple[CheckView, ...]
+    messages: tuple[MessageRecord, ...]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -52,7 +59,8 @@ class GetVehicle:
             if vehicle is None:
                 raise NotFound(f"Vehicle {vehicle_id} not found")
             checks = await uow.fleet.list_checks([vehicle_id])
-        return VehicleDetails(vehicle=vehicle, checks=tuple(checks))
+            messages = await uow.conversations.list_for_vehicle(vehicle_id)
+        return VehicleDetails(vehicle=vehicle, checks=tuple(checks), messages=tuple(messages))
 
 
 class SeedFleet:

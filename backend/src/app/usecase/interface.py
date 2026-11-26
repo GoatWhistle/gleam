@@ -10,6 +10,7 @@ from app.usecase.dto import (
     DiagnosisRecord,
     FaultTypeRecord,
     FleetSnapshot,
+    MessageRecord,
     VehicleRecord,
 )
 
@@ -59,10 +60,21 @@ class FleetRepository(Protocol):
 
     async def list_checks(self, vehicle_ids: Sequence[str]) -> list[CheckView]: ...
 
+    async def get_check(self, vehicle_id: str, session_id: str) -> CheckRecord | None: ...
+
+
+class ConversationRepository(Protocol):
+    async def add(self, message: MessageRecord) -> None: ...
+
+    async def list_for_vehicle(self, vehicle_id: str) -> list[MessageRecord]: ...
+
 
 class UnitOfWork(Protocol):
     @property
     def fleet(self) -> FleetRepository: ...
+
+    @property
+    def conversations(self) -> ConversationRepository: ...
 
     async def __aenter__(self) -> Self: ...
 
