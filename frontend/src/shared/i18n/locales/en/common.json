@@ -23,6 +23,10 @@
   "state": {
     "loading": "Loading"
   },
+  "data": {
+    "short": "RU",
+    "language": "Russian text from the customer data"
+  },
   "value": {
     "none": "not set",
     "noneLabel": "No value"

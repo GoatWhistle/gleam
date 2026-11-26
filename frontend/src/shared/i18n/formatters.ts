@@ -8,6 +8,7 @@ export interface Formatters {
   readonly percent: (ratio: number, fractionDigits?: number) => string
   readonly money: (value: number, currency: string) => string
   readonly date: (value: DateInput) => string
+  readonly day: (value: DateInput) => string
   readonly time: (value: DateInput) => string
   readonly dateTime: (value: DateInput) => string
   readonly relative: (value: number, unit: Intl.RelativeTimeFormatUnit) => string
@@ -35,6 +36,7 @@ export function createFormatters(locale: Locale, timeZone?: string): Formatters 
   const zone = timeZone === undefined ? {} : { timeZone }
   const numberFormat = numberFormatCache(tag)
   const dateFormat = new Intl.DateTimeFormat(tag, { dateStyle: "long", ...zone })
+  const dayFormat = new Intl.DateTimeFormat(tag, { day: "numeric", month: "short", ...zone })
   const timeFormat = new Intl.DateTimeFormat(tag, { timeStyle: "short", ...zone })
   const dateTimeFormat = new Intl.DateTimeFormat(tag, {
     dateStyle: "medium",
@@ -51,6 +53,7 @@ export function createFormatters(locale: Locale, timeZone?: string): Formatters 
       numberFormat({ style: "percent", ...digits(fractionDigits) }).format(ratio),
     money: (value, currency) => numberFormat({ style: "currency", currency }).format(value),
     date: (value) => dateFormat.format(new Date(value)),
+    day: (value) => dayFormat.format(new Date(value)),
     time: (value) => timeFormat.format(new Date(value)),
     dateTime: (value) => dateTimeFormat.format(new Date(value)),
     relative: (value, unit) => relativeFormat.format(value, unit),

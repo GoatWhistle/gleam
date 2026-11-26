@@ -1,3 +1,10 @@
+export { DataText, type DataTextProps } from "./data-display/data-text/data-text"
+export {
+  StatusBadge,
+  type StatusBadgeProps,
+  type StatusSize,
+  type StatusTone,
+} from "./data-display/status-badge/status-badge"
 export {
   Segmented,
   type SegmentedDisplay,
@@ -6,6 +13,7 @@ export {
 } from "./forms/segmented/segmented"
 export { Card, type CardProps } from "./layout/card/card"
 export { PageHeader, type PageHeaderProps } from "./layout/page-header/page-header"
+export { ScrollArea } from "./layout/scroll-area/scroll-area"
 export {
   Button,
   type ButtonProps,

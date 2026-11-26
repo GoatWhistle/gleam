@@ -68,3 +68,9 @@
   cursor: inherit;
   appearance: none;
 }
+
+.count {
+  composes: captionText from "../../../styles/compose.module.css";
+  font-family: var(--font-mono);
+  font-variant-numeric: var(--font-numeric);
+}

@@ -1,22 +1,24 @@
 {
   "title": "Garage",
-  "list": "Vehicles",
-  "vin": "VIN …{{suffix}}",
-  "codes": "Fault codes",
-  "status": {
-    "active": "In progress",
-    "waiting": "Waiting"
+  "description": "Vehicles with an anomaly in their latest check come first.",
+  "list": "Fleet vehicles",
+  "filter": {
+    "legend": "Show vehicles",
+    "all": "All",
+    "attention": "Need attention",
+    "failed": "Recording failed",
+    "normal": "Normal"
   },
   "unavailable": {
-    "title": "Vehicle list unavailable",
-    "description": "The garage could not be loaded. Try fetching your vehicles again."
+    "title": "Vehicle list unavailable"
   },
   "empty": {
-    "title": "No vehicles in the garage yet",
-    "description": "Vehicles sent for diagnosis will appear here."
+    "title": "The garage is empty",
+    "description": "Load the customer fleet with the seed-fleet command described in the run guide."
   },
-  "refreshFailed": "Could not refresh the vehicle list",
-  "inspection": "Photo inspection",
-  "inspectionHint": "Select a part in a photo and save the crop.",
-  "sample": "Sample frame"
+  "filtered": {
+    "title": "No vehicles with this status",
+    "description": "Choose another filter."
+  },
+  "refreshFailed": "Could not refresh the list"
 }

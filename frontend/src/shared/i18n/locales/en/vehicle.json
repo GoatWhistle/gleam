@@ -1,39 +1,64 @@
 {
-  "title": "Vehicle workspace",
-  "garage": "Vehicles",
-  "navigation": "Vehicle workspace sections",
+  "title": "Vehicle",
+  "garage": "Garage",
   "panels": {
-    "chat": "Chat",
-    "order": "Work order"
+    "chat": "Check"
   },
   "unavailable": {
-    "chat": "Conversation unavailable",
-    "order": "Work order unavailable",
-    "detail": "The vehicle service could not return this record. Try again to load it."
-  },
-  "identity": {
-    "year": "Year",
-    "vin": "VIN ending",
-    "status": "Status"
-  },
-  "status": {
-    "active": "In progress",
-    "waiting": "Waiting"
+    "chat": "Vehicle record unavailable",
+    "detail": "The service did not return this vehicle. Try loading it again."
   },
   "chat": {
     "empty": "Start a conversation",
-    "first": "Record the symptom, when it occurs and what you have checked.",
-    "technician": "Technician",
-    "note": "Message about the vehicle",
-    "placeholder": "Message about the vehicle…",
-    "send": "Send message",
-    "failed": "Message could not be sent. Your text is here to try again."
+    "first": "Ask about the vehicle: what to check, whether it can drive to the workshop.",
+    "technician": "Mechanic",
+    "note": "Question for the agent",
+    "placeholder": "Question about the vehicle",
+    "send": "Send question",
+    "failed": "The question was not sent. Your text is kept so you can send it again."
   },
-  "order": {
-    "works": "Proposed work",
-    "placeholder": "Describe the checks, parts and work for this vehicle…",
-    "save": "Save draft",
-    "saved": "Draft saved",
-    "failed": "Could not save the draft. Try saving it again."
+  "term": {
+    "body": {
+      "truck": "truck",
+      "bus": "bus",
+      "offroad": "4×4 vehicle"
+    },
+    "fuel": {
+      "diesel": "diesel",
+      "petrol": "petrol"
+    }
+  },
+  "body": {
+    "truck": "Truck",
+    "bus": "Bus",
+    "offroad": "4×4 off-roader"
+  },
+  "fuel": {
+    "diesel": "Diesel",
+    "petrol": "Petrol"
+  },
+  "field": {
+    "plate": "Registration plate",
+    "garage": "Garage number",
+    "engine": "Engine",
+    "fuel": "Fuel",
+    "body": "Vehicle type"
+  },
+  "check": {
+    "state": {
+      "normal": "Normal",
+      "anomaly": "Anomaly",
+      "check_failed": "Recording failed",
+      "pending": "No result"
+    },
+    "quality": {
+      "good": "Clean recording",
+      "warning": "Noisy recording",
+      "bad": "Unusable recording"
+    },
+    "noisy": "Noise",
+    "code": "Fault code",
+    "score": "Score",
+    "confidence": "Confidence"
   }
 }

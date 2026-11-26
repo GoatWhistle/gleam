@@ -12,4 +12,3 @@ export {
 } from "./client"
 export { createQueryClient, shouldRetry } from "./query-client"
 export type { components, paths } from "./schema.gen"
-export type { components as VehicleContract } from "./vehicle.gen"

@@ -9,6 +9,7 @@ export interface SegmentedOption<T extends string> {
   readonly label: string
   readonly icon?: IconName
   readonly short?: string
+  readonly count?: string | undefined
 }
 
 export type SegmentedDisplay = "label" | "icon" | "short"
@@ -26,16 +27,18 @@ interface OptionFaceProps {
   readonly label: string
   readonly icon: IconName | undefined
   readonly short: string | undefined
+  readonly count: string | undefined
   readonly display: SegmentedDisplay
 }
 
-function OptionFace({ label, icon, short, display }: OptionFaceProps) {
+function OptionFace({ label, icon, short, count, display }: OptionFaceProps) {
   const glyph = icon === undefined ? null : <Icon name={icon} size="sm" />
   if (display === "label")
     return (
       <>
         {glyph}
         <span>{label}</span>
+        {count === undefined ? null : <span className={styles.count}>{count}</span>}
       </>
     )
   return (
@@ -89,6 +92,7 @@ export function Segmented<T extends string>({
             label={option.label}
             icon={option.icon}
             short={option.short}
+            count={option.count}
             display={display}
           />
         </label>

@@ -1,10 +1,9 @@
-import { useEffect, useRef } from "react"
-import { useSendMessage, type VehicleDetail } from "@/entities/vehicle"
+import { useEffect, useRef, useState } from "react"
+import { useAskAgent, type VehicleDetail } from "@/entities/vehicle"
 import { useFormatters, useTranslation } from "@/shared/i18n"
 import { Button, EmptyState, Icon } from "@/shared/ui"
 import { BrandLogo } from "@/shared/ui/brand/brand-logo"
 import { ScrollArea } from "@/shared/ui/layout/scroll-area/scroll-area"
-import { useVehicleDraft } from "../use-vehicle-draft"
 import styles from "./conversation.module.css"
 
 interface ConversationProps {
@@ -15,20 +14,20 @@ interface ConversationProps {
 export function Conversation({ id, vehicle }: ConversationProps) {
   const { t } = useTranslation()
   const format = useFormatters()
-  const draft = useVehicleDraft(id, "chat", "")
-  const mutation = useSendMessage(id)
+  const [text, setText] = useState("")
+  const mutation = useAskAgent(id)
   const field = useRef<HTMLTextAreaElement>(null)
   const history = useRef<HTMLDivElement>(null)
   const lastMessage = vehicle?.messages.at(-1)?.id
   useEffect(() => {
     if (lastMessage && history.current) history.current.scrollTop = history.current.scrollHeight
   }, [lastMessage])
-  const canSend = Boolean(vehicle && draft.text.trim() && !mutation.isPending)
+  const canSend = Boolean(vehicle && text.trim() && !mutation.isPending)
   async function send() {
     if (!canSend) return
     try {
-      await mutation.mutateAsync(draft.text.trim())
-      draft.update(null)
+      await mutation.mutateAsync({ text: text.trim(), session_id: null })
+      setText("")
       field.current?.focus()
     } catch {
       field.current?.focus()
@@ -88,11 +87,11 @@ export function Conversation({ id, vehicle }: ConversationProps) {
           maxLength={4000}
           rows={1}
           className={styles.input}
-          value={draft.text}
+          value={text}
           readOnly={mutation.isPending}
           aria-label={t("vehicle:chat.note")}
           placeholder={t("vehicle:chat.placeholder")}
-          onChange={(event) => draft.update(event.target.value)}
+          onChange={(event) => setText(event.target.value)}
           onKeyDown={(event) => {
             if (
               event.key === "Enter" &&
