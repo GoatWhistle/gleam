@@ -4,6 +4,13 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request
 
 from app.controller.errors import ErrorResponse
+from app.controller.vehicles.mappers import (
+    draft_out,
+    message_out,
+    ticket_out,
+    vehicle_detail,
+    vehicle_summary,
+)
 from app.controller.vehicles.schemas import (
     DraftRequest,
     DraftResult,
@@ -13,11 +20,6 @@ from app.controller.vehicles.schemas import (
     Ticket,
     VehicleDetail,
     VehicleSummary,
-    draft_out,
-    message_out,
-    ticket_out,
-    vehicle_detail,
-    vehicle_summary,
 )
 from app.usecase.conversation import AnswerMessage
 from app.usecase.diagnosis import ExplainCheck, RunDiagnosis
