@@ -71,3 +71,8 @@ class TicketRejected(DomainError):
 class WarningNotAcknowledged(DomainError):
     code = "warning_not_acknowledged"
     message = "The mechanic must confirm the warning before the ticket is sent"
+
+
+class CacheReadOnly(DomainError):
+    code = "cache_read_only"
+    message = "Embedding cache cannot be written"

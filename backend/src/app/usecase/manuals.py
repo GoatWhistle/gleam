@@ -2,7 +2,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
-from app.domain.errors import IndexNotReady, UnknownEngine
+from app.domain.errors import CacheReadOnly, IndexNotReady, UnknownEngine
 from app.domain.fleet import EngineFamily, engine_family
 from app.domain.manual import ManualPage, Passage, SearchMode, passages_for, text_key
 from app.usecase.dto import (
@@ -29,6 +29,7 @@ class IndexReport:
     skipped_pages: int
     dimensions: int
     reused: int
+    cache_saved: bool
 
 
 class BuildIndex:
@@ -52,6 +53,7 @@ class BuildIndex:
         self._progress = progress
         self._cache = cache
         self._reused = 0
+        self._cache_saved = False
 
     async def __call__(self) -> IndexReport:
         manuals: list[ManualRecord] = []
@@ -95,6 +97,7 @@ class BuildIndex:
             skipped_pages=skipped,
             dimensions=dimensions,
             reused=self._reused,
+            cache_saved=self._cache_saved,
         )
 
     async def _embed(self, texts: Sequence[str]) -> list[Sequence[float]]:
@@ -110,8 +113,12 @@ class BuildIndex:
             if self._progress is not None:
                 self._progress(len(computed), len(missing))
         result = [computed[i] if i in computed else cached[keys[i]] for i in range(len(texts))]
-        if self._cache is not None and result:
-            await self._cache.save(self._model, dict(zip(keys, result, strict=True)))
+        if self._cache is not None and computed:
+            try:
+                await self._cache.save(self._model, dict(zip(keys, result, strict=True)))
+                self._cache_saved = True
+            except CacheReadOnly:
+                self._cache_saved = False
         return result
 
 

@@ -7,6 +7,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from pathlib import Path
 
+from app.domain.errors import CacheReadOnly
 from app.usecase.dto import (
     CheckRecord,
     FaultTypeRecord,
@@ -118,7 +119,10 @@ class EmbeddingCacheFile:
         return await asyncio.to_thread(self._read, model)
 
     async def save(self, model: str, vectors: Mapping[str, Sequence[float]]) -> None:
-        await asyncio.to_thread(self._write, model, dict(vectors))
+        try:
+            await asyncio.to_thread(self._write, model, dict(vectors))
+        except OSError as exc:
+            raise CacheReadOnly(f"Cannot write {self._path(model)}: {exc.strerror}") from exc
 
     def _path(self, model: str) -> Path:
         safe = re.sub(r"[^0-9a-zA-Z._-]", "_", model)

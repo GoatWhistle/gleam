@@ -90,7 +90,7 @@ def main(argv: list[str] | None = None) -> None:
         print(
             f"build-index: {index.manuals} manuals, {index.passages} passages, "
             f"{index.skipped_pages} drawing pages skipped, {index.dimensions} dimensions, "
-            f"{index.reused} vectors from cache"
+            f"{index.reused} vectors from cache, cache saved: {index.cache_saved}"
         )
     if args.command == "export-embeddings":
         print(f"export-embeddings: {asyncio.run(export_embeddings(config))} vectors")
