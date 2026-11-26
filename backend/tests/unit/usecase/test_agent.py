@@ -316,3 +316,49 @@ def test_contradicting_pages_are_kept_in_their_own_section() -> None:
 
     assert "421-461" in result.answer.conflicts
     assert result.answer.unsupported_numbers == ()
+
+
+def test_plain_fragment_mentions_become_document_pages() -> None:
+    result, _ = reply(
+        [
+            {"action": "search_manual", "query": "коренные подшипники зазор клапанов"},
+            answering(
+                [1, 2], checks="Момент 421-461 Н*м (фрагменты 1, 2). Повторить по фрагменту 1."
+            ),
+        ]
+    )
+
+    assert "фрагмент" not in result.answer.checks
+    assert "с. 41" in result.answer.checks
+    assert result.answer.unsupported_numbers == ()
+
+
+def test_no_conflict_statement_leaves_the_conflicts_block_empty() -> None:
+    result, _ = reply(
+        [
+            {"action": "search_manual", "query": "коренные подшипники"},
+            answering(
+                [1],
+                checks="Затянуть моментом 421-461 Н*м",
+                conflicts="Противоречий между фрагментами нет. Отдельно: страница про другой двигатель.",
+            ),
+        ]
+    )
+
+    assert result.answer.conflicts == ""
+    assert "Отдельно: страница про другой двигатель." in result.answer.limitations
+
+
+def test_limitations_mentioning_a_ban_do_not_flag_one() -> None:
+    result, _ = reply(
+        [
+            {"action": "search_manual", "query": "коренные подшипники"},
+            answering(
+                [1],
+                checks="Затянуть моментом 421-461 Н*м",
+                limitations="Нет указания, запрещена ли эксплуатация при этой неисправности.",
+            ),
+        ]
+    )
+
+    assert result.answer.unsupported_ban is False

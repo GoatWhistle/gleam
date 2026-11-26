@@ -16,7 +16,12 @@ from app.usecase.agent_types import cited_indices
 from app.usecase.dto import AnswerRecord, PassageHit
 
 FRAGMENT_MARKER = re.compile(r"(?:фрагмент\w*\s*)?\[(\d+)\]", re.IGNORECASE)
+PLAIN_FRAGMENTS = re.compile(r"(?:по\s+)?фрагмент\w*\s+(\d+(?:\s*(?:,|и)\s*\d+)*)", re.IGNORECASE)
+NO_CONFLICT = re.compile(
+    r"^\s*(?:\w+\s+){0,1}противоречи\w*[^.:!?]*?\bнет\b[^.:!?]*[.:!?]?\s*", re.IGNORECASE
+)
 GROUNDED = ("observations", "checks", "repair", "conflicts")
+BAN_SECTIONS = ("observations", "hypotheses", "checks", "repair", "conflicts")
 REMOVED_NOTE = (
     "Из ответа убраны утверждения с числами, которых нет на найденных страницах руководства."
 )
@@ -49,7 +54,8 @@ def grounded_answer(
     raw: object, passages: Sequence[PassageHit], data: str
 ) -> tuple[AnswerRecord, list[PassageHit]]:
     fields = raw if isinstance(raw, Mapping) else {}
-    sections = {name: str(fields.get(name) or "").strip() for name in SECTIONS}
+    sections = {name: bracketed(str(fields.get(name) or "").strip()) for name in SECTIONS}
+    sections = _split_conflicts(sections)
     chosen = valid_indices(cited_indices(fields), len(passages))
     if bool(fields.get("insufficient")) or not chosen:
         return _insufficient(sections["limitations"]), []
@@ -72,10 +78,26 @@ def grounded_answer(
         insufficient=False,
         no_instruction=False,
         unsupported_numbers=tuple(removed),
-        unsupported_ban=unsupported_ban(shown.values(), sources),
+        unsupported_ban=unsupported_ban([shown[name] for name in BAN_SECTIONS], sources),
         **shown,
     )
     return answer, grounding.cited
+
+
+def bracketed(text: str) -> str:
+    def numbers(match: re.Match[str]) -> str:
+        return "; ".join(f"[{n}]" for n in re.findall(r"\d+", match.group(1)))
+
+    return PLAIN_FRAGMENTS.sub(numbers, text)
+
+
+def _split_conflicts(sections: dict[str, str]) -> dict[str, str]:
+    match = NO_CONFLICT.match(sections["conflicts"])
+    if match is None:
+        return sections
+    rest = sections["conflicts"][match.end() :].strip()
+    limitations = f"{sections['limitations']} {rest}".strip()
+    return {**sections, "conflicts": "", "limitations": limitations}
 
 
 def strip_markers(text: str) -> str:
