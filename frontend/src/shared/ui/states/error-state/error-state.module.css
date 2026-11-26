@@ -7,6 +7,10 @@
   color: var(--status-danger);
 }
 
+.contextIcon {
+  color: var(--text-muted);
+}
+
 .title {
   font-weight: var(--weight-semibold);
   text-wrap: balance;

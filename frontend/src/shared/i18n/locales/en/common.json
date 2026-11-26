@@ -10,9 +10,14 @@
     }
   },
   "shell": {
+    "navigation": "Main navigation",
+    "garage": "Garage",
+    "diagnostics": "Diagnostics",
+    "inspection": "Inspection",
     "skip": "Skip to content"
   },
   "action": {
+    "back": "Back",
     "retry": "Try again",
     "home": "Go to the start page"
   },
@@ -38,7 +43,9 @@
     }
   },
   "notFound": {
+    "code": "404",
     "title": "Page not found",
-    "description": "The address may contain a typo, or the page has moved."
+    "description": "The address may contain a typo, or the page has moved.",
+    "help": "Available sections"
   }
 }

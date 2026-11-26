@@ -1,0 +1,71 @@
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(var(--space-64), 25%) auto;
+  grid-template-areas: "identity portrait arrow" "findings findings findings" "activity activity activity";
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-20) var(--space-4);
+  border-block-start: var(--hairline) solid var(--border-subtle);
+  color: var(--text-primary);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+.identity {
+  grid-area: identity;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.identity strong {
+  font-size: var(--font-size-subheading);
+  font-weight: var(--weight-medium);
+}
+.registration {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-12);
+  color: var(--text-muted);
+  font-size: var(--font-size-caption);
+}
+.portrait {
+  grid-area: portrait;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+}
+.portrait img {
+  width: 100%;
+  height: var(--space-64);
+  object-fit: contain;
+}
+.findings {
+  grid-area: findings;
+  display: grid;
+  gap: var(--space-8);
+  font-size: var(--font-size-body-sm);
+  overflow-wrap: anywhere;
+}
+.activity {
+  grid-area: activity;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+}
+.activity[data-status="waiting"] {
+  color: var(--status-warning);
+}
+.arrow {
+  grid-area: arrow;
+  color: var(--text-muted);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .row:hover .identity strong {
+    text-decoration: underline;
+    text-underline-offset: var(--space-4);
+  }
+  .row:hover .arrow {
+    transform: translateX(var(--shift-anchor));
+  }
+}

@@ -3,6 +3,9 @@
   align-content: start;
   gap: var(--space-16);
   min-inline-size: 0;
+}
+
+.raised {
   padding: var(--space-card);
   border: var(--hairline) solid var(--border-subtle);
   border-radius: var(--radius-lg);

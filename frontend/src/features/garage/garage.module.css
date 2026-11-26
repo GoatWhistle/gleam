@@ -1,0 +1,8 @@
+.unavailable {
+  align-items: flex-start;
+  padding: var(--space-24) 0;
+  text-align: start;
+}
+.loading {
+  padding-block: var(--space-32);
+}

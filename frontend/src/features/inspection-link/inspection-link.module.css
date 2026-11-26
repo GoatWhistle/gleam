@@ -1,0 +1,47 @@
+.inspection {
+  display: block;
+  min-inline-size: 0;
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2.1;
+  border-radius: var(--radius-lg);
+  background: var(--surface-sunken);
+}
+.frame img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 50% 46%;
+}
+.sample {
+  position: absolute;
+  inset-block-start: var(--space-12);
+  inset-inline-start: var(--space-12);
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-pill);
+  color: var(--text-on-inverse);
+  background: var(--surface-inverse);
+  font-size: var(--font-size-caption);
+}
+.focus {
+  position: absolute;
+  inset: 28% 30% 45% 52%;
+  border: var(--hairline) solid var(--signal);
+  border-radius: var(--radius-xs);
+}
+.caption {
+  padding-block: var(--space-16);
+}
+.caption svg {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .inspection:hover .caption svg {
+    transform: translateX(var(--shift-anchor));
+  }
+}

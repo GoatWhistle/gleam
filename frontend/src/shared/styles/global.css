@@ -7,18 +7,21 @@
 @import "./tokens/elevation.css";
 @import "./tokens/motion.css";
 @import "./tokens/keyframes.css";
+@import "./tokens/preference-transitions.css";
+@import "./tokens/screen-transitions.css";
 
 html {
   background-color: var(--surface-base);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: var(--font-size-body);
+  font-optical-sizing: auto;
   line-height: var(--line-height-body);
-  letter-spacing: var(--tracking-normal);
+  letter-spacing: var(--tracking-body);
   font-feature-settings: var(--font-features);
 }
 
 body {
+  font-size: var(--font-size-body);
   background-color: var(--surface-base);
 }
 
@@ -76,8 +79,8 @@ samp {
 }
 
 ::selection {
-  background-color: var(--action-primary);
-  color: var(--action-primary-text);
+  background-color: var(--signal);
+  color: var(--signal-text);
 }
 
 ::view-transition-old(root),

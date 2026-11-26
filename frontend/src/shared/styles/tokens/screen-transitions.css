@@ -1,0 +1,77 @@
+:root {
+  --screen-enter-x: 0px;
+  --screen-exit-x: 0px;
+  --screen-enter-y: 0px;
+  --screen-exit-y: 0px;
+  --screen-duration: var(--dur-base);
+}
+
+:is([data-screen-motion="push"], [data-screen-enter="push"]) {
+  --screen-enter-x: var(--space-32);
+  --screen-exit-x: calc(-1 * var(--space-12));
+}
+:is([data-screen-motion="pop"], [data-screen-enter="pop"]) {
+  --screen-enter-x: calc(-1 * var(--space-12));
+  --screen-exit-x: var(--space-32);
+  --screen-duration: var(--dur-exit);
+}
+:is([data-screen-motion="present"], [data-screen-enter="present"]) {
+  --screen-enter-y: var(--space-40);
+  --screen-duration: var(--dur-panel);
+}
+:is([data-screen-motion="dismiss"], [data-screen-enter="dismiss"]) {
+  --screen-exit-y: var(--space-40);
+  --screen-duration: var(--dur-exit);
+}
+:is([data-screen-motion="replace"], [data-screen-enter="replace"]) {
+  --screen-duration: var(--dur-fast);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-screen-enter] {
+    animation: kf-screen-enter var(--screen-duration) var(--ease-out) both;
+  }
+  [data-screen-surface="true"] {
+    view-transition-name: gleam-screen;
+  }
+  :root[data-screen-motion]::view-transition-group(root),
+  :root[data-screen-motion]::view-transition-new(root),
+  :root[data-screen-motion]::view-transition-group(gleam-screen) {
+    animation: none;
+  }
+  :root[data-screen-motion]::view-transition-old(root) {
+    display: none;
+  }
+  :root[data-screen-motion]::view-transition-image-pair(gleam-screen) {
+    overflow: clip;
+    background: var(--surface-base);
+  }
+  :root[data-screen-motion]::view-transition-old(gleam-screen) {
+    animation: kf-screen-exit var(--screen-duration) var(--ease-out) both;
+    mix-blend-mode: normal;
+  }
+  :root[data-screen-motion]::view-transition-new(gleam-screen) {
+    animation: kf-screen-enter var(--screen-duration) var(--ease-out) both;
+    mix-blend-mode: normal;
+  }
+  :root:is([data-screen-motion="pop"], [data-screen-motion="dismiss"])::view-transition-old(
+    gleam-screen
+  ) {
+    z-index: 1;
+  }
+  :root[data-screen-motion="instant"]::view-transition-old(gleam-screen) {
+    display: none;
+  }
+  :root[data-screen-motion="instant"]::view-transition-new(gleam-screen) {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root::view-transition-old(root) {
+    display: none;
+  }
+  :root::view-transition-group(*),
+  :root::view-transition-new(*) {
+    animation: none;
+  }
+}

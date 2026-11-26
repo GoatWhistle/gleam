@@ -10,6 +10,7 @@
   --space-40: 40px;
   --space-48: 48px;
   --space-64: 64px;
+  --space-80: 80px;
 
   --space-page: var(--space-24);
   --space-page-wide: var(--space-32);
@@ -19,21 +20,24 @@
 
   --hairline: 1px;
   --target-min: 44px;
-  --control-height: 44px;
+  --control-height: 48px;
   --control-height-compact: 36px;
   --icon-sm: 16px;
   --icon-md: 20px;
   --icon-lg: 24px;
   --icon-xl: 48px;
-  --icon-stroke: 1.75;
+  --icon-stroke: 1.5;
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
   --scrollbar-size: 10px;
   --scrollbar-gutter: 2px;
   --header-height: 64px;
+  --brand-wordmark-width: 104px;
+  --brand-wordmark-height: 36px;
   --state-min-height: 160px;
+  --not-found-min-height: 480px;
   --panel-min: 320px;
   --term-min: 160px;
-  --prose-measure: 70ch;
+  --prose-measure: 68ch;
   --field-max-width: 480px;
 }

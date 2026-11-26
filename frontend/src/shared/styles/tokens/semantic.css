@@ -18,7 +18,7 @@
   --text-primary: var(--ink);
   --text-secondary: var(--neutral-600);
   --text-muted: var(--neutral-500);
-  --text-disabled: color-mix(in oklab, var(--neutral-900) 38%, var(--neutral-0));
+  --text-disabled: var(--neutral-300);
   --text-accent: var(--accent-500);
   --text-danger: var(--red-600);
   --text-success: var(--green-700);
@@ -61,8 +61,8 @@
   --brand-accent: var(--accent-500);
 
   --chart-1: var(--ink);
-  --chart-2: var(--circuit-700);
-  --chart-3: var(--neutral-300);
+  --chart-2: var(--accent-500);
+  --chart-3: var(--circuit-700);
   --chart-grid: var(--neutral-150);
   --dot-grid: color-mix(in oklab, var(--ink) 11%, transparent);
   --scrim: color-mix(in oklab, var(--ink) 32%, transparent);
@@ -101,7 +101,7 @@
   --text-primary: var(--paper);
   --text-secondary: var(--dark-text-2);
   --text-muted: var(--dark-text-3);
-  --text-disabled: color-mix(in oklab, var(--neutral-50) 38%, var(--neutral-900));
+  --text-disabled: var(--neutral-600);
   --text-accent: var(--accent-300);
   --text-danger: var(--red-300);
   --text-success: var(--green-300);
@@ -144,8 +144,8 @@
   --brand-accent: var(--accent-300);
 
   --chart-1: var(--paper);
-  --chart-2: var(--circuit-300);
-  --chart-3: var(--neutral-600);
+  --chart-2: var(--accent-300);
+  --chart-3: var(--circuit-300);
   --chart-grid: var(--neutral-830);
   --dot-grid: color-mix(in oklab, var(--neutral-0) 10%, transparent);
   --scrim: color-mix(in oklab, var(--neutral-950) 60%, transparent);

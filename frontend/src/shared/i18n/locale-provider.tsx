@@ -28,10 +28,15 @@ export function LocaleProvider({ children, instance = defaultInstance }: LocaleP
   const [locale, setLocaleState] = useState<Locale>(() => currentLocale(instance))
   const [pageTitle, setPageTitle] = useState<string | null>(null)
 
-  const setLocale = useCallback((next: Locale) => {
-    setLocaleState(next)
-    storeLocale(next)
-  }, [])
+  const setLocale = useCallback(
+    (next: Locale) => {
+      if (instance.language !== next) void instance.changeLanguage(next)
+      document.documentElement.lang = next
+      setLocaleState(next)
+      storeLocale(next)
+    },
+    [instance],
+  )
 
   useEffect(() => {
     document.documentElement.lang = locale

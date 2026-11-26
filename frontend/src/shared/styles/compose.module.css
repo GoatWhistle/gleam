@@ -32,6 +32,18 @@
   transition: var(--transition-control-press);
 }
 
+.navigationLink {
+  composes: controlText pressable;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-block-size: var(--target-min);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
 .statePanel {
   display: flex;
   flex-direction: column;

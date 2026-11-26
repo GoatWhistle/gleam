@@ -1,0 +1,10 @@
+.logo {
+  display: block;
+  inline-size: var(--brand-wordmark-width);
+  block-size: var(--brand-wordmark-height);
+  color: var(--text-primary);
+}
+
+.accent {
+  fill: var(--brand-accent);
+}

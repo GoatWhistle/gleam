@@ -1,5 +1,6 @@
 import createClient from "openapi-fetch"
 import type { paths } from "./schema.gen"
+import type { paths as VehiclePaths } from "./vehicle.gen"
 
 export const SERVER_UNAVAILABLE = "server_unavailable"
 export const NETWORK_UNAVAILABLE = "network_unavailable"
@@ -52,12 +53,14 @@ function unavailable(): Response {
   })
 }
 
-export const api = createClient<paths>({ credentials: "same-origin" })
+export const api = createClient<paths & VehiclePaths>({ credentials: "same-origin" })
 
 api.use({
   onResponse({ response }) {
     const isJson = response.headers.get("Content-Type")?.includes("application/json") ?? false
-    return response.status >= 500 && !isJson ? unavailable() : undefined
+    return !isJson && (response.status >= 500 || (response.ok && response.status !== 204))
+      ? unavailable()
+      : undefined
   },
 })
 

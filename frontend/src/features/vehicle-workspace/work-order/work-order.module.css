@@ -1,0 +1,41 @@
+.editor {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.label {
+  composes: subheadingText from "../../../shared/styles/compose.module.css";
+}
+
+.input {
+  inline-size: 100%;
+  min-block-size: var(--state-min-height);
+  resize: vertical;
+  padding: var(--space-12) var(--space-16);
+  border: var(--hairline) solid var(--border-control);
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  caret-color: var(--ether);
+}
+
+.input::placeholder {
+  color: var(--text-secondary);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+
+.saved {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--text-success);
+}
+
+.error {
+  color: var(--text-danger);
+}

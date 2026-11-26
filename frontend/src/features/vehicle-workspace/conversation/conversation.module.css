@@ -1,0 +1,113 @@
+.conversation {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.scroll {
+  max-block-size: 55dvh;
+}
+
+.history {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: var(--space-12);
+  padding: var(--space-4);
+}
+
+.message {
+  display: grid;
+  flex: none;
+  gap: var(--space-4);
+  inline-size: fit-content;
+  max-inline-size: var(--prose-measure);
+  margin-inline-end: 12%;
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-sm);
+  background-color: var(--chat-incoming);
+  overflow-wrap: anywhere;
+}
+
+.message[data-author="technician"] {
+  align-self: end;
+  margin-inline: 12% 0;
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-lg);
+  background-color: var(--ether-soft);
+}
+
+.message p {
+  white-space: pre-wrap;
+}
+
+.message:last-child {
+  animation: var(--motion-fade-in);
+}
+
+.message time {
+  justify-self: end;
+  color: var(--text-secondary);
+  font-variant-numeric: var(--font-numeric);
+  font-size: var(--font-size-caption);
+}
+
+.author {
+  --brand-wordmark-width: var(--space-64);
+  --brand-wordmark-height: var(--space-20);
+}
+
+.composer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  padding: var(--space-4);
+  border: var(--hairline) solid var(--border-control);
+  border-radius: var(--radius-xl);
+  caret-color: var(--ether);
+}
+
+.composer:focus-within {
+  border-color: var(--focus-ring);
+}
+
+.input {
+  min-block-size: var(--target-min);
+  padding: var(--space-12) var(--space-4);
+  border: 0;
+  outline: 0;
+  field-sizing: content;
+  resize: none;
+  max-block-size: var(--state-min-height);
+  background-color: transparent;
+}
+
+.input::placeholder {
+  color: var(--text-secondary);
+}
+
+.camera {
+  composes: pressable from "../../../shared/styles/compose.module.css";
+  display: grid;
+  place-items: center;
+  inline-size: var(--target-min);
+  min-block-size: var(--target-min);
+  color: var(--text-secondary);
+  border-radius: var(--radius-pill);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .camera:hover {
+    background-color: var(--surface-hover);
+    color: var(--text-primary);
+  }
+}
+
+.send {
+  inline-size: var(--target-min);
+  min-block-size: var(--target-min);
+  padding: 0;
+}
+
+.error {
+  color: var(--text-danger);
+  font-size: var(--font-size-body-sm);
+}

@@ -1,27 +1,23 @@
 import { useTranslation } from "@/shared/i18n"
-import { THEMES, type Theme, useTheme } from "@/shared/theme"
-import { type IconName, Segmented, type SegmentedOption } from "@/shared/ui"
-
-const THEME_ICON: Readonly<Record<Theme, IconName>> = {
-  light: "theme-light",
-  dark: "theme-dark",
-}
+import { transitionPreference } from "@/shared/motion"
+import { useTheme } from "@/shared/theme"
+import { Button, Icon } from "@/shared/ui"
 
 export function ThemeSwitch() {
   const { t } = useTranslation()
   const { theme, setTheme } = useTheme()
-  const options: SegmentedOption<Theme>[] = THEMES.map((value) => ({
-    value,
-    label: t(`common:theme.${value}`),
-    icon: THEME_ICON[value],
-  }))
+  const next = theme === "dark" ? "light" : "dark"
+  const label = t(`common:theme.${next}`)
   return (
-    <Segmented
-      label={t("common:theme.legend")}
-      options={options}
-      value={theme}
-      display="icon"
-      onChange={setTheme}
-    />
+    <Button
+      variant="ghost"
+      aria-label={label}
+      title={label}
+      onClick={(event) =>
+        transitionPreference("theme", event.currentTarget, event.detail > 0, () => setTheme(next))
+      }
+    >
+      <Icon name={next === "dark" ? "theme-dark" : "theme-light"} size="md" />
+    </Button>
   )
 }

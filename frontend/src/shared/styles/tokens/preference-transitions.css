@@ -1,0 +1,57 @@
+:root {
+  --reveal-x: 50vw;
+  --reveal-y: 0px;
+  --reveal-radius: 150vmax;
+}
+:root[data-preference="theme"]::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-preference="theme"]::view-transition-new(root) {
+  z-index: 1;
+  animation: kf-theme-reveal var(--dur-panel) var(--ease-out) both;
+  mix-blend-mode: normal;
+}
+
+:root[data-preference="locale"]::view-transition-group(*) {
+  animation-duration: var(--dur-fast);
+  animation-timing-function: var(--ease-out);
+}
+:root[data-preference="locale"]::view-transition-old(root) {
+  animation: kf-fade-out var(--dur-fast-exit) var(--ease-out) both;
+}
+:root[data-preference="locale"]::view-transition-new(root) {
+  animation: kf-fade-in var(--dur-fast) var(--ease-out) both;
+}
+@supports (view-transition-name: match-element) {
+  :root[data-preference="locale"]
+    :is(
+      h1,
+      h2,
+      h3,
+      p,
+      dt,
+      dd,
+      figcaption,
+      legend,
+      label,
+      [data-language-label],
+      button > span > span
+    ) {
+    view-transition-name: match-element;
+  }
+  :root[data-preference="locale"]::view-transition-old(*) {
+    animation: kf-locale-out var(--dur-fast-exit) var(--ease-out) both;
+    mix-blend-mode: normal;
+  }
+  :root[data-preference="locale"]::view-transition-new(*) {
+    animation: kf-locale-in var(--dur-fast) var(--ease-out) var(--stagger) both;
+    mix-blend-mode: normal;
+  }
+  :root[data-preference="locale"]::view-transition-old(root) {
+    display: none;
+  }
+  :root[data-preference="locale"]::view-transition-new(root) {
+    animation: none;
+  }
+}

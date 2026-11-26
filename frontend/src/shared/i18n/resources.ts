@@ -3,12 +3,16 @@ import enCommon from "./locales/en/common.json"
 import enErrors from "./locales/en/errors.json"
 import enHealth from "./locales/en/health.json"
 import enHome from "./locales/en/home.json"
+import enInspection from "./locales/en/inspection.json"
+import enVehicle from "./locales/en/vehicle.json"
 import ruCommon from "./locales/ru/common.json"
 import ruErrors from "./locales/ru/errors.json"
 import ruHealth from "./locales/ru/health.json"
 import ruHome from "./locales/ru/home.json"
+import ruInspection from "./locales/ru/inspection.json"
+import ruVehicle from "./locales/ru/vehicle.json"
 
-export const NAMESPACES = ["common", "errors", "health", "home"] as const
+export const NAMESPACES = ["common", "errors", "health", "home", "inspection", "vehicle"] as const
 
 export type Namespace = (typeof NAMESPACES)[number]
 
@@ -19,6 +23,8 @@ const en = {
   errors: enErrors,
   health: enHealth,
   home: enHome,
+  inspection: enInspection,
+  vehicle: enVehicle,
 }
 
 const ru = {
@@ -26,6 +32,8 @@ const ru = {
   errors: ruErrors,
   health: ruHealth,
   home: ruHome,
+  inspection: ruInspection,
+  vehicle: ruVehicle,
 }
 
 export type Dictionary = typeof en

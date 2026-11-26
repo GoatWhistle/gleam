@@ -1,21 +1,22 @@
-import { LOCALES, type Locale, useLocale, useTranslation } from "@/shared/i18n"
-import { Segmented, type SegmentedOption } from "@/shared/ui"
+import { useLocale, useTranslation } from "@/shared/i18n"
+import { transitionPreference } from "@/shared/motion"
+import { Button } from "@/shared/ui"
 
 export function LocaleSwitch() {
   const { t } = useTranslation()
   const { locale, setLocale } = useLocale()
-  const options: SegmentedOption<Locale>[] = LOCALES.map((value) => ({
-    value,
-    label: t(`common:language.${value}`),
-    short: t(`common:language.short.${value}`),
-  }))
+  const next = locale === "ru" ? "en" : "ru"
+  const label = t(`common:language.${next}`)
   return (
-    <Segmented
-      label={t("common:language.legend")}
-      options={options}
-      value={locale}
-      display="short"
-      onChange={setLocale}
-    />
+    <Button
+      variant="ghost"
+      aria-label={label}
+      title={label}
+      onClick={(event) =>
+        transitionPreference("locale", event.currentTarget, event.detail > 0, () => setLocale(next))
+      }
+    >
+      {t(`common:language.short.${next}`)}
+    </Button>
   )
 }

@@ -1,7 +1,7 @@
-import { HealthCard } from "@/entities/health"
+import { Garage } from "@/features/garage"
+import { InspectionLink } from "@/features/inspection-link"
 import { useDocumentTitle, useTranslation } from "@/shared/i18n"
-import { Card, EmptyState, PageHeader } from "@/shared/ui"
-import { FormatSamples } from "./format-samples/format-samples"
+import { ButtonLink, Card, PageHeader } from "@/shared/ui"
 import styles from "./home-page.module.css"
 
 export function HomePage() {
@@ -9,17 +9,17 @@ export function HomePage() {
   useDocumentTitle(null)
   return (
     <div className={styles.page}>
-      <PageHeader title={t("home:title")} description={t("home:description")} />
+      <PageHeader title={t("home:title")} />
       <div className={styles.panels}>
-        <FormatSamples motionIndex={0} />
-        <HealthCard motionIndex={1} />
-        <Card as="div" motionIndex={2}>
-          <EmptyState
-            icon="empty"
-            title={t("home:empty.title")}
-            description={t("home:empty.description")}
-          />
+        <Card variant="plain" className={styles.garage} title={t("home:list")}>
+          <Garage />
+          <div className={styles.diagnostics}>
+            <ButtonLink variant="secondary" icon="scanner" to="/diagnostics">
+              {t("home:openDiagnostics")}
+            </ButtonLink>
+          </div>
         </Card>
+        <InspectionLink to="/inspection" />
       </div>
     </div>
   )

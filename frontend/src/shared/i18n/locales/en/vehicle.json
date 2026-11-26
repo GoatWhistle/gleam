@@ -1,0 +1,65 @@
+{
+  "title": "Vehicle workspace",
+  "diagnostics": "Diagnostics",
+  "select": {
+    "chat": "Choose a vehicle to open its conversation",
+    "scanner": "Choose a vehicle to view scanner data",
+    "order": "Choose a vehicle to prepare a work order",
+    "field": "Choose a vehicle first",
+    "action": "Choose a vehicle"
+  },
+  "garage": "Vehicles",
+  "navigation": "Vehicle workspace sections",
+  "panels": {
+    "chat": "Chat",
+    "scanner": "Scanner",
+    "order": "Work order"
+  },
+  "unavailable": {
+    "chat": "Conversation unavailable",
+    "scanner": "Scanner readings unavailable",
+    "order": "Work order unavailable",
+    "detail": "The vehicle service could not return this record. Try again to load it."
+  },
+  "identity": {
+    "year": "Year",
+    "vin": "VIN ending",
+    "status": "Status"
+  },
+  "status": {
+    "active": "In progress",
+    "waiting": "Waiting"
+  },
+  "chat": {
+    "empty": "Start a conversation",
+    "first": "Record the symptom, when it occurs and what you have checked.",
+    "technician": "Technician",
+    "camera": "Open camera",
+    "note": "Message about the vehicle",
+    "placeholder": "Message about the vehicle…",
+    "send": "Send message",
+    "failed": "Message could not be sent. Your text is here to try again."
+  },
+  "scanner": {
+    "parameters": "Stored readings",
+    "label": {
+      "rpm": "Engine speed",
+      "coolant": "Coolant",
+      "voltage": "Battery"
+    },
+    "unit": {
+      "rpm": "rpm",
+      "coolant": "°C",
+      "voltage": "V"
+    },
+    "codes": "Fault codes",
+    "noCodes": "No codes in the vehicle record."
+  },
+  "order": {
+    "works": "Proposed work",
+    "placeholder": "Describe the checks, parts and work for this vehicle…",
+    "save": "Save draft",
+    "saved": "Draft saved",
+    "failed": "Could not save the draft. Try saving it again."
+  }
+}

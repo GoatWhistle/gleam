@@ -4,13 +4,14 @@ import { staggerStyle } from "../../../motion"
 import styles from "./card.module.css"
 
 export interface CardProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
+  readonly variant?: "raised" | "plain"
   readonly as?: "section" | "article" | "aside" | "div"
   readonly title?: ReactNode
   readonly eyebrow?: ReactNode
   readonly description?: ReactNode
   readonly actions?: ReactNode
   readonly motionIndex?: number | undefined
-  readonly children: ReactNode
+  readonly children?: ReactNode
 }
 
 interface CardHeaderProps {
@@ -37,6 +38,7 @@ function CardHeader({ titleId, title, eyebrow, description, actions }: CardHeade
 }
 
 export function Card({
+  variant = "raised",
   as: Tag = "section",
   title,
   eyebrow,
@@ -55,7 +57,12 @@ export function Card({
     <Tag
       aria-labelledby={titled && rest["aria-label"] === undefined ? titleId : undefined}
       {...rest}
-      className={clsx(styles.card, entering && styles.entering, className)}
+      className={clsx(
+        styles.card,
+        variant === "raised" && styles.raised,
+        entering && styles.entering,
+        className,
+      )}
       style={entering ? { ...style, ...staggerStyle(motionIndex) } : style}
       data-motion={entering ? "fade" : undefined}
     >

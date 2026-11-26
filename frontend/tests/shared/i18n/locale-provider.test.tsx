@@ -66,11 +66,11 @@ describe("LocaleProvider", () => {
     expect(screen.getByRole("button").textContent).toBe(en.action.retry)
   })
 
-  it("falls back to the browser language, then to russian", () => {
+  it("uses russian for a new visit even when the browser prefers english", () => {
     localStorage.setItem(LOCALE_STORAGE_KEY, "de")
     setLanguages(["en-US"])
     const { unmount } = renderProbe()
-    expect(screen.getByRole("button").dataset.locale).toBe("en")
+    expect(screen.getByRole("button").dataset.locale).toBe("ru")
     unmount()
     setLanguages(["de-DE"])
     renderProbe()

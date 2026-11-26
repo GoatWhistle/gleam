@@ -2,10 +2,11 @@ import { clsx } from "clsx"
 import type { ReactNode } from "react"
 import { useTranslation } from "../../../i18n"
 import { Button } from "../../primitives/button/button"
-import { Icon } from "../../primitives/icon/icon"
+import { Icon, type IconName } from "../../primitives/icon/icon"
 import styles from "./error-state.module.css"
 
 export interface ErrorStateProps {
+  readonly icon?: IconName
   readonly title: string
   readonly description?: ReactNode | undefined
   readonly onRetry?: (() => void) | undefined
@@ -14,6 +15,7 @@ export interface ErrorStateProps {
 }
 
 export function ErrorState({
+  icon = "alert",
   title,
   description,
   onRetry,
@@ -23,7 +25,7 @@ export function ErrorState({
   const { t } = useTranslation()
   return (
     <div className={clsx(styles.error, className)} role="alert" data-motion="fade">
-      <Icon name="alert" size="lg" className={styles.icon} />
+      <Icon name={icon} size="lg" className={icon === "alert" ? styles.icon : styles.contextIcon} />
       <p className={styles.title}>{title}</p>
       {description === undefined ? null : <p className={styles.description}>{description}</p>}
       {onRetry === undefined ? null : (

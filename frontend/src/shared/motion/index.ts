@@ -9,6 +9,7 @@ export {
 } from "./css-tokens"
 export { type StaggerStyle, staggerStyle } from "./stagger"
 export { Swap, type SwapPhase, type SwapProps } from "./swap/swap"
+export { transitionPreference } from "./transition-preference"
 export { type InputModality, useInputModality } from "./use-input-modality"
 export { useLatched } from "./use-latched"
 export {

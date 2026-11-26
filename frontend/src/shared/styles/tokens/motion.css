@@ -3,6 +3,7 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-linear: linear;
+  --ease-orb: cubic-bezier(0.45, 0, 0.55, 1);
 
   --dur-instant: 80ms;
   --dur-press: 140ms;
@@ -13,7 +14,7 @@
   --dur-panel: 260ms;
   --dur-slow: 320ms;
   --dur-draw: 900ms;
-  --dur-spin: 800ms;
+  --dur-spin: 900ms;
   --dur-breathe: 2400ms;
 
   --stagger: 40ms;
