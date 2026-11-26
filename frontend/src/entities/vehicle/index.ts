@@ -65,6 +65,14 @@ export type {
 } from "./vehicle.types"
 export { VehicleIcon } from "./vehicle-icon/vehicle-icon"
 export { VehicleList } from "./vehicle-list/vehicle-list"
+export {
+  ORIGIN_LABEL,
+  ORIGIN_PATH,
+  readVehicleOrigin,
+  rememberVehicleOrigin,
+  useVehicleOrigin,
+  type VehicleOrigin,
+} from "./vehicle-origin"
 export { VehicleRow, vehicleHref } from "./vehicle-row/vehicle-row"
 export {
   BODY_LABEL,
