@@ -70,6 +70,8 @@ class FleetSnapshot:
 class VerdictRecord:
     outcome: str
     warnings: tuple[str, ...]
+    risk: str | None = None
+    risk_reasons: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

@@ -4,6 +4,7 @@ from test_verdict import make
 from app.domain.diagnosis import CheckStatus, SignalQuality
 from app.domain.fleet_status import FleetStatus, fleet_position
 from app.domain.ticket import UrgencyReason
+from app.usecase.diagnosis_records import risky_verdict_record
 
 
 def test_normal_check_keeps_the_vehicle_in_service() -> None:
@@ -47,3 +48,19 @@ def test_unreliable_checks_need_attention_not_quarantine(
 
 def test_vehicle_without_a_result_needs_attention() -> None:
     assert fleet_position(None, []).status is FleetStatus.ATTENTION
+
+
+def test_verdict_names_the_risk_and_its_reasons() -> None:
+    record = risky_verdict_record(
+        make(CheckStatus.ANOMALY, SignalQuality.GOOD, 0.9, "F01"), [0.2, 0.86]
+    )
+
+    assert (record.risk, record.risk_reasons) == ("high", ("routine_fault", "rising_score"))
+
+
+def test_verdict_below_the_threshold_has_no_risk() -> None:
+    record = risky_verdict_record(
+        make(CheckStatus.ANOMALY, SignalQuality.GOOD, 0.45, "F02"), [0.86]
+    )
+
+    assert record.risk is None

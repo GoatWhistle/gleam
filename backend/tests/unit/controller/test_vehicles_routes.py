@@ -116,6 +116,8 @@ def test_diagnosis_button_returns_the_verdict_message() -> None:
     assert body["diagnosis"]["verdict"] == {
         "outcome": "anomaly_low_confidence",
         "warnings": ["noisy_recording", "low_confidence", "recheck_required"],
+        "risk": None,
+        "risk_reasons": [],
     }
     assert body["tools"] == [{"tool": "get_diagnosis", "summary": "S-1: anomaly F01"}]
     assert body["answer"] is None

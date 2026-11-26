@@ -9,6 +9,7 @@ from app.usecase.agent_types import AgentContext
 from app.usecase.diagnosis_records import (
     GET_DIAGNOSIS,
     diagnosis_from_record,
+    risky_verdict_record,
     tool_summary,
     verdict_record,
 )
@@ -38,9 +39,18 @@ class RunDiagnosis:
             check = await uow.fleet.get_check(vehicle_id, session_id)
             if check is None:
                 raise NotFound(f"Check {session_id} of vehicle {vehicle_id} not found")
+            views = await uow.fleet.list_checks([vehicle_id])
         diagnosis = await self._diagnostics.diagnose(vehicle_id, session_id)
         now = self._clock()
         record = diagnosis_record(diagnosis, now, check.checked_at)
+        earlier = [
+            v.diagnosis.anomaly_score
+            for v in views
+            if v.check.checked_at < check.checked_at
+            and v.diagnosis is not None
+            and v.diagnosis.anomaly_score is not None
+        ]
+        scores = [*earlier, *([] if diagnosis.anomaly_score is None else [diagnosis.anomaly_score])]
         message = MessageRecord(
             id=self._ids(),
             vehicle_id=vehicle_id,
@@ -48,7 +58,7 @@ class RunDiagnosis:
             role="gleam",
             text="",
             diagnosis=record,
-            verdict=verdict_record(verdict_for(diagnosis)),
+            verdict=risky_verdict_record(diagnosis, scores),
             answer=None,
             citations=(),
             tools=(ToolCallRecord(tool=GET_DIAGNOSIS, summary=tool_summary(diagnosis)),),

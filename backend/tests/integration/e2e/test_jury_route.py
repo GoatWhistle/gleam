@@ -85,7 +85,12 @@ def test_c3_failed_recording_gives_no_conclusions_and_no_ticket(stand: TestClien
     draft = stand.post("/api/v1/vehicles/P456AT178/ticket-draft", json={"session_id": "S-0003"})
     explanation = stand.post("/api/v1/vehicles/P456AT178/checks/S-0003/explanation")
 
-    assert verdict["diagnosis"]["verdict"] == {"outcome": "check_failed", "warnings": []}
+    assert verdict["diagnosis"]["verdict"] == {
+        "outcome": "check_failed",
+        "warnings": [],
+        "risk": None,
+        "risk_reasons": [],
+    }
     assert verdict["answer"] is None
     assert draft.json()["reason"] == "check_failed"
     assert explanation.status_code == 409
@@ -100,6 +105,7 @@ def test_c1_anomaly_is_explained_from_the_engine_manual_and_ticketed(stand: Test
     detail = stand.get("/api/v1/vehicles/B418HK98").json()
 
     assert verdict["diagnosis"]["verdict"]["outcome"] == "anomaly"
+    assert verdict["diagnosis"]["verdict"]["risk"] == "high"
     assert explanation["citations"]
     assert {c["slug"] for c in explanation["citations"]} <= {"yamz-236m2-re", "yamz-236m2-rk"}
     assert body["kind"] == "draft"

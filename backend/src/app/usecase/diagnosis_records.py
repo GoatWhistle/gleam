@@ -1,5 +1,8 @@
+from collections.abc import Sequence
+
 from app.domain.diagnosis import CheckStatus, Diagnosis, SignalQuality
-from app.domain.verdict import Verdict, verdict_for
+from app.domain.ticket import decide_urgency
+from app.domain.verdict import Verdict, VerdictWarning, verdict_for
 from app.usecase.dto import DiagnosisRecord, VerdictRecord
 
 GET_DIAGNOSIS = "get_diagnosis"
@@ -8,6 +11,25 @@ GET_DIAGNOSIS = "get_diagnosis"
 def verdict_record(verdict: Verdict) -> VerdictRecord:
     return VerdictRecord(
         outcome=verdict.outcome.value, warnings=tuple(item.value for item in verdict.warnings)
+    )
+
+
+def risky_verdict_record(diagnosis: Diagnosis, scores: Sequence[float]) -> VerdictRecord:
+    verdict = verdict_for(diagnosis)
+    plain = verdict_record(verdict)
+    code = diagnosis.anomaly_type
+    if (
+        not verdict.is_anomaly
+        or code is None
+        or VerdictWarning.RECHECK_REQUIRED in verdict.warnings
+    ):
+        return plain
+    decision = decide_urgency(code, verdict, scores)
+    return VerdictRecord(
+        outcome=plain.outcome,
+        warnings=plain.warnings,
+        risk=decision.urgency.code,
+        risk_reasons=tuple(reason.value for reason in decision.reasons),
     )
 
 

@@ -84,8 +84,12 @@ def _message(row: Mapping[str, Any]) -> MessageRecord:
         checked = fields.get("checked_at")
         fields["checked_at"] = None if checked is None else datetime.fromisoformat(checked)
         diagnosis = DiagnosisRecord(**fields)
+        saved = stored["verdict"]
         verdict = VerdictRecord(
-            outcome=stored["verdict"]["outcome"], warnings=tuple(stored["verdict"]["warnings"])
+            outcome=saved["outcome"],
+            warnings=tuple(saved["warnings"]),
+            risk=saved.get("risk"),
+            risk_reasons=tuple(saved.get("risk_reasons", ())),
         )
     stored_answer = row["answer"]
     answer = None

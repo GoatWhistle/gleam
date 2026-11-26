@@ -36,6 +36,8 @@ class VehicleSummary(BaseModel):
 class Verdict(BaseModel):
     outcome: Outcome
     warnings: list[Warning]
+    risk: Literal["low", "medium", "high"] | None = None
+    risk_reasons: list[str] = []
 
 
 class DiagnosisOut(CheckSummary):

@@ -36,6 +36,8 @@ def message_out(message: MessageRecord, checked_at: datetime | None = None) -> M
             "verdict": {
                 "outcome": message.verdict.outcome,
                 "warnings": list(message.verdict.warnings),
+                "risk": message.verdict.risk,
+                "risk_reasons": list(message.verdict.risk_reasons),
             },
         }
     return Message.model_validate(

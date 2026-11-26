@@ -23,7 +23,7 @@
 | Поле | Что это |
 |---|---|
 | `role` | `technician` или `gleam` |
-| `diagnosis` | Результат проверки по контракту заказчика и `verdict`: `outcome` (`normal`, `anomaly`, `anomaly_low_confidence`, `check_failed`) и `warnings` (`noisy_recording`, `low_confidence`) |
+| `diagnosis` | Результат проверки по контракту заказчика и `verdict`: `outcome` (`normal`, `anomaly`, `anomaly_low_confidence`, `check_failed`), `warnings` (`noisy_recording`, `low_confidence`, `recheck_required`), для отклонения — `risk` (`low`, `medium`, `high`, смысл как у приоритета заявки) и его основание `risk_reasons` |
 | `answer` | Ответ агента по блокам: `observations`, `hypotheses`, `checks`, `repair`, `limitations`; флаги `insufficient` (данных недостаточно) и `no_instruction` (в руководстве на этот двигатель нет инструкции); `unsupported_numbers` — числа ответа, которых нет в процитированных страницах |
 | `citations` | Ссылки: обозначение документа, `slug`, `pdf_page` (номер страницы PDF), цитата, признак OCR |
 | `tools` | Какие инструменты вызвал агент: `get_diagnosis`, `search_manual`, `create_ticket_draft` |
