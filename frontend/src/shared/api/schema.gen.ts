@@ -336,6 +336,8 @@ export interface components {
         Reference: {
             /** Manual */
             manual: string;
+            /** Slug */
+            slug: string;
             /** Pdf Page */
             pdf_page: number;
         };
@@ -359,6 +361,13 @@ export interface components {
             draft_id: string;
             /** Session Id */
             session_id: string;
+            /** Anomaly Type */
+            anomaly_type: string;
+            /**
+             * Urgency
+             * @enum {string}
+             */
+            urgency: "low" | "medium" | "high";
             /**
              * Created At
              * Format: date-time

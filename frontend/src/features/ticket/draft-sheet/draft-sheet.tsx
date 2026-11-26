@@ -22,17 +22,15 @@ interface DraftSheetProps {
   readonly flow: TicketFlow
 }
 
-function referenceSource(vehicle: VehicleDetail, reference: Reference): SourceRef | null {
-  const citations = vehicle.messages.flatMap((message) => message.citations)
-  const same = citations.filter((item) => item.manual === reference.manual)
-  const document = same[0]
-  if (document === undefined) return null
-  const page = same.find((item) => item.pdf_page === reference.pdf_page)
+function referenceSource(vehicle: VehicleDetail, reference: Reference): SourceRef {
+  const cited = vehicle.messages
+    .flatMap((message) => message.citations)
+    .find((item) => item.slug === reference.slug && item.pdf_page === reference.pdf_page)
   return {
     manual: reference.manual,
-    slug: document.slug,
+    slug: reference.slug,
     page: reference.pdf_page,
-    quote: page?.quote,
+    quote: cited?.quote,
   }
 }
 
@@ -95,11 +93,11 @@ export function DraftSheet({ draft, vehicle, flow }: DraftSheetProps) {
           {draft.references.map((reference) => {
             const target = referenceSource(vehicle, reference)
             return (
-              <li key={`${reference.manual}-${reference.pdf_page.toString()}`}>
+              <li key={`${reference.slug}-${reference.pdf_page.toString()}`}>
                 <CitationChip
                   manual={reference.manual}
                   page={reference.pdf_page}
-                  onOpen={target === null ? undefined : () => setSource(target)}
+                  onOpen={() => setSource(target)}
                 />
               </li>
             )
