@@ -1,0 +1,63 @@
+{
+ "plan": "docs/validation-plan.md",
+ "dataset": {
+  "file": "benchmarks/data/rag_questions.jsonl",
+  "questions": 40
+ },
+ "limit": 8,
+ "modes": {
+  "lexical": {
+   "hit_at_5": 0.725,
+   "hit_at_8": 0.8,
+   "wrong_family": 0,
+   "missed_at_8": [
+    "q04",
+    "q13",
+    "q16",
+    "q17",
+    "q20",
+    "q29",
+    "q30",
+    "q37"
+   ]
+  },
+  "semantic": {
+   "hit_at_5": 0.875,
+   "hit_at_8": 0.9,
+   "wrong_family": 0,
+   "missed_at_8": [
+    "q09",
+    "q13",
+    "q29",
+    "q37"
+   ]
+  },
+  "hybrid": {
+   "hit_at_5": 0.9,
+   "hit_at_8": 0.925,
+   "wrong_family": 0,
+   "missed_at_8": [
+    "q09",
+    "q13",
+    "q29"
+   ]
+  }
+ },
+ "metrics": {
+  "M1_hit_at_5": {
+   "value": 0.9,
+   "threshold": ">= 0.8 and >= best baseline 0.875",
+   "verdict": "good"
+  },
+  "M2_hit_at_8": {
+   "value": 0.925,
+   "threshold": ">= 0.9",
+   "verdict": "good"
+  },
+  "M3_wrong_family": {
+   "value": 0,
+   "threshold": "== 0",
+   "verdict": "good"
+  }
+ }
+}
