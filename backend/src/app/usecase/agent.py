@@ -8,7 +8,7 @@ from app.domain.errors import ModelFailure, ModelTimeout, ServiceUnavailable
 from app.domain.inference import Completion, StructuredRequest
 from app.domain.manual import SearchMode
 from app.domain.ticket import asks_for_ticket
-from app.domain.verdict import verdict_for
+from app.domain.verdict import Outcome, verdict_for
 from app.usecase.agent_grounding import grounded_answer
 from app.usecase.agent_prompts import (
     ACTION_SCHEMA,
@@ -36,6 +36,7 @@ SEARCH_LIMIT = 8
 PASSAGE_LIMIT = 12
 OFFLINE_LIMIT = 3
 RETRY_PASSAGES = 5
+NO_CONCLUSIONS = frozenset({Outcome.CHECK_FAILED.value, Outcome.FAULT_MISMATCH.value})
 OFFLINE_MODE = "none"
 
 
@@ -191,7 +192,7 @@ class Agent:
 
     def _grounded(self, raw: object, run: _Run, context: AgentContext) -> AgentReply:
         data = "\n".join(self._parts(context, run)[:3])
-        answer, cited = grounded_answer(raw, run.passages, data)
+        answer, cited = grounded_answer(raw, run.passages, data, _conclusions(context, run))
         return self._reply(answer, cited, run)
 
     def _reply(
@@ -210,6 +211,14 @@ class Agent:
             fresh_diagnosis=run.diagnosis,
             ticket_requested=ticket,
         )
+
+
+def _conclusions(context: AgentContext, run: _Run) -> bool:
+    if run.diagnosis is not None:
+        return verdict_for(run.diagnosis, context.vehicle.fuel).allows_engine_conclusions
+    if context.verdict is None:
+        return True
+    return context.verdict.outcome not in NO_CONCLUSIONS
 
 
 def _searched(run: _Run) -> bool:

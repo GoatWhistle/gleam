@@ -23,6 +23,7 @@ NO_CONFLICT = re.compile(
 GROUNDED = ("observations", "checks", "repair", "conflicts")
 ADJACENT_PAGES = re.compile(r"(с\. \d+)\)\s*\((?=[^()]*, с\. \d+\))")
 BAN_SECTIONS = ("observations", "hypotheses", "checks", "repair", "conflicts")
+NO_CONCLUSION_SECTIONS = ("hypotheses", "repair")
 REMOVED_NOTE = (
     "Из ответа убраны утверждения с числами, которых нет на найденных страницах руководства."
 )
@@ -52,11 +53,13 @@ class _Grounding:
 
 
 def grounded_answer(
-    raw: object, passages: Sequence[PassageHit], data: str
+    raw: object, passages: Sequence[PassageHit], data: str, conclusions: bool = True
 ) -> tuple[AnswerRecord, list[PassageHit]]:
     fields = raw if isinstance(raw, Mapping) else {}
     sections = {name: bracketed(str(fields.get(name) or "").strip()) for name in SECTIONS}
     sections = _split_conflicts(sections)
+    if not conclusions:
+        sections = {**sections, **dict.fromkeys(NO_CONCLUSION_SECTIONS, "")}
     chosen = valid_indices(cited_indices(fields), len(passages))
     if bool(fields.get("insufficient")) or not chosen:
         return _insufficient(sections["limitations"]), []
