@@ -1,0 +1,7 @@
+.text {
+  white-space: pre-wrap;
+}
+
+.unverified {
+  composes: unverifiedMark from "../../../shared/styles/compose.module.css";
+}

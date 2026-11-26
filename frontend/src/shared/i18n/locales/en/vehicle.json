@@ -73,5 +73,31 @@
       "low_confidence": "Low model confidence: a mechanic must verify the finding.",
       "recheck_required": "Confidence below the {{threshold}} threshold: repeat the check, a ticket is not available."
     }
+  },
+  "refusal": {
+    "no_diagnosis": "The check result has not been received yet.",
+    "check_failed": "The recording is unusable: no ticket is created for a failed recording.",
+    "not_anomaly": "There is no anomaly, no ticket is needed.",
+    "low_confidence": "Model confidence is below the threshold: repeat the check.",
+    "no_instruction": "The manual for this vehicle’s engine has no instruction for the fault.",
+    "no_references": "Not enough work items or manual references.",
+    "unknown": "No ticket was prepared."
+  },
+  "urgency": {
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low"
+  },
+  "urgencyMeaning": {
+    "high": "Defect inspection before the next trip",
+    "medium": "Defect inspection at the next service, vehicle under observation",
+    "low": "Vehicle stays in service, inspect the unit at the next check"
+  },
+  "urgencyReason": {
+    "failure_risk": "A fault with a risk of engine failure",
+    "routine_fault": "A fault without a direct failure risk",
+    "rising_score": "The anomaly score rises from check to check",
+    "noisy_recording": "Noisy recording, priority lowered",
+    "low_confidence": "Low model confidence, priority lowered"
   }
 }

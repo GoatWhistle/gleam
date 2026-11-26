@@ -1,0 +1,27 @@
+.loading {
+  padding-block: var(--space-8);
+}
+
+.flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.flags:empty {
+  display: none;
+}
+
+.page {
+  max-inline-size: var(--prose-measure);
+  font-size: var(--font-size-body-sm);
+  line-height: var(--line-height-body);
+  white-space: pre-wrap;
+}
+
+.mark {
+  border-radius: var(--radius-xs);
+  background-color: var(--surface-spotlight);
+  color: var(--text-primary);
+  padding-inline: var(--space-2);
+}

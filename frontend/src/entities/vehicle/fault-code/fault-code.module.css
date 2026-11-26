@@ -7,9 +7,6 @@
 }
 
 .code {
-  composes: monoText from "../../../shared/styles/compose.module.css";
+  composes: monoText warningTint from "../../../shared/styles/compose.module.css";
   padding-inline: var(--space-4);
-  border-radius: var(--radius-xs);
-  background-color: var(--status-warning-soft);
-  color: var(--text-warning);
 }
