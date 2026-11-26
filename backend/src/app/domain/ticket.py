@@ -31,6 +31,7 @@ class UrgencyReason(StrEnum):
 class Refusal(StrEnum):
     NO_DIAGNOSIS = "no_diagnosis"
     CHECK_FAILED = "check_failed"
+    FAULT_MISMATCH = "fault_mismatch"
     NOT_ANOMALY = "not_anomaly"
     LOW_CONFIDENCE = "low_confidence"
     NO_INSTRUCTION = "no_instruction"
@@ -72,6 +73,8 @@ def refusal(
         return Refusal.NO_DIAGNOSIS
     if verdict.outcome is Outcome.CHECK_FAILED:
         return Refusal.CHECK_FAILED
+    if verdict.outcome is Outcome.FAULT_MISMATCH:
+        return Refusal.FAULT_MISMATCH
     if not verdict.is_anomaly:
         return Refusal.NOT_ANOMALY
     if VerdictWarning.RECHECK_REQUIRED in verdict.warnings:

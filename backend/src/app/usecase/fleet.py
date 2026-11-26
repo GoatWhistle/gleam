@@ -62,7 +62,7 @@ class ListVehicles:
 
 def _overview(vehicle: VehicleRecord, views: Sequence[CheckView]) -> VehicleOverview:
     latest = views[-1] if views else None
-    position = _position(vehicle.vehicle_id, views)
+    position = _position(vehicle, views)
     return VehicleOverview(
         vehicle=vehicle,
         latest=latest,
@@ -71,15 +71,15 @@ def _overview(vehicle: VehicleRecord, views: Sequence[CheckView]) -> VehicleOver
     )
 
 
-def _position(vehicle_id: str, views: Sequence[CheckView]) -> FleetPosition:
+def _position(vehicle: VehicleRecord, views: Sequence[CheckView]) -> FleetPosition:
     record = views[-1].diagnosis if views else None
     scores = [
         v.diagnosis.anomaly_score
         for v in views
         if v.diagnosis is not None and v.diagnosis.anomaly_score is not None
     ]
-    diagnosis = None if record is None else diagnosis_from_record(vehicle_id, record)
-    return fleet_position(diagnosis, scores)
+    diagnosis = None if record is None else diagnosis_from_record(vehicle.vehicle_id, record)
+    return fleet_position(diagnosis, scores, vehicle.fuel)
 
 
 class GetVehicle:
@@ -97,7 +97,7 @@ class GetVehicle:
             if draft is not None and await uow.tickets.ticket_for_draft(draft.id) is not None:
                 draft = None
             tickets = await uow.tickets.list_tickets(vehicle_id)
-        position = _position(vehicle_id, checks)
+        position = _position(vehicle, checks)
         return VehicleDetails(
             vehicle=vehicle,
             checks=tuple(checks),

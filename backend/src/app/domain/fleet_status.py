@@ -19,13 +19,15 @@ class FleetPosition:
     reasons: tuple[UrgencyReason, ...]
 
 
-def fleet_position(diagnosis: Diagnosis | None, scores: Sequence[float]) -> FleetPosition:
+def fleet_position(
+    diagnosis: Diagnosis | None, scores: Sequence[float], fuel: str
+) -> FleetPosition:
     if diagnosis is None:
         return FleetPosition(FleetStatus.ATTENTION, ())
-    verdict = verdict_for(diagnosis)
+    verdict = verdict_for(diagnosis, fuel)
     if verdict.outcome is Outcome.NORMAL:
         return FleetPosition(FleetStatus.NORMAL, ())
-    if verdict.outcome is Outcome.CHECK_FAILED or diagnosis.anomaly_type is None:
+    if not verdict.is_anomaly or diagnosis.anomaly_type is None:
         return FleetPosition(FleetStatus.ATTENTION, ())
     decision = decide_urgency(diagnosis.anomaly_type, verdict, scores)
     high = decision.urgency is Urgency.HIGH

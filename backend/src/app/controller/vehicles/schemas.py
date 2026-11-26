@@ -5,7 +5,9 @@ from pydantic import BaseModel, Field
 
 type Status = Literal["normal", "anomaly", "check_failed"]
 type Quality = Literal["good", "warning", "bad"]
-type Outcome = Literal["normal", "anomaly", "anomaly_low_confidence", "check_failed"]
+type Outcome = Literal[
+    "normal", "anomaly", "anomaly_low_confidence", "check_failed", "fault_mismatch"
+]
 type Warning = Literal["noisy_recording", "low_confidence", "recheck_required"]
 
 
@@ -71,6 +73,7 @@ class Answer(BaseModel):
     limitations: str
     unsupported_numbers: list[str]
     unsupported_ban: bool
+    conflicts: str = ""
 
 
 class TicketOutcome(BaseModel):
@@ -113,6 +116,7 @@ class DraftRequest(BaseModel):
 class SubmitRequest(BaseModel):
     draft_id: str = Field(min_length=1)
     acknowledged_warning: bool = False
+    urgency: Literal["low", "medium", "high"] | None = None
 
 
 class Ticket(BaseModel):

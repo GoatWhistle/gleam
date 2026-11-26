@@ -34,7 +34,8 @@ class RunDiagnosis:
 
     async def __call__(self, vehicle_id: str, session_id: str) -> MessageRecord:
         async with self._uow() as uow:
-            if await uow.fleet.get_vehicle(vehicle_id) is None:
+            vehicle = await uow.fleet.get_vehicle(vehicle_id)
+            if vehicle is None:
                 raise NotFound(f"Vehicle {vehicle_id} not found")
             check = await uow.fleet.get_check(vehicle_id, session_id)
             if check is None:
@@ -58,7 +59,7 @@ class RunDiagnosis:
             role="gleam",
             text="",
             diagnosis=record,
-            verdict=risky_verdict_record(diagnosis, scores),
+            verdict=risky_verdict_record(diagnosis, scores, vehicle.fuel),
             answer=None,
             citations=(),
             tools=(ToolCallRecord(tool=GET_DIAGNOSIS, summary=tool_summary(diagnosis)),),
@@ -101,7 +102,7 @@ class ExplainCheck:
         record = view.diagnosis
         if record is None or record.anomaly_type is None:
             raise NothingToExplain()
-        verdict = verdict_for(diagnosis_from_record(vehicle_id, record))
+        verdict = verdict_for(diagnosis_from_record(vehicle_id, record), vehicle.fuel)
         if not verdict.is_anomaly:
             raise NothingToExplain()
         family = engine_family(vehicle.engine_model)

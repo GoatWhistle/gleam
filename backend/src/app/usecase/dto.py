@@ -100,6 +100,7 @@ class AnswerRecord:
     limitations: str
     unsupported_numbers: tuple[str, ...]
     unsupported_ban: bool = False
+    conflicts: str = ""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from app.domain.diagnosis import CheckStatus, Diagnosis, SignalQuality
+from app.domain.fault_terms import applies_to_fuel
 
 LOW_CONFIDENCE = 0.6
 TICKET_MIN_CONFIDENCE = 0.5
@@ -12,6 +13,7 @@ class Outcome(StrEnum):
     ANOMALY = "anomaly"
     ANOMALY_LOW_CONFIDENCE = "anomaly_low_confidence"
     CHECK_FAILED = "check_failed"
+    FAULT_MISMATCH = "fault_mismatch"
 
 
 class VerdictWarning(StrEnum):
@@ -31,10 +33,10 @@ class Verdict:
 
     @property
     def allows_engine_conclusions(self) -> bool:
-        return self.outcome is not Outcome.CHECK_FAILED
+        return self.outcome not in (Outcome.CHECK_FAILED, Outcome.FAULT_MISMATCH)
 
 
-def verdict_for(diagnosis: Diagnosis) -> Verdict:
+def verdict_for(diagnosis: Diagnosis, fuel: str) -> Verdict:
     if (
         diagnosis.status is CheckStatus.CHECK_FAILED
         or diagnosis.signal_quality is SignalQuality.BAD
@@ -43,6 +45,9 @@ def verdict_for(diagnosis: Diagnosis) -> Verdict:
     warnings = _warnings(diagnosis)
     if diagnosis.status is CheckStatus.NORMAL:
         return Verdict(Outcome.NORMAL, warnings)
+    code = diagnosis.anomaly_type
+    if code is not None and not applies_to_fuel(code, fuel):
+        return Verdict(Outcome.FAULT_MISMATCH, warnings)
     outcome = Outcome.ANOMALY_LOW_CONFIDENCE if warnings else Outcome.ANOMALY
     return Verdict(outcome, warnings)
 

@@ -131,7 +131,7 @@ class Agent:
         record, verdict = context.diagnosis, context.verdict
         if run.diagnosis is not None:
             record = diagnosis_record(run.diagnosis, datetime.now(UTC))
-            verdict = verdict_record(verdict_for(run.diagnosis))
+            verdict = verdict_record(verdict_for(run.diagnosis, context.vehicle.fuel))
         history = [m for m in context.history if m.session_id == context.session_id]
         return [
             render_vehicle(context.vehicle, context.sessions),

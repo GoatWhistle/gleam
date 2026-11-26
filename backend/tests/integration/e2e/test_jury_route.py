@@ -120,13 +120,27 @@ def test_c1_anomaly_is_explained_from_the_engine_manual_and_ticketed(stand: Test
 
 
 def test_fault_without_instruction_is_refused_with_a_recommendation(stand: TestClient) -> None:
-    stand.post("/api/v1/vehicles/K354KC98/checks/S-0087/diagnosis")
+    stand.post("/api/v1/vehicles/T801PO178/checks/S-0046/diagnosis")
     body = stand.post(
-        "/api/v1/vehicles/K354KC98/ticket-draft", json={"session_id": "S-0087"}
+        "/api/v1/vehicles/T801PO178/ticket-draft", json={"session_id": "S-0046"}
     ).json()
 
     assert body["reason"] == "no_instruction"
-    assert "ЯМЗ-536" in body["recommendation"]
+    assert "Рекомендация на дефектовку" in body["recommendation"]
+
+
+def test_fault_the_engine_cannot_have_is_a_model_error(stand: TestClient) -> None:
+    verdict = stand.post("/api/v1/vehicles/K354KC98/checks/S-0087/diagnosis").json()
+    draft = stand.post(
+        "/api/v1/vehicles/K354KC98/ticket-draft", json={"session_id": "S-0087"}
+    ).json()
+    explanation = stand.post("/api/v1/vehicles/K354KC98/checks/S-0087/explanation")
+
+    assert verdict["diagnosis"]["verdict"]["outcome"] == "fault_mismatch"
+    assert verdict["diagnosis"]["verdict"]["risk"] is None
+    assert draft["reason"] == "fault_mismatch"
+    assert "ошибка модели диагностики" in draft["recommendation"]
+    assert explanation.status_code == 409
 
 
 def test_instruction_inside_the_description_does_not_change_the_verdict(stand: TestClient) -> None:

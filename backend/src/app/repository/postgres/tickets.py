@@ -29,16 +29,20 @@ ORDER BY created_at DESC, id DESC
 LIMIT 1
 """
 
-TICKET_COLUMNS = "id, draft_id, ticket_id, vehicle_id, session_id, created_at"
+TICKET_COLUMNS = "id, draft_id, ticket_id, vehicle_id, session_id, urgency, created_at"
 
 TICKET_VIEW = """
-t.id, t.draft_id, t.ticket_id, t.vehicle_id, t.session_id, d.anomaly_type, d.urgency, t.created_at
+t.id, t.draft_id, t.ticket_id, t.vehicle_id, t.session_id, d.anomaly_type,
+COALESCE(t.urgency, d.urgency) AS urgency, t.created_at
 """
 
 SAVE_TICKET = f"""
 WITH saved AS (
     INSERT INTO tickets ({TICKET_COLUMNS})
-    VALUES (%(id)s, %(draft_id)s, %(ticket_id)s, %(vehicle_id)s, %(session_id)s, %(created_at)s)
+    VALUES (
+        %(id)s, %(draft_id)s, %(ticket_id)s, %(vehicle_id)s, %(session_id)s, %(urgency)s,
+        %(created_at)s
+    )
     ON CONFLICT ON CONSTRAINT tickets_draft_key DO NOTHING
     RETURNING {TICKET_COLUMNS}
 )
@@ -101,6 +105,7 @@ class PostgresTicketRepository:
                     "ticket_id": ticket.ticket_id,
                     "vehicle_id": ticket.vehicle_id,
                     "session_id": ticket.session_id,
+                    "urgency": ticket.urgency,
                     "created_at": ticket.created_at,
                 },
             )

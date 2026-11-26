@@ -16,7 +16,7 @@ from app.usecase.agent_types import cited_indices
 from app.usecase.dto import AnswerRecord, PassageHit
 
 FRAGMENT_MARKER = re.compile(r"(?:фрагмент\w*\s*)?\[(\d+)\]", re.IGNORECASE)
-GROUNDED = ("observations", "checks", "repair")
+GROUNDED = ("observations", "checks", "repair", "conflicts")
 REMOVED_NOTE = (
     "Из ответа убраны утверждения с числами, которых нет на найденных страницах руководства."
 )

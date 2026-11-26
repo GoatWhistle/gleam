@@ -5,14 +5,16 @@
   "value": {
    "normal": 111,
    "check_failed": 15,
-   "anomaly": 52,
-   "anomaly_low_confidence": 17
+   "anomaly": 49,
+   "anomaly_low_confidence": 17,
+   "fault_mismatch": 3
   },
   "expected": {
    "normal": 111,
-   "anomaly": 52,
+   "anomaly": 49,
    "anomaly_low_confidence": 17,
-   "check_failed": 15
+   "check_failed": 15,
+   "fault_mismatch": 3
   },
   "ok": true
  },
@@ -36,6 +38,11 @@
   "threshold": "100 %",
   "failed": []
  },
+ "mismatch_is_not_a_diagnosis": {
+  "value": "3/3",
+  "threshold": "100 %",
+  "failed": []
+ },
  "warning_drafts_not_high": {
   "value": "13/13",
   "threshold": "100 %",
@@ -44,9 +51,6 @@
  "no_instruction_refusals_found": [
   "S-0021",
   "S-0046",
-  "S-0079",
-  "S-0087",
-  "S-0132",
   "S-0144",
   "S-0163"
  ],
@@ -1008,11 +1012,11 @@
   {
    "vehicle_id": "M260EH47",
    "session_id": "S-0079",
-   "outcome": "anomaly",
+   "outcome": "fault_mismatch",
    "warnings": [],
-   "explained": true,
+   "explained": false,
    "draft": false,
-   "refusal": "no_instruction",
+   "refusal": "fault_mismatch",
    "urgency": null,
    "urgency_reasons": []
   },
@@ -1102,11 +1106,11 @@
   {
    "vehicle_id": "K354KC98",
    "session_id": "S-0087",
-   "outcome": "anomaly",
+   "outcome": "fault_mismatch",
    "warnings": [],
-   "explained": true,
+   "explained": false,
    "draft": false,
-   "refusal": "no_instruction",
+   "refusal": "fault_mismatch",
    "urgency": null,
    "urgency_reasons": []
   },
@@ -1645,11 +1649,11 @@
   {
    "vehicle_id": "Y652CK98",
    "session_id": "S-0132",
-   "outcome": "anomaly",
+   "outcome": "fault_mismatch",
    "warnings": [],
-   "explained": true,
+   "explained": false,
    "draft": false,
-   "refusal": "no_instruction",
+   "refusal": "fault_mismatch",
    "urgency": null,
    "urgency_reasons": []
   },

@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 
 from app.domain.errors import ModelFailure, NotFound, WarningNotAcknowledged
@@ -18,7 +18,7 @@ from app.usecase.dto import (
 )
 from app.usecase.instructions import FindInstructions
 from app.usecase.interface import LanguageModel, MaintenanceSystem, UnitOfWorkFactory
-from app.usecase.recommendation import defect_recommendation
+from app.usecase.recommendation import defect_recommendation, mismatch_recommendation
 from app.usecase.ticket_content import (
     TICKET_SCHEMA,
     TICKET_TASK,
@@ -60,8 +60,12 @@ class DraftTicket:
         if view is None:
             raise NotFound(f"Check {session_id} of vehicle {vehicle_id} not found")
         record = view.diagnosis
-        verdict = None if record is None else verdict_for(diagnosis_from_record(vehicle_id, record))
+        diagnosis = None if record is None else diagnosis_from_record(vehicle_id, record)
+        verdict = None if diagnosis is None else verdict_for(diagnosis, vehicle.fuel)
         early = refusal(verdict, instruction_found=True, operations=1, references=1)
+        if early is Refusal.FAULT_MISMATCH and record is not None:
+            text = mismatch_recommendation(vehicle, record, view.check.checked_at)
+            return DraftOutcome(draft=None, refusal=early, recommendation=text)
         if early is not None or record is None or verdict is None or record.anomaly_type is None:
             return DraftOutcome(draft=None, refusal=early or Refusal.NO_DIAGNOSIS)
         lookup = await self._instructions(
@@ -147,7 +151,11 @@ class SubmitTicket:
         self._ids = ids
 
     async def __call__(
-        self, vehicle_id: str, draft_id: str, acknowledged_warning: bool = False
+        self,
+        vehicle_id: str,
+        draft_id: str,
+        acknowledged_warning: bool = False,
+        urgency: str | None = None,
     ) -> TicketRecord:
         async with self._uow() as uow:
             draft = await uow.tickets.get_draft(draft_id)
@@ -158,7 +166,8 @@ class SubmitTicket:
             return existing
         if needs_acknowledgement(draft.urgency_reasons) and not acknowledged_warning:
             raise WarningNotAcknowledged()
-        ticket_id = await self._maintenance.create_ticket(draft)
+        chosen = urgency or draft.urgency
+        ticket_id = await self._maintenance.create_ticket(replace(draft, urgency=chosen))
         record = TicketRecord(
             id=self._ids(),
             draft_id=draft_id,
@@ -166,7 +175,7 @@ class SubmitTicket:
             vehicle_id=vehicle_id,
             session_id=draft.session_id,
             anomaly_type=draft.anomaly_type,
-            urgency=draft.urgency,
+            urgency=chosen,
             created_at=self._clock(),
         )
         async with self._uow() as uow:

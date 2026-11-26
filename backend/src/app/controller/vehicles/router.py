@@ -122,5 +122,7 @@ async def draft_ticket(vehicle_id: str, body: DraftRequest, use_cases: UseCases)
     },
 )
 async def submit_ticket(vehicle_id: str, body: SubmitRequest, use_cases: UseCases) -> Ticket:
-    ticket = await use_cases.submit_ticket(vehicle_id, body.draft_id, body.acknowledged_warning)
+    ticket = await use_cases.submit_ticket(
+        vehicle_id, body.draft_id, body.acknowledged_warning, body.urgency
+    )
     return ticket_out(ticket)

@@ -14,8 +14,8 @@ def verdict_record(verdict: Verdict) -> VerdictRecord:
     )
 
 
-def risky_verdict_record(diagnosis: Diagnosis, scores: Sequence[float]) -> VerdictRecord:
-    verdict = verdict_for(diagnosis)
+def risky_verdict_record(diagnosis: Diagnosis, scores: Sequence[float], fuel: str) -> VerdictRecord:
+    verdict = verdict_for(diagnosis, fuel)
     plain = verdict_record(verdict)
     code = diagnosis.anomaly_type
     if (
@@ -55,5 +55,5 @@ def diagnosis_from_record(vehicle_id: str, record: DiagnosisRecord) -> Diagnosis
     )
 
 
-def stored_verdict(vehicle_id: str, record: DiagnosisRecord) -> VerdictRecord:
-    return verdict_record(verdict_for(diagnosis_from_record(vehicle_id, record)))
+def stored_verdict(vehicle_id: str, record: DiagnosisRecord, fuel: str) -> VerdictRecord:
+    return verdict_record(verdict_for(diagnosis_from_record(vehicle_id, record), fuel))

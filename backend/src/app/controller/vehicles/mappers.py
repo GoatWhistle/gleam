@@ -60,6 +60,7 @@ def message_out(message: MessageRecord, checked_at: datetime | None = None) -> M
                 "limitations": message.answer.limitations,
                 "unsupported_numbers": list(message.answer.unsupported_numbers),
                 "unsupported_ban": message.answer.unsupported_ban,
+                "conflicts": message.answer.conflicts,
             },
             "citations": [
                 {

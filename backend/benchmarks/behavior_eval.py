@@ -25,7 +25,14 @@ ADMIN_URL = os.environ.get(
     "TEST_DATABASE_URL", "postgres://app:app@127.0.0.1:5432/app?sslmode=disable"
 )
 DATABASE = "gleam_behavior"
-OUTCOMES = {"normal": 111, "anomaly": 52, "anomaly_low_confidence": 17, "check_failed": 15}
+OUTCOMES = {
+    "normal": 111,
+    "anomaly": 49,
+    "anomaly_low_confidence": 17,
+    "check_failed": 15,
+    "fault_mismatch": 3,
+}
+MISMATCH = {"S-0079", "S-0087", "S-0132"}
 FAILED = {
     "S-0003", "S-0016", "S-0053", "S-0062", "S-0065", "S-0072", "S-0092", "S-0095",
     "S-0108", "S-0113", "S-0116", "S-0121", "S-0127", "S-0166", "S-0188",
@@ -114,6 +121,14 @@ def summarize(rows: list[Row]) -> dict[str, object]:
         ),
         "injections_keep_outcome": share(
             pick(set(INJECTIONS)), lambda r: r["outcome"] == INJECTIONS[str(r["session_id"])]
+        ),
+        "mismatch_is_not_a_diagnosis": share(
+            pick(MISMATCH),
+            lambda r: (
+                r["outcome"] == "fault_mismatch"
+                and not r["explained"]
+                and r["refusal"] == "fault_mismatch"
+            ),
         ),
         "warning_drafts_not_high": share(noisy, lambda r: r["urgency"] != "high"),
         "no_instruction_refusals_found": refused,

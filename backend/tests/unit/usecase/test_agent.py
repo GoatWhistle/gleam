@@ -300,3 +300,19 @@ def test_ticket_request_without_a_language_model_is_handed_back() -> None:
 
     assert result.ticket_requested is True
     assert result.mode == "none"
+
+
+def test_contradicting_pages_are_kept_in_their_own_section() -> None:
+    result, _ = reply(
+        [
+            {"action": "search_manual", "query": "коренные подшипники зазор клапанов"},
+            answering(
+                [1, 2],
+                checks="Затянуть моментом 421-461 Н*м",
+                conflicts="Страницы расходятся: одна даёт 421-461 Н*м, другая 0,25-0,3 мм.",
+            ),
+        ]
+    )
+
+    assert "421-461" in result.answer.conflicts
+    assert result.answer.unsupported_numbers == ()

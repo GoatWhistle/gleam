@@ -184,6 +184,20 @@ def test_submitting_twice_creates_one_ticket() -> None:
     assert maintenance.sent == [outcome.draft]
 
 
+def test_mechanic_can_change_the_suggested_priority() -> None:
+    store = garage()
+    outcome = draft_for(store)
+    assert outcome.draft is not None and outcome.draft.urgency == "medium"
+    maintenance = CountingMaintenance()
+    submit = SubmitTicket(lambda: MemoryUnitOfWork(store), maintenance, lambda: NOW, lambda: "t1")
+
+    ticket = asyncio.run(submit("B418HK98", outcome.draft.id, urgency="high"))
+
+    assert maintenance.sent[0].urgency == "high"
+    assert ticket.urgency == "high"
+    assert store.fleet.drafts[outcome.draft.id].urgency == "medium"
+
+
 def test_draft_of_another_vehicle_is_not_found() -> None:
     store = garage()
     outcome = draft_for(store)
