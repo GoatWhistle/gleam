@@ -1,0 +1,68 @@
+.checkbox {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-12);
+  min-block-size: var(--target-min);
+  padding-block: var(--space-8);
+  cursor: pointer;
+}
+
+.checkbox[data-disabled] {
+  cursor: not-allowed;
+  color: var(--text-disabled);
+}
+
+.input {
+  composes: hiddenInput from "../../../styles/compose.module.css";
+}
+
+.box {
+  display: grid;
+  place-items: center;
+  inline-size: var(--icon-md);
+  block-size: var(--icon-md);
+  margin-block-start: var(--space-2);
+  border: var(--hairline) solid var(--border-control);
+  border-radius: var(--radius-xs);
+  background-color: var(--surface-raised);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.input:checked + .box {
+  border-color: var(--action-primary);
+  background-color: var(--action-primary);
+}
+
+.input:focus-visible + .box {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.mark {
+  inline-size: var(--icon-sm);
+  block-size: var(--icon-sm);
+}
+
+.tick {
+  fill: none;
+  stroke: var(--action-primary-text);
+  stroke-width: var(--focus-ring-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--dur-base) var(--ease-out);
+}
+
+.input:checked + .box .tick {
+  stroke-dashoffset: 0;
+}
+
+.label {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-label);
+}

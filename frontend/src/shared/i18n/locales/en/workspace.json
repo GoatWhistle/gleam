@@ -43,9 +43,7 @@
     "diagnosis": "Requesting the result of check {{session}}",
     "explanation": "The agent is reading the {{engine}} manual",
     "question": "The agent is preparing an answer",
-    "slow": "A language model answer can take several minutes.",
-    "seconds": "{{seconds}} s so far",
-    "minutes": "{{minutes}} min {{seconds}} s so far"
+    "slow": "A language model answer can take several minutes."
   },
   "failed": {
     "diagnosis": "Could not get the result of {{session}}",

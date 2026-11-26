@@ -11,7 +11,24 @@
   },
   "api": {
     "server_unavailable": "The server is unavailable right now. Try again in a minute.",
-    "network_unavailable": "No connection to the server. Check the network and try again."
+    "network_unavailable": "No connection to the server. Check the network and try again.",
+    "not_found": "The vehicle, check or draft was not found.",
+    "validation_error": "The request is malformed. Reload the page and try again.",
+    "invalid_question": "The question is empty or too long. Keep it under 2000 characters.",
+    "warning_not_acknowledged": "Confirm the warning to send the ticket.",
+    "nothing_to_explain": "Nothing to explain: the check is normal or the recording is unusable.",
+    "invalid_diagnosis": "The diagnostic service broke its contract. Try again later.",
+    "ticket_rejected": "The maintenance system rejected the ticket. The draft is kept.",
+    "ticket_not_allowed": "The rules do not allow a ticket for this check.",
+    "diagnostics_unavailable": "The diagnostic service is unavailable. Try again in a minute.",
+    "maintenance_unavailable": "The maintenance system is unavailable, the draft is kept. Send it again later.",
+    "index_not_ready": "The manual library is not loaded. Manual-based answers are unavailable.",
+    "embeddings_failure": "Manual search is not responding. Try again in a minute.",
+    "model_failure": "The language model did not answer. Try again in a minute.",
+    "decision_failure": "The agent could not choose an action. Ask again.",
+    "unknown_engine": "There are no manuals for this vehicle’s engine.",
+    "service_unavailable": "An external service is unavailable. Try again in a minute.",
+    "internal_error": "Internal service error. Try again in a minute."
   },
   "boundary": {
     "title": "The page failed to open",

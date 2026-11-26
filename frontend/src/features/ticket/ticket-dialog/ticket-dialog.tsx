@@ -1,0 +1,125 @@
+import { useLocation, useNavigate } from "react-router"
+import { refusalText, useSelectedCheck, useVehicle } from "@/entities/vehicle"
+import { useErrorText, useFormatters, useTranslation } from "@/shared/i18n"
+import { Banner, Button, CopyButton, DataText, Dialog, ErrorState, WaitingNote } from "@/shared/ui"
+import { DraftSheet } from "../draft-sheet/draft-sheet"
+import { type TicketFlow, useTicketFlow } from "../use-ticket-flow"
+import styles from "./ticket-dialog.module.css"
+
+interface TicketDialogProps {
+  readonly vehicleId: string
+  readonly open: boolean
+}
+
+function Refusal({ refusal }: { readonly refusal: NonNullable<TicketFlow["refusal"]> }) {
+  const { t } = useTranslation()
+  const recommendation = refusal.recommendation ?? ""
+  return (
+    <div className={styles.refusal}>
+      <Banner tone="warning" icon="alert" title={t("ticket:refusal")}>
+        <p>{t(refusalText(refusal.reason))}</p>
+      </Banner>
+      {recommendation === "" ? null : (
+        <section className={styles.recommendation}>
+          <p className={styles.label}>{t("ticket:recommendation")}</p>
+          <DataText as="p" className={styles.text}>
+            {recommendation}
+          </DataText>
+          <CopyButton text={recommendation} />
+        </section>
+      )}
+    </div>
+  )
+}
+
+function Footer({ flow, onClose }: { readonly flow: TicketFlow; readonly onClose: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <Button variant="secondary" icon="back" onClick={onClose}>
+        {t("ticket:back")}
+      </Button>
+      {flow.draft !== null && flow.ticket === undefined ? (
+        <Button
+          icon="send"
+          disabled={!flow.canSend && !flow.sending}
+          pending={flow.sending}
+          onClick={flow.send}
+        >
+          {t("ticket:send")}
+        </Button>
+      ) : null}
+    </>
+  )
+}
+
+export function TicketDialog({ vehicleId, open }: TicketDialogProps) {
+  const { t } = useTranslation()
+  const errorText = useErrorText()
+  const format = useFormatters()
+  const navigate = useNavigate()
+  const { search } = useLocation()
+  const { data: vehicle } = useVehicle(vehicleId)
+  const { selected } = useSelectedCheck(vehicle?.checks)
+  const session = selected?.session_id
+  const flow = useTicketFlow(vehicleId, vehicle, session, open)
+  const earlier = (vehicle?.tickets ?? []).filter(
+    (item) => item.session_id === session && item.draft_id !== flow.draft?.id,
+  )
+  const close = () =>
+    navigate(`/vehicles/${encodeURIComponent(vehicleId)}${search}`, { viewTransition: true })
+  return (
+    <Dialog
+      open={open}
+      onClose={close}
+      title={t("ticket:title")}
+      description={session === undefined ? undefined : t("ticket:check", { session })}
+      footer={<Footer flow={flow} onClose={close} />}
+    >
+      {session === undefined ? (
+        <Banner tone="info" icon="info">
+          {t("ticket:noCheck")}
+        </Banner>
+      ) : null}
+      {flow.ticket === undefined ? null : (
+        <Banner
+          tone="success"
+          icon="success"
+          live
+          title={t("ticket:sent", { ticket: flow.ticket.ticket_id })}
+        >
+          <p>{t("ticket:sentAt", { time: format.dateTime(flow.ticket.created_at) })}</p>
+        </Banner>
+      )}
+      {earlier.length > 0 && flow.ticket === undefined ? (
+        <Banner tone="info" icon="order">
+          {t("ticket:earlier", { tickets: format.list(earlier.map((item) => item.ticket_id)) })}
+        </Banner>
+      ) : null}
+      {flow.preparing ? (
+        <WaitingNote
+          label={t("ticket:preparing")}
+          hint={t("ticket:slow")}
+          since={flow.preparedAt}
+        />
+      ) : null}
+      {flow.draftError === null ? null : (
+        <ErrorState
+          icon="order"
+          title={t("ticket:failed")}
+          description={errorText(flow.draftError)}
+          onRetry={flow.retryDraft}
+        />
+      )}
+      {flow.refusal === null ? null : <Refusal refusal={flow.refusal} />}
+      {flow.sendError === null ? null : (
+        <Banner tone="danger" icon="alert" live title={t("ticket:sendFailed")}>
+          <p>{errorText(flow.sendError)}</p>
+        </Banner>
+      )}
+      {flow.draft === null || vehicle === undefined ? null : (
+        <DraftSheet draft={flow.draft} vehicle={vehicle} flow={flow} />
+      )}
+    </Dialog>
+  )
+}

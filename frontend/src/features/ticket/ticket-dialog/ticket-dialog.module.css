@@ -1,0 +1,19 @@
+.refusal {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.recommendation {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-8);
+}
+
+.label {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+  font-weight: var(--weight-semibold);
+}
+
+.text {
+  white-space: pre-wrap;
+}
