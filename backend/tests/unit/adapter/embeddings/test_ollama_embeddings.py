@@ -63,3 +63,21 @@ def test_network_failure_is_an_embedding_failure() -> None:
 
     with pytest.raises(EmbeddingsFailure):
         embed(httpx.MockTransport(handler), ["а"])
+
+
+def test_prompt_tokens_are_counted_when_ollama_reports_them() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"embeddings": [[0.1]], "prompt_eval_count": 7})
+
+    async def run() -> int:
+        adapter = OllamaEmbeddings(
+            "http://ollama", "bge-m3", transport=httpx.MockTransport(handler)
+        )
+        try:
+            await adapter.embed_queries(["зазор"])
+            await adapter.embed_queries(["масло"])
+            return adapter.prompt_tokens
+        finally:
+            await adapter.aclose()
+
+    assert asyncio.run(run()) == 14

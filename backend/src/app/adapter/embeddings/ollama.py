@@ -18,6 +18,7 @@ class OllamaEmbeddings:
     ) -> None:
         self._model = model
         self._client = httpx.AsyncClient(base_url=base_url, timeout=timeout_s, transport=transport)
+        self.prompt_tokens = 0
 
     async def embed_queries(self, texts: Sequence[str]) -> list[Vector]:
         return await self._embed(texts)
@@ -41,9 +42,13 @@ class OllamaEmbeddings:
             detail = response.text[:ERROR_BODY_LIMIT]
             raise EmbeddingsFailure(f"Ollama answered HTTP {response.status_code}: {detail}")
         try:
-            vectors = response.json()["embeddings"]
+            payload = response.json()
+            vectors = payload["embeddings"]
         except (ValueError, KeyError, TypeError) as exc:
             raise EmbeddingsFailure("Ollama answer has no embeddings") from exc
+        counted = payload.get("prompt_eval_count")
+        if isinstance(counted, int):
+            self.prompt_tokens += counted
         if not isinstance(vectors, list) or len(vectors) != len(texts):
             raise EmbeddingsFailure("Ollama returned a different number of embeddings")
         return [_vector(item) for item in vectors]
