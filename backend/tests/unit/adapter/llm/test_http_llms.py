@@ -1,10 +1,11 @@
 import asyncio
 import json
+from pathlib import Path
 
 import httpx
 import pytest
 
-from app.adapter.llm.deepseek import DeepSeekModel
+from app.adapter.llm.deepseek import DeepSeekModel, trust
 from app.adapter.llm.ollama import OllamaChatModel
 from app.domain.errors import ModelFailure
 from app.domain.inference import Completion, StructuredRequest
@@ -116,3 +117,11 @@ def test_network_failures_are_model_failures() -> None:
         deepseek(httpx.MockTransport(handler))
     with pytest.raises(ModelFailure):
         ollama(httpx.MockTransport(handler))
+
+
+def test_extra_root_certificate_is_trusted_next_to_the_public_ones() -> None:
+    certificate = Path(__file__).resolve().parents[4] / "certs" / "russian_trusted_root_ca.pem"
+    public = trust(None).cert_store_stats()["x509_ca"]
+    extended = trust(str(certificate)).cert_store_stats()["x509_ca"]
+
+    assert extended == public + 1

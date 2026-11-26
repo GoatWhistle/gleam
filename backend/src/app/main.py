@@ -93,7 +93,10 @@ def build_language_model(settings: Settings) -> LanguageModel | None:
             if not settings.deepseek_api_key:
                 raise ConfigError("LANGUAGE_MODEL=deepseek needs DEEPSEEK_API_KEY in .env")
             return DeepSeekModel(
-                settings.deepseek_api_key, settings.deepseek_model, settings.deepseek_url
+                settings.deepseek_api_key,
+                settings.deepseek_model,
+                settings.deepseek_url,
+                ca_file=settings.deepseek_ca_file,
             )
         case LanguageProvider.OLLAMA:
             return OllamaChatModel(

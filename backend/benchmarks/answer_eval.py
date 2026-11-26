@@ -41,7 +41,12 @@ SLUG_FAMILY = {
 
 def language_for(config: Settings) -> tuple[LanguageModel, str]:
     if config.language_provider is LanguageProvider.DEEPSEEK and config.deepseek_api_key:
-        model = DeepSeekModel(config.deepseek_api_key, config.deepseek_model, config.deepseek_url)
+        model = DeepSeekModel(
+            config.deepseek_api_key,
+            config.deepseek_model,
+            config.deepseek_url,
+            ca_file=config.deepseek_ca_file,
+        )
         return model, "deepseek"
     return OllamaChatModel(
         config.ollama_url,

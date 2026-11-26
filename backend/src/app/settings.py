@@ -53,6 +53,7 @@ class Settings:
     deepseek_api_key: str | None = None
     deepseek_url: str = DEEPSEEK_URL
     deepseek_model: str = DEEPSEEK_MODEL
+    deepseek_ca_file: str | None = None
     ollama_chat_model: str = OLLAMA_CHAT_MODEL
     ollama_context_tokens: int = 12288
 
@@ -78,6 +79,7 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         deepseek_api_key=env.get("DEEPSEEK_API_KEY") or None,
         deepseek_url=env.get("DEEPSEEK_URL") or DEEPSEEK_URL,
         deepseek_model=env.get("DEEPSEEK_MODEL") or DEEPSEEK_MODEL,
+        deepseek_ca_file=env.get("DEEPSEEK_CA_FILE") or None,
         ollama_chat_model=env.get("OLLAMA_CHAT_MODEL") or OLLAMA_CHAT_MODEL,
         ollama_context_tokens=int(_positive(env, "OLLAMA_NUM_CTX", 12288)),
     )

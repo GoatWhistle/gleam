@@ -1,6 +1,8 @@
 import json
+import ssl
 import time
 
+import certifi
 import httpx
 
 from app.domain.errors import ModelFailure
@@ -18,6 +20,7 @@ class DeepSeekModel:
         base_url: str = DEEPSEEK_URL,
         timeout_s: float = 60.0,
         transport: httpx.AsyncBaseTransport | None = None,
+        ca_file: str | None = None,
     ) -> None:
         self._model = model
         self._client = httpx.AsyncClient(
@@ -25,6 +28,7 @@ class DeepSeekModel:
             headers={"Authorization": f"Bearer {api_key}"},
             timeout=timeout_s,
             transport=transport,
+            verify=trust(ca_file),
         )
 
     async def complete(self, request: StructuredRequest) -> Completion:
@@ -70,3 +74,10 @@ class DeepSeekModel:
 
     async def aclose(self) -> None:
         await self._client.aclose()
+
+
+def trust(ca_file: str | None) -> ssl.SSLContext:
+    context = ssl.create_default_context(cafile=certifi.where())
+    if ca_file is not None:
+        context.load_verify_locations(cafile=ca_file)
+    return context
