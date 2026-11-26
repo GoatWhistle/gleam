@@ -1,6 +1,7 @@
 import { useLocale, useTranslation } from "@/shared/i18n"
 import { transitionPreference } from "@/shared/motion"
 import { Button } from "@/shared/ui"
+import styles from "./locale-switch.module.css"
 
 export function LocaleSwitch() {
   const { t } = useTranslation()
@@ -10,6 +11,7 @@ export function LocaleSwitch() {
   return (
     <Button
       variant="ghost"
+      className={styles.switch}
       aria-label={label}
       title={label}
       onClick={(event) =>
