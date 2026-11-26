@@ -12,6 +12,7 @@ function check(score: number | null, status: CheckSummary["status"] = "normal"):
     anomaly_score: score,
     confidence: score === null ? null : 0.8,
     signal_quality: status === "check_failed" ? "bad" : "good",
+    fault_mismatch: false,
   }
 }
 

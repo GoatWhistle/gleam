@@ -13,7 +13,7 @@ export const FILTER_LABEL: Readonly<Record<GarageFilter, MessageKey>> = {
 }
 
 const FILTER_STATES: Readonly<Record<GarageFilter, readonly CheckState[]>> = {
-  all: ["anomaly", "check_failed", "pending", "normal"],
+  all: ["anomaly", "fault_mismatch", "check_failed", "pending", "normal"],
   anomaly: ["anomaly"],
   failed: ["check_failed"],
   normal: ["normal"],
@@ -21,6 +21,7 @@ const FILTER_STATES: Readonly<Record<GarageFilter, readonly CheckState[]>> = {
 
 const STATE_RANK: Readonly<Record<CheckState, number>> = {
   anomaly: 0,
+  fault_mismatch: 1,
   check_failed: 1,
   pending: 2,
   normal: 3,

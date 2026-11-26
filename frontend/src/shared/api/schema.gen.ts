@@ -206,6 +206,11 @@ export interface components {
             /** Confidence */
             confidence: number | null;
             signal_quality: components["schemas"]["Quality"] | null;
+            /**
+             * Fault Mismatch
+             * @default false
+             */
+            fault_mismatch: boolean;
         };
         /** Citation */
         Citation: {
@@ -239,6 +244,11 @@ export interface components {
             /** Confidence */
             confidence: number | null;
             signal_quality: components["schemas"]["Quality"];
+            /**
+             * Fault Mismatch
+             * @default false
+             */
+            fault_mismatch: boolean;
             /** Description */
             description: string;
             /** Model Version */

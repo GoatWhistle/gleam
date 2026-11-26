@@ -42,6 +42,7 @@
     "state": {
       "normal": "Норма",
       "anomaly": "Отклонение",
+      "fault_mismatch": "Расхождение с карточкой",
       "check_failed": "Сбой проверки",
       "pending": "Нет результата"
     },

@@ -42,6 +42,7 @@
     "state": {
       "normal": "Normal",
       "anomaly": "Anomaly",
+      "fault_mismatch": "Mismatch with vehicle record",
       "check_failed": "Check failed",
       "pending": "No result"
     },

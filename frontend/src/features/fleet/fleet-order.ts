@@ -19,6 +19,7 @@ const STATUS_RANK: Readonly<Record<FleetStatus, number>> = {
 const CHECK_RANK: Readonly<Record<CheckState, number>> = {
   anomaly: 0,
   normal: 0,
+  fault_mismatch: 1,
   check_failed: 1,
   pending: 2,
 }

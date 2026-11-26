@@ -26,6 +26,7 @@ function diagnosis(outcome: Outcome, warnings: VerdictWarning[] = []): Diagnosis
     anomaly_score: 0.76,
     confidence: 0.73,
     signal_quality: "good",
+    fault_mismatch: false,
     description: "",
     model_version: "v1",
     verdict: { outcome, warnings, risk: null, risk_reasons: [] },

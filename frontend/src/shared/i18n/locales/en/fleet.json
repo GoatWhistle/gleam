@@ -9,7 +9,8 @@
   "list": "Fleet vehicles by priority",
   "reason": {
     "recording_failed": "Check failed, record again",
-    "no_check": "No checks yet"
+    "no_check": "No checks yet",
+    "fault_mismatch": "Fault type does not fit the engine, repeat the check"
   },
   "reasons": "Basis",
   "unavailable": {
