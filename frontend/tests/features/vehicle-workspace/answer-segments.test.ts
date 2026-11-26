@@ -14,7 +14,39 @@ describe("answer segments", () => {
     expect(segments).toEqual([
       { kind: "text", text: "Check the rings (" },
       { kind: "page", text: `${MANUAL}, p. 53`, manual: MANUAL, page: 53 },
-      { kind: "text", text: ", item 1)." },
+      { kind: "text", text: ", item " },
+      { kind: "value", text: "1" },
+      { kind: "text", text: ")." },
+    ])
+  })
+
+  it("sets measured values apart without splitting codes or words", () => {
+    const segments = answerSegments(
+      "Gap 0,25-0,30 mm on F08, engine 5234.10 at 120 rpm, item 6.4.2.",
+      [],
+      "p.",
+      [],
+    )
+    expect(segments.filter((segment) => segment.kind === "value").map((item) => item.text)).toEqual(
+      ["0,25", "0,30", "5234.10", "120", "6.4.2"],
+    )
+  })
+
+  it("leaves list numbering as text", () => {
+    const segments = answerSegments("1. Check the gap. 2. Tighten to 120 Nm.", [], "p.", [])
+    expect(segments.filter((segment) => segment.kind === "value").map((item) => item.text)).toEqual(
+      ["120"],
+    )
+  })
+
+  it("keeps an unverified number as one mark inside a range", () => {
+    const segments = answerSegments("Torque 120-150 Nm", [], "p.", ["150"])
+    expect(segments).toEqual([
+      { kind: "text", text: "Torque " },
+      { kind: "value", text: "120" },
+      { kind: "text", text: "-" },
+      { kind: "number", text: "150" },
+      { kind: "text", text: " Nm" },
     ])
   })
 

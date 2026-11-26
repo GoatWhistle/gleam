@@ -1,7 +1,10 @@
 export type AnswerSegment =
   | { readonly kind: "text"; readonly text: string }
   | { readonly kind: "number"; readonly text: string }
+  | { readonly kind: "value"; readonly text: string }
   | { readonly kind: "page"; readonly text: string; readonly manual: string; readonly page: number }
+
+const VALUE_PATTERN = /(?<![\p{L}\d.,])\d+(?:[.,]\d+)*(?![\p{L}\d]|[.,]\d|\.\s+\p{Lu})/gu
 
 function escapePattern(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
@@ -58,9 +61,15 @@ export function answerSegments(
     page: Number(match[2]),
   }))
   const marks = numberPattern(numbers)
-  return pages.flatMap((segment) =>
-    segment.kind === "text"
-      ? splitBy(segment.text, marks, (match) => ({ kind: "number", text: match[0] }))
-      : [segment],
-  )
+  return pages
+    .flatMap((segment) =>
+      segment.kind === "text"
+        ? splitBy(segment.text, marks, (match) => ({ kind: "number", text: match[0] }))
+        : [segment],
+    )
+    .flatMap((segment) =>
+      segment.kind === "text"
+        ? splitBy(segment.text, VALUE_PATTERN, (match) => ({ kind: "value", text: match[0] }))
+        : [segment],
+    )
 }

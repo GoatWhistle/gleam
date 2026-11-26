@@ -22,7 +22,7 @@
     "none": "This vehicle has no checks."
   },
   "verdict": {
-    "check": "Check {{session}} from {{date}}",
+    "check": "Check <id>{{session}}</id> from {{date}}",
     "warnings": "Warnings",
     "score": "Anomaly score",
     "confidence": "Model confidence",

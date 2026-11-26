@@ -19,6 +19,6 @@
     "title": "Vehicle tickets",
     "empty": "No tickets for this vehicle",
     "emptyHint": "Tickets sent to the maintenance system appear here with their number.",
-    "check": "Check {{session}}"
+    "check": "Check <id>{{session}}</id>"
   }
 }

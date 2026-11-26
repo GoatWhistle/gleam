@@ -1,8 +1,17 @@
 import { useEffect, useRef } from "react"
 import { useLocation, useNavigate } from "react-router"
 import { refusalText, useSelectedCheck, useVehicle } from "@/entities/vehicle"
-import { useErrorText, useFormatters, useTranslation } from "@/shared/i18n"
-import { Banner, Button, CopyButton, DataText, Dialog, ErrorState, WaitingNote } from "@/shared/ui"
+import { RichMessage, useErrorText, useFormatters, useTranslation } from "@/shared/i18n"
+import {
+  Banner,
+  Button,
+  CopyButton,
+  DataText,
+  Dialog,
+  ErrorState,
+  MonoText,
+  WaitingNote,
+} from "@/shared/ui"
 import { DraftSheet } from "../draft-sheet/draft-sheet"
 import { type TicketFlow, useTicketFlow } from "../use-ticket-flow"
 import styles from "./ticket-dialog.module.css"
@@ -76,7 +85,15 @@ export function TicketDialog({ vehicleId, open }: TicketDialogProps) {
       open={open}
       onClose={close}
       title={t("ticket:title")}
-      description={session === undefined ? undefined : t("ticket:check", { session })}
+      description={
+        session === undefined ? undefined : (
+          <RichMessage
+            messageKey="ticket:check"
+            values={{ session }}
+            parts={{ id: <MonoText /> }}
+          />
+        )
+      }
       footer={<Footer flow={flow} onClose={close} />}
     >
       {session === undefined ? (
@@ -90,7 +107,13 @@ export function TicketDialog({ vehicleId, open }: TicketDialogProps) {
             tone="success"
             icon="success"
             live
-            title={t("ticket:sent", { ticket: flow.ticket.ticket_id })}
+            title={
+              <RichMessage
+                messageKey="ticket:sent"
+                values={{ ticket: flow.ticket.ticket_id }}
+                parts={{ id: <MonoText /> }}
+              />
+            }
           >
             <p>{t("ticket:sentAt", { time: format.dateTime(flow.ticket.created_at) })}</p>
           </Banner>

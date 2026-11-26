@@ -12,8 +12,8 @@ import {
   WARNING_ICON,
   WARNING_TEXT,
 } from "@/entities/vehicle"
-import { useFormatters, useTranslation } from "@/shared/i18n"
-import { Banner, Icon, StatusBadge } from "@/shared/ui"
+import { RichMessage, useFormatters, useTranslation } from "@/shared/i18n"
+import { Banner, Icon, MonoText, StatusBadge } from "@/shared/ui"
 import { MessageShell } from "../message-shell/message-shell"
 import { VerdictBasis } from "../verdict-basis/verdict-basis"
 import { VerdictMetrics } from "../verdict-metrics/verdict-metrics"
@@ -34,10 +34,11 @@ export function VerdictMessage({ diagnosis, time, fresh, actions }: VerdictMessa
   return (
     <MessageShell author="gleam" time={time} fresh={fresh}>
       <p className={styles.check}>
-        {t("workspace:verdict.check", {
-          session: diagnosis.session_id,
-          date: format.day(diagnosis.checked_at),
-        })}
+        <RichMessage
+          messageKey="workspace:verdict.check"
+          values={{ session: diagnosis.session_id, date: format.day(diagnosis.checked_at) }}
+          parts={{ id: <MonoText /> }}
+        />
       </p>
       <div className={styles.headline}>
         <StatusBadge tone={OUTCOME_TONE[outcome]} icon={OUTCOME_ICON[outcome]} size="large">
