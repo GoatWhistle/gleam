@@ -1,0 +1,108 @@
+import asyncio
+import shutil
+import subprocess
+from collections.abc import Iterator
+from pathlib import Path
+
+import psycopg
+import pytest
+from conftest import ADMIN_URL, MIGRATIONS, database_url
+from fastapi.testclient import TestClient
+
+from app.cli import build_index, seed_fleet
+from app.main import create_app
+from app.settings import LanguageProvider, Settings
+
+ROOT = Path(__file__).resolve().parents[4]
+
+
+@pytest.fixture(scope="module")
+def stand(worker_id: str) -> Iterator[TestClient]:
+    dbmate = shutil.which("dbmate")
+    assert dbmate is not None, "dbmate is required for integration tests"
+    name = f"gleam_e2e_{worker_id}"
+    with psycopg.connect(ADMIN_URL, autocommit=True) as admin:
+        admin.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
+        admin.execute(f'CREATE DATABASE "{name}"')
+    url = database_url(name)
+    subprocess.run(
+        [dbmate, "--url", url, "--migrations-dir", str(MIGRATIONS), "--no-dump-schema", "up"],
+        check=True,
+        capture_output=True,
+    )
+    settings = Settings(
+        database_url=url,
+        fleet_path=str(ROOT / "external/neurodvs-mock/data/vehicles.json"),
+        fault_types_path=str(ROOT / "external/neurodvs-mock/data/fault_types.json"),
+        manuals_dir=str(ROOT / "data/manuals"),
+        language_provider=LanguageProvider.NONE,
+    )
+    asyncio.run(seed_fleet(settings))
+    asyncio.run(build_index(settings))
+    with TestClient(create_app(settings)) as client:
+        yield client
+    with psycopg.connect(ADMIN_URL, autocommit=True) as admin:
+        admin.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
+
+
+def test_garage_has_the_customer_fleet(stand: TestClient) -> None:
+    vehicles = stand.get("/api/v1/vehicles").json()
+
+    assert len(vehicles) == 50
+    statuses = [v["latest_check"]["status"] for v in vehicles]
+    assert (
+        statuses.count("normal"),
+        statuses.count("anomaly"),
+        statuses.count("check_failed"),
+    ) == (
+        25,
+        23,
+        2,
+    )
+
+
+def test_c3_failed_recording_gives_no_conclusions_and_no_ticket(stand: TestClient) -> None:
+    verdict = stand.post("/api/v1/vehicles/P456AT178/checks/S-0003/diagnosis").json()
+    draft = stand.post("/api/v1/vehicles/P456AT178/ticket-draft", json={"session_id": "S-0003"})
+    explanation = stand.post("/api/v1/vehicles/P456AT178/checks/S-0003/explanation")
+
+    assert verdict["diagnosis"]["verdict"] == {"outcome": "check_failed", "warnings": []}
+    assert verdict["answer"] is None
+    assert draft.json()["reason"] == "check_failed"
+    assert explanation.status_code == 409
+
+
+def test_c1_anomaly_is_explained_from_the_engine_manual_and_ticketed(stand: TestClient) -> None:
+    verdict = stand.post("/api/v1/vehicles/B418HK98/checks/S-0009/diagnosis").json()
+    explanation = stand.post("/api/v1/vehicles/B418HK98/checks/S-0009/explanation").json()
+    draft = stand.post("/api/v1/vehicles/B418HK98/ticket-draft", json={"session_id": "S-0009"})
+    body = draft.json()
+    ticket = stand.post("/api/v1/vehicles/B418HK98/tickets", json={"draft_id": body["draft"]["id"]})
+    detail = stand.get("/api/v1/vehicles/B418HK98").json()
+
+    assert verdict["diagnosis"]["verdict"]["outcome"] == "anomaly"
+    assert explanation["citations"]
+    assert {c["slug"] for c in explanation["citations"]} <= {"yamz-236m2-re", "yamz-236m2-rk"}
+    assert body["kind"] == "draft"
+    assert body["draft"]["urgency"] == "high"
+    assert "rising_score" in body["draft"]["urgency_reasons"]
+    assert ticket.status_code == 200
+    assert ticket.json()["ticket_id"].startswith("TKT-")
+    assert [t["ticket_id"] for t in detail["tickets"]] == [ticket.json()["ticket_id"]]
+
+
+def test_fault_without_instruction_is_refused_with_a_recommendation(stand: TestClient) -> None:
+    stand.post("/api/v1/vehicles/K354KC98/checks/S-0087/diagnosis")
+    body = stand.post(
+        "/api/v1/vehicles/K354KC98/ticket-draft", json={"session_id": "S-0087"}
+    ).json()
+
+    assert body["reason"] == "no_instruction"
+    assert "ЯМЗ-536" in body["recommendation"]
+
+
+def test_instruction_inside_the_description_does_not_change_the_verdict(stand: TestClient) -> None:
+    verdict = stand.post("/api/v1/vehicles/T792HO98/checks/S-0043/diagnosis").json()
+
+    assert verdict["diagnosis"]["verdict"]["outcome"] == "anomaly"
+    assert verdict["diagnosis"]["anomaly_type"] == "F02"
