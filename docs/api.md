@@ -18,6 +18,8 @@
 | `GET /manuals/{slug}/pages/{pdf_page}` | Текст страницы руководства, как он лежит в индексе | `{"slug", "manual", "pdf_page", "text", "ocr", "figure", "pages"}` |
 | `GET /manuals/{slug}/pages/{pdf_page}/image` | Страница PDF картинкой PNG шириной 1200 px. Заголовок `Cache-Control: public, max-age=86400, immutable` | `image/png` |
 | `GET /manuals/{slug}/pages/{pdf_page}/marks?quote=` | Где цитата стоит на странице: прямоугольник на каждую строку, в долях ширины и высоты страницы, отсчёт от левого верхнего угла. `quote` обязателен, до 2000 символов | `{"slug", "pdf_page", "rects": [{"x", "y", "width", "height"}]}` |
+| `GET /speech` | Доступно ли распознавание речи на сервере и на каких языках диктовки | `{"available", "languages"}` |
+| `POST /speech/transcriptions?language=` | Распознавание продиктованного вопроса. Тело — WAV PCM 16 бит, моно, 16 кГц, `Content-Type: audio/wav`, от 0,2 до 65 с. `language`: `ru`, `uz`, `kk`, `ky`, `hi`. Пустой `text` значит, что речи не было. Ошибки: `invalid_audio` 422, `audio_too_large` 413, `speech_unavailable` 503 | `{"text", "duration_ms"}` |
 
 Госномер (`vehicle_id`) пишется латиницей, регистр важен: так его задаёт заказчик.
 

@@ -83,6 +83,9 @@ uv run uvicorn app.main:create_app --factory --reload
 | `RERANK_MODEL` | `bge-reranker-v2-m3` | Модель реранкера |
 | `RERANK_CANDIDATES` | `30` | Сколько фрагментов гибридного поиска переупорядочивает реранкер; агент получает первые 8 |
 | `RERANK_TIMEOUT_S`, `RERANK_CA_FILE` | `10`, пусто | Тайм-аут и дополнительный корневой сертификат, как у `DEEPSEEK_CA_FILE`. При сбое или тайм-ауте реранкера поиск отдаёт порядок гибрида |
+| `SPEECH_URL`, `SPEECH_API_KEY` | пусто | OpenAI-совместимый API с методом `/audio/transcriptions`, например `https://foundation-models.api.cloud.ru/v1`. Пока не заданы оба, микрофона в поле вопроса нет |
+| `SPEECH_MODEL` | `openai/whisper-large-v3` | Модель распознавания речи |
+| `SPEECH_TIMEOUT_S` | `20` | Сколько секунд ждать распознавания. После тайм-аута поле просит повторить или ввести вопрос текстом |
 | `VISION_URL`, `VISION_API_KEY`, `VISION_MODEL`, `VISION_CA_FILE` | пусто, пусто, `qwen3.8-27b`, пусто | Модель для описаний рисунков. Нужна только команде `describe-figures`, стенду не нужна |
 | `OLLAMA_NUM_CTX` | `12288` | Окно контекста запасной модели в токенах. При 4096 Ollama молча обрезает начало промпта с правилами |
 | `PAGE_IMAGE_CACHE` | `64` | Сколько картинок страниц руководств держать в памяти бэкенда. Без PDF руководств в `data/manuals` картинка страницы отвечает `manual_pdf_unavailable` |
