@@ -32,6 +32,7 @@
   --delay-clock: 1000ms;
   --delay-feedback: 2000ms;
   --delay-wave-step: 90ms;
+  --delay-notice: 3000ms;
   --reduced-fade: 160ms;
   --reduced-fade-exit: 110ms;
   --view-transition-limit: 900ms;

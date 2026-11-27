@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { isApiError } from "@/shared/api"
 import { type RecorderError, useVoiceRecorder, type VoiceClip } from "@/shared/hooks"
+import { motionMs } from "@/shared/motion"
 import { type SpeechLanguage, useSpeechStatus, useTranscription } from "./speech.queries"
 
 export type DictationError = RecorderError | "unavailable" | "network"
@@ -86,11 +87,19 @@ export function useDictation({ language, onText }: DictationOptions): Dictation 
     setFailure(null)
     forget()
   }, [forget])
+  const error = recorder.error ?? failure
+  useEffect(() => {
+    if (error === null) return
+    const delay = motionMs("--delay-notice")
+    if (delay <= 0) return
+    const timer = window.setTimeout(dismiss, delay)
+    return () => window.clearTimeout(timer)
+  }, [error, dismiss])
   return {
     supported: recorder.supported && status.data?.available === true,
     startedAt: recorder.startedAt,
     transcribing,
-    error: recorder.error ?? failure,
+    error,
     level: recorder.level,
     start,
     stop: recorder.stop,
