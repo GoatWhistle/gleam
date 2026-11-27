@@ -11,10 +11,7 @@
 }
 
 .advice {
-  font-size: var(--font-size-body-lg);
-  line-height: var(--line-height-body-lg);
-  font-weight: var(--weight-medium);
-  text-wrap: pretty;
+  composes: leadText from "../../../shared/styles/compose.module.css";
 }
 
 .reported {

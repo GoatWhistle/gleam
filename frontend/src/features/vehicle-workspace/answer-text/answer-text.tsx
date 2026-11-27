@@ -2,7 +2,7 @@ import { useMemo } from "react"
 import type { SourceRef } from "@/entities/manual"
 import type { Citation } from "@/entities/vehicle"
 import { dataPhrase, useTranslation } from "@/shared/i18n"
-import { MonoText, TextButton } from "@/shared/ui"
+import { TextButton } from "@/shared/ui"
 import { answerSegments, unwrapReferences } from "./answer-segments"
 import styles from "./answer-text.module.css"
 
@@ -53,7 +53,7 @@ export function AnswerText({ text, citations, numbers, onOpen }: AnswerTextProps
         if (segment.kind === "number")
           return (
             <mark key={key} className={styles.unverified}>
-              <MonoText>{segment.text}</MonoText>
+              {segment.text}
               <span className="visually-hidden">{t("workspace:answer.unverifiedMark")}</span>
             </mark>
           )

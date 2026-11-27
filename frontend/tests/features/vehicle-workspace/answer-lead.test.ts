@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest"
-import { leadSentence, plainText } from "@/features/vehicle-workspace/answer-text/spoken-text"
+import {
+  leadSentence,
+  plainText,
+  splitLead,
+} from "@/features/vehicle-workspace/answer-text/answer-lead"
 
 describe("leadSentence", () => {
   it("keeps decimals and stops at the first sentence", () => {
@@ -16,5 +20,19 @@ describe("plainText", () => {
     expect(
       plainText("Tighten to 50 N (Manual A, page 12). Then check.", ["Manual A"], "page"),
     ).toBe("Tighten to 50 N. Then check.")
+  })
+})
+
+describe("splitLead", () => {
+  it("keeps a manual name with a full stop inside the first sentence", () => {
+    const manual = "Engines. Repair manual"
+    expect(splitLead(`Torque 70 N (${manual}, page 137). Apply sealant.`, [manual])).toEqual([
+      `Torque 70 N (${manual}, page 137).`,
+      "Apply sealant.",
+    ])
+  })
+
+  it("returns the whole text as the lead without a sentence end", () => {
+    expect(splitLead("Torque 70 N")).toEqual(["Torque 70 N", ""])
   })
 })

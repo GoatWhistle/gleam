@@ -79,7 +79,8 @@
     "openDraft": "Open the draft",
     "openRefusal": "Details",
     "verifiedCount": "Numbers checked against manual pages: {{count, number}}",
-    "removedCount": "Removed without a source: {{count, number}}"
+    "removedCount": "Removed without a source: {{count, number}}",
+    "more": "Details"
   },
   "tools": {
     "get_diagnosis": "Got the check result",

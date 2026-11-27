@@ -11,7 +11,7 @@ import {
 import { dataPhrase, textLanguage, useTranslation } from "@/shared/i18n"
 import { Banner, ButtonLink, CopyButton, DataText, SpeakButton } from "@/shared/ui"
 import { AnswerSections } from "../answer-sections/answer-sections"
-import { leadSentence, plainText } from "../answer-text/spoken-text"
+import { leadSentence, plainText } from "../answer-text/answer-lead"
 import { AnswerTrust } from "../answer-trust/answer-trust"
 import { MessageShell } from "../message-shell/message-shell"
 import { ToolTrace } from "../tool-trace/tool-trace"
@@ -21,9 +21,10 @@ interface AgentAnswerProps {
   readonly message: Message
   readonly vehicle: VehicleDetail
   readonly fresh: boolean
+  readonly compact?: boolean
 }
 
-function TicketNote({ message, vehicle }: Omit<AgentAnswerProps, "fresh">) {
+function TicketNote({ message, vehicle }: Pick<AgentAnswerProps, "message" | "vehicle">) {
   const { t } = useTranslation()
   const ticket = message.ticket
   if (ticket === null) return null
@@ -76,7 +77,7 @@ function useSpoken(answer: Answer | null, citations: readonly Citation[]): strin
   }, [answer, citations])
 }
 
-export function AgentAnswer({ message, vehicle, fresh }: AgentAnswerProps) {
+export function AgentAnswer({ message, vehicle, fresh, compact = false }: AgentAnswerProps) {
   const { t } = useTranslation()
   const [source, setSource] = useState<SourceRef | null>(null)
   const spoken = useSpoken(message.answer, message.citations)
@@ -99,7 +100,12 @@ export function AgentAnswer({ message, vehicle, fresh }: AgentAnswerProps) {
               {t("workspace:answer.ban")}
             </Banner>
           ) : null}
-          <AnswerSections answer={answer} citations={message.citations} onOpen={setSource} />
+          <AnswerSections
+            answer={answer}
+            citations={message.citations}
+            compact={compact}
+            onOpen={setSource}
+          />
           <AnswerTrust answer={answer} />
         </>
       )}

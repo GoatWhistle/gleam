@@ -9,6 +9,7 @@ import type {
 } from "@/entities/vehicle/vehicle.types"
 import {
   allowsTicket,
+  answersQuestion,
   explanationOf,
   isAnomaly,
   OUTCOME_KIND,
@@ -97,6 +98,17 @@ describe("verdict rules", () => {
     expect(verdictMessage(messages, "S-0005")).toBe(second)
     expect(explanationOf(messages, second)).toBe(explained)
     expect(verdictMessage(messages, "S-0001")).toBeUndefined()
+  })
+
+  it("tells a reply to the mechanic from an explanation of the verdict", () => {
+    const verdict = message("1", { diagnosis: diagnosis("anomaly") })
+    const explanation = message("2", { answer })
+    const question = message("3", { role: "technician", text: "Q" })
+    const reply = message("4", { answer })
+    const messages = [verdict, explanation, question, reply]
+    expect(answersQuestion(messages, explanation)).toBe(false)
+    expect(answersQuestion(messages, reply)).toBe(true)
+    expect(answersQuestion(messages, verdict)).toBe(false)
   })
 
   it("treats a verdict that carries its own answer as explained", () => {

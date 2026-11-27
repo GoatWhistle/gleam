@@ -58,6 +58,39 @@ describe("AnswerSections", () => {
     expect(open).toHaveBeenCalledWith({ manual: MANUAL, slug: "m1", page: 31, quote: "Q1" })
   })
 
+  it("puts the first sentence of a reply on top and folds the rest", () => {
+    render(
+      <AnswerSections
+        answer={answer({
+          observations: `Torque 70 (${PAGE}). Second sentence.`,
+          checks: "C1",
+          conflicts: "Both wordings",
+        })}
+        citations={[citation]}
+        compact
+        onOpen={() => undefined}
+      />,
+    )
+    expect(document.body.textContent).toContain("Torque 70")
+    expect(screen.getByRole("button", { name: REFERENCE })).toBeTruthy()
+    expect(screen.getByText("Both wordings")).toBeTruthy()
+    expect(screen.getByRole("button", { name: workspace.answer.more })).toBeTruthy()
+    expect(screen.queryByText("C1")).toBeNull()
+    expect(screen.queryByText("Second sentence.")).toBeNull()
+  })
+
+  it("keeps an explanation fully expanded", () => {
+    render(
+      <AnswerSections
+        answer={answer({ observations: "One. Two.", checks: "C1" })}
+        citations={[]}
+        onOpen={() => undefined}
+      />,
+    )
+    expect(screen.getByText("C1")).toBeTruthy()
+    expect(screen.queryByRole("button", { name: workspace.answer.more })).toBeNull()
+  })
+
   it("hides the contradiction block when the section is empty", () => {
     render(<AnswerSections answer={answer({})} citations={[]} onOpen={() => undefined} />)
     expect(labels()).toEqual(["repair", "limitations"])

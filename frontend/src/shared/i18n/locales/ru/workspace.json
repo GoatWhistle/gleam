@@ -79,7 +79,8 @@
     "openDraft": "Открыть черновик",
     "openRefusal": "Подробнее",
     "verifiedCount": "Числа сверены со страницами руководства: {{count, number}}",
-    "removedCount": "Убрано без источника: {{count, number}}"
+    "removedCount": "Убрано без источника: {{count, number}}",
+    "more": "Подробнее"
   },
   "tools": {
     "get_diagnosis": "Получил результат проверки",

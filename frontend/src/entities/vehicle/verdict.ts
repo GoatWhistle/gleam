@@ -78,6 +78,11 @@ export function verdictMessage(
   )
 }
 
+export function answersQuestion(messages: readonly Message[], message: Message): boolean {
+  const index = messages.findIndex((item) => item.id === message.id)
+  return index > 0 && messages[index - 1]?.role === "technician"
+}
+
 export function explanationOf(messages: readonly Message[], verdict: Message): Message | undefined {
   if (verdict.answer !== null) return verdict
   const start = messages.indexOf(verdict)

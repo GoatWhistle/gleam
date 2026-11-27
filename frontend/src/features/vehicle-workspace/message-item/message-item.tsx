@@ -1,5 +1,6 @@
 import {
   allowsTicket,
+  answersQuestion,
   checkSearch,
   explanationOf,
   isAnomaly,
@@ -64,16 +65,17 @@ function VerdictItem({ message, vehicle, actions, fresh }: MessageItemProps) {
 
 export function MessageItem(props: MessageItemProps) {
   const { message, vehicle, fresh } = props
+  const compact = answersQuestion(vehicle.messages, message)
   if (message.diagnosis !== null && message.answer !== null)
     return (
       <>
         <VerdictItem {...props} />
-        <AgentAnswer message={message} vehicle={vehicle} fresh={fresh} />
+        <AgentAnswer message={message} vehicle={vehicle} fresh={fresh} compact={compact} />
       </>
     )
   if (message.diagnosis !== null) return <VerdictItem {...props} />
   if (message.answer !== null)
-    return <AgentAnswer message={message} vehicle={vehicle} fresh={fresh} />
+    return <AgentAnswer message={message} vehicle={vehicle} fresh={fresh} compact={compact} />
   return (
     <MessageShell author={message.role} time={message.created_at} fresh={fresh}>
       <DataText as="p" className={styles.text}>

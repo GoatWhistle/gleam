@@ -53,3 +53,7 @@
   color: var(--text-secondary);
   font-variant-numeric: var(--font-numeric);
 }
+
+.lead {
+  composes: leadText from "../../../shared/styles/compose.module.css";
+}

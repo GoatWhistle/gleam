@@ -86,6 +86,7 @@ export {
 export {
   ANOMALY_SCORE_LINE,
   allowsTicket,
+  answersQuestion,
   explanationOf,
   isAnomaly,
   OUTCOME_ADVICE,

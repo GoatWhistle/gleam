@@ -1,7 +1,8 @@
 import type { SourceRef } from "@/entities/manual"
 import type { Answer, Citation } from "@/entities/vehicle"
 import { type MessageKey, useTranslation } from "@/shared/i18n"
-import { DataTag, DataText } from "@/shared/ui"
+import { DataTag, DataText, Disclosure } from "@/shared/ui"
+import { splitLead } from "../answer-text/answer-lead"
 import { listItems } from "../answer-text/answer-segments"
 import { AnswerText } from "../answer-text/answer-text"
 import styles from "./answer-sections.module.css"
@@ -9,6 +10,7 @@ import { SourceList } from "./source-list"
 
 type TextSection = "observations" | "hypotheses" | "checks" | "repair" | "conflicts" | "limitations"
 type Section = TextSection | "sources"
+type SectionTexts = Readonly<Record<TextSection, string>>
 
 const ORDER: readonly Section[] = [
   "observations",
@@ -46,6 +48,7 @@ const GROUNDED: readonly TextSection[] = [
 interface AnswerSectionsProps {
   readonly answer: Answer
   readonly citations: readonly Citation[]
+  readonly compact?: boolean
   readonly onOpen: (source: SourceRef) => void
 }
 
@@ -80,46 +83,96 @@ function SectionText({ text, ...rest }: SectionTextProps) {
   )
 }
 
-export function AnswerSections({ answer, citations, onOpen }: AnswerSectionsProps) {
+interface SectionListProps {
+  readonly sections: readonly Section[]
+  readonly texts: SectionTexts
+  readonly sources: readonly Citation[]
+  readonly citations: readonly Citation[]
+  readonly numbers: readonly string[]
+  readonly bare: boolean
+  readonly onOpen: (source: SourceRef) => void
+}
+
+function SectionList({ sections, texts, sources, bare, ...rest }: SectionListProps) {
+  const { t } = useTranslation()
+  const quotes = bare && sources.length > 0
+  return sections.map((section) => (
+    <section key={section} className={styles.section} data-kind={section}>
+      {bare && section === "limitations" ? null : (
+        <p className={styles.label}>
+          {t(LABEL[section])}
+          {section === "sources" && !quotes ? null : <DataTag />}
+        </p>
+      )}
+      {NOTE[section] === undefined ? null : <p className={styles.note}>{t(NOTE[section])}</p>}
+      {section === "sources" ? (
+        <SourceList sources={sources} quotes={quotes} onOpen={rest.onOpen} />
+      ) : (
+        <DataText as="div" tagged={false}>
+          <SectionText text={texts[section]} {...rest} />
+        </DataText>
+      )}
+    </section>
+  ))
+}
+
+function present(texts: SectionTexts, sources: readonly Citation[]): Section[] {
+  return ORDER.filter((section) =>
+    section === "sources" ? sources.length > 0 : texts[section].trim() !== "",
+  )
+}
+
+export function AnswerSections({
+  answer,
+  citations,
+  compact = false,
+  onOpen,
+}: AnswerSectionsProps) {
   const { t } = useTranslation()
   const sources = uniqueCitations(citations)
-  const visible = ORDER.filter((section) =>
-    section === "sources" ? sources.length > 0 : answer[section].trim() !== "",
-  )
+  const shared = { sources, citations, numbers: answer.unsupported_numbers, onOpen }
+  const visible = present(answer, sources)
   const bare = GROUNDED.every((section) => answer[section].trim() === "")
-  const quotes = bare && sources.length > 0
-  const ordered = bare
-    ? [
-        ...visible.filter((section) => section === "limitations"),
-        ...visible.filter((section) => section !== "limitations"),
-      ]
-    : visible
+  const lead =
+    compact && !bare && listItems(answer.observations).length < 2
+      ? splitLead(
+          answer.observations,
+          citations.map((item) => item.manual),
+        )
+      : null
+  if (lead === null || lead[0] === "") {
+    const ordered = bare
+      ? [
+          ...visible.filter((s) => s === "limitations"),
+          ...visible.filter((s) => s !== "limitations"),
+        ]
+      : visible
+    return (
+      <div className={styles.sections}>
+        <SectionList sections={ordered} texts={answer} bare={bare} {...shared} />
+      </div>
+    )
+  }
+  const details = { ...answer, observations: lead[1] }
+  const hidden = present(details, sources).filter((section) => section !== "conflicts")
   return (
     <div className={styles.sections}>
-      {ordered.map((section) => (
-        <section key={section} className={styles.section} data-kind={section}>
-          {bare && section === "limitations" ? null : (
-            <p className={styles.label}>
-              {t(LABEL[section])}
-              {section === "sources" && !quotes ? null : <DataTag />}
-            </p>
-          )}
-          {NOTE[section] === undefined ? null : <p className={styles.note}>{t(NOTE[section])}</p>}
-          {section === "sources" ? (
-            <SourceList sources={sources} quotes={quotes} onOpen={onOpen} />
-          ) : null}
-          {section === "sources" ? null : (
-            <DataText as="div" tagged={false}>
-              <SectionText
-                text={answer[section]}
-                citations={citations}
-                numbers={answer.unsupported_numbers}
-                onOpen={onOpen}
-              />
-            </DataText>
-          )}
-        </section>
-      ))}
+      <DataText as="div" className={styles.lead}>
+        <AnswerText text={lead[0]} citations={citations} numbers={shared.numbers} onOpen={onOpen} />
+      </DataText>
+      <SectionList
+        sections={visible.filter((section) => section === "conflicts")}
+        texts={answer}
+        bare={false}
+        {...shared}
+      />
+      {hidden.length === 0 ? null : (
+        <Disclosure summary={t("workspace:answer.more")}>
+          <div className={styles.sections}>
+            <SectionList sections={hidden} texts={details} bare={false} {...shared} />
+          </div>
+        </Disclosure>
+      )}
     </div>
   )
 }
