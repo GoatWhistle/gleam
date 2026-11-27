@@ -1,39 +1,37 @@
 {
   "title": "Fleet",
-  "description": "Defect inspection queue based on each vehicle's latest check. The most urgent vehicles come first.",
+  "description": "Each vehicle's status from its latest check, the most urgent first.",
   "summary": {
     "legend": "Show fleet vehicles",
-    "all": "Whole fleet",
-    "awaiting": "In quarantine without a ticket: {{count}}",
-    "covered": "Every quarantined vehicle has a ticket"
+    "all": "All",
+    "awaiting": "No ticket: {{count}}"
   },
   "list": "Fleet vehicles by urgency",
   "reason": {
-    "recording_failed": "Recording failed, repeat the check",
+    "recording_failed": "Recording failed",
     "no_check": "No checks",
-    "fault_mismatch": "Fault code does not match the engine, repeat the check",
+    "fault_mismatch": "Code does not fit the engine",
     "clean": "No deviation"
   },
   "reasons": "Status basis",
   "engines": {
     "title": "Quarantine by engine",
-    "description": "Share of vehicles in quarantine for each engine model",
     "of": "of {{total}}",
     "label": "Quarantine {{quarantine}}, needs attention {{attention}}, normal {{normal}}"
   },
   "faults": {
     "title": "Common faults",
-    "description": "Fault codes from each vehicle's latest check",
+    "description": "From each vehicle's latest check",
     "empty": "No faults in the latest checks",
     "count": "Vehicles with this fault"
   },
   "timeline": {
-    "title": "Fleet status by week",
-    "description": "Vehicle status at the end of each week",
+    "title": "Status by week",
     "unchecked": "No check",
     "week": "Week to {{day}}: quarantine {{quarantine}}, needs attention {{attention}}, normal {{normal}}, no check {{unchecked}}",
     "unavailable": "Weekly data unavailable",
-    "empty": "No checks yet"
+    "empty": "No checks yet",
+    "change": "{{now}} in quarantine now, {{before}} on {{day}}"
   },
   "table": {
     "vehicle": "Vehicle",
@@ -43,16 +41,16 @@
     "ticket": "Ticket",
     "noTicket": "No ticket",
     "noScore": "No score",
-    "showNormal": "Show normal vehicles: {{count}}"
+    "showNormal": "Expand the list"
   },
   "history": {
     "label": "Vehicle history",
-    "checks": "Check history",
+    "checks": "Timeline",
     "chart": "Deviation score by check",
     "noScore": "none",
     "tickets": "Defect inspection tickets",
-    "awaiting": "No ticket sent for the latest check",
-    "noTickets": "No tickets",
+    "awaiting": "Not sent for the current fault",
+    "noTickets": "None sent",
     "open": "Open vehicle",
     "unavailable": "Vehicle history unavailable"
   },
@@ -67,5 +65,16 @@
     "title": "No vehicles in this group",
     "description": "Choose another group or the whole fleet."
   },
-  "refreshFailed": "Could not refresh the summary"
+  "refreshFailed": "Could not refresh the summary",
+  "views": {
+    "label": "View",
+    "queue": "Queue",
+    "analytics": "Analytics"
+  },
+  "rising": {
+    "title": "Getting worse",
+    "description": "Deviation keeps growing, but the vehicle is not in quarantine yet",
+    "range": "from {{from}} to {{to}}",
+    "empty": "No such vehicles"
+  }
 }

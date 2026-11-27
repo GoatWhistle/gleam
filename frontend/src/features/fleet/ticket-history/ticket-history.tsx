@@ -15,12 +15,31 @@ interface TicketHistoryProps {
   readonly tickets: readonly Ticket[]
 }
 
-export function TicketHistory({ vehicle, tickets }: TicketHistoryProps) {
+function Tickets({ tickets }: { readonly tickets: readonly Ticket[] }) {
   const { t } = useTranslation()
   const format = useFormatters()
+  return (
+    <ol className={styles.tickets}>
+      {[...tickets].reverse().map((ticket) => (
+        <HistoryLine key={ticket.ticket_id}>
+          <span className={styles.number}>{ticket.ticket_id}</span>
+          <StatusBadge tone={URGENCY_TONE[ticket.urgency]} icon={URGENCY_ICON[ticket.urgency]}>
+            {t(URGENCY_LABEL[ticket.urgency])}
+          </StatusBadge>
+          <time className={styles.date} dateTime={ticket.created_at}>
+            {format.day(ticket.created_at)}
+          </time>
+        </HistoryLine>
+      ))}
+    </ol>
+  )
+}
+
+export function TicketHistory({ vehicle, tickets }: TicketHistoryProps) {
+  const { t } = useTranslation()
   const awaiting = vehicle.fleet_status === "quarantine" && !vehicle.ticket
   return (
-    <Card variant="plain" title={t("fleet:history.tickets")}>
+    <Card variant="plain" titleSize="compact" title={t("fleet:history.tickets")}>
       {awaiting ? (
         <span className={styles.awaiting}>
           <StatusBadge tone="danger" icon="order">
@@ -28,23 +47,10 @@ export function TicketHistory({ vehicle, tickets }: TicketHistoryProps) {
           </StatusBadge>
         </span>
       ) : null}
-      {tickets.length === 0 ? (
+      {tickets.length > 0 ? <Tickets tickets={tickets} /> : null}
+      {tickets.length === 0 && !awaiting ? (
         <p className={styles.empty}>{t("fleet:history.noTickets")}</p>
-      ) : (
-        <ol className={styles.tickets}>
-          {[...tickets].reverse().map((ticket) => (
-            <HistoryLine key={ticket.ticket_id}>
-              <span className={styles.number}>{ticket.ticket_id}</span>
-              <StatusBadge tone={URGENCY_TONE[ticket.urgency]} icon={URGENCY_ICON[ticket.urgency]}>
-                {t(URGENCY_LABEL[ticket.urgency])}
-              </StatusBadge>
-              <time className={styles.date} dateTime={ticket.created_at}>
-                {format.day(ticket.created_at)}
-              </time>
-            </HistoryLine>
-          ))}
-        </ol>
-      )}
+      ) : null}
     </Card>
   )
 }

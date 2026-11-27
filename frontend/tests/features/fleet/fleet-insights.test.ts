@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 import type { CheckSummary, FleetStatus, Vehicle } from "@/entities/vehicle"
-import { awaitingTicket, engineLoads, faultLoads } from "@/features/fleet/fleet-insights"
+import {
+  awaitingTicket,
+  engineLoads,
+  faultLoads,
+  risingVehicles,
+} from "@/features/fleet/fleet-insights"
 
 function check(status: CheckSummary["status"], code: string | null = null): CheckSummary {
   return {
@@ -79,5 +84,21 @@ describe("fleet insights", () => {
 
   it("counts quarantined vehicles still waiting for a ticket", () => {
     expect(awaitingTicket(fleet)).toBe(2)
+  })
+
+  it("lists vehicles outside quarantine whose deviation keeps growing", () => {
+    const worse = {
+      ...vehicle("H", "E-1", "attention", check("anomaly", "F01")),
+      recent_scores: [0.1, 0.4, 0.7],
+    }
+    const calm = {
+      ...vehicle("I", "E-1", "attention", check("anomaly", "F01")),
+      recent_scores: [0.5, 0.5],
+    }
+    const held = {
+      ...vehicle("J", "E-1", "quarantine", check("anomaly", "F01")),
+      recent_scores: [0.1, 0.9],
+    }
+    expect(risingVehicles([calm, held, worse])).toEqual([{ vehicle: worse, from: 0.1, to: 0.7 }])
   })
 })

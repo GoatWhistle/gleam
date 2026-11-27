@@ -7,7 +7,7 @@ import {
   type Vehicle,
 } from "@/entities/vehicle"
 import { useFormatters, useTranslation } from "@/shared/i18n"
-import { Card, Disclosure } from "@/shared/ui"
+import { Card, Disclosure, StatusBadge } from "@/shared/ui"
 import type { FleetFilter } from "../fleet-order"
 import { FleetRow, FleetRowHead } from "../fleet-row/fleet-row"
 import styles from "./fleet-table.module.css"
@@ -15,6 +15,7 @@ import styles from "./fleet-table.module.css"
 interface FleetTableProps {
   readonly vehicles: readonly Vehicle[]
   readonly filter: FleetFilter
+  readonly awaiting: number
   readonly selectedId: string | undefined
   readonly replace: boolean
 }
@@ -23,11 +24,17 @@ interface GroupProps {
   readonly status: FleetStatus
   readonly vehicles: readonly Vehicle[]
   readonly collapsed: boolean
+  readonly awaiting: number
   readonly selectedId: string | undefined
   readonly replace: boolean
 }
 
-function Rows({ status, vehicles, selectedId, replace }: Omit<GroupProps, "collapsed">) {
+function Rows({
+  status,
+  vehicles,
+  selectedId,
+  replace,
+}: Omit<GroupProps, "collapsed" | "awaiting">) {
   const { t } = useTranslation()
   return (
     <ul className={styles.rows} aria-label={t(FLEET_STATUS_LABEL[status])}>
@@ -44,7 +51,7 @@ function Rows({ status, vehicles, selectedId, replace }: Omit<GroupProps, "colla
   )
 }
 
-function Group({ status, vehicles, collapsed, selectedId, replace }: GroupProps) {
+function Group({ status, vehicles, collapsed, awaiting, selectedId, replace }: GroupProps) {
   const { t } = useTranslation()
   const format = useFormatters()
   const rows = (
@@ -53,17 +60,19 @@ function Group({ status, vehicles, collapsed, selectedId, replace }: GroupProps)
   return (
     <Card
       variant="plain"
-      title={
-        <span className={styles.title}>
-          <FleetStatusBadge status={status} />
-          <span className={styles.count}>{format.integer(vehicles.length)}</span>
-        </span>
-      }
+      title={<FleetStatusBadge status={status} size="large" />}
       description={t(FLEET_STATUS_MEANING[status])}
+      actions={
+        status === "quarantine" && awaiting > 0 ? (
+          <StatusBadge tone="danger" icon="order">
+            {t("fleet:summary.awaiting", { count: format.integer(awaiting) })}
+          </StatusBadge>
+        ) : undefined
+      }
     >
       {collapsed ? (
         <Disclosure
-          summary={t("fleet:table.showNormal", { count: format.integer(vehicles.length) })}
+          summary={t("fleet:table.showNormal")}
           defaultOpen={vehicles.some((vehicle) => vehicle.vehicle_id === selectedId)}
         >
           {rows}
@@ -75,7 +84,7 @@ function Group({ status, vehicles, collapsed, selectedId, replace }: GroupProps)
   )
 }
 
-export function FleetTable({ vehicles, filter, selectedId, replace }: FleetTableProps) {
+export function FleetTable({ vehicles, filter, awaiting, selectedId, replace }: FleetTableProps) {
   const { t } = useTranslation()
   const groups = FLEET_STATUSES.map((status) => ({
     status,
@@ -90,6 +99,7 @@ export function FleetTable({ vehicles, filter, selectedId, replace }: FleetTable
           status={group.status}
           vehicles={group.vehicles}
           collapsed={filter === "all" && group.status === "normal"}
+          awaiting={awaiting}
           selectedId={selectedId}
           replace={replace}
         />

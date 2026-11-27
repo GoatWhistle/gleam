@@ -81,10 +81,6 @@
   color: var(--text-danger);
 }
 
-.note[data-state="normal"] {
-  color: var(--text-muted);
-}
-
 .score {
   grid-area: score;
   display: inline-flex;

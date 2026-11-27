@@ -8,6 +8,11 @@
   font-variant-numeric: var(--font-numeric);
 }
 
+.result {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
 .empty {
   composes: secondaryText from "../../../shared/styles/compose.module.css";
 }

@@ -1,4 +1,10 @@
-import { checkState, FLEET_STATUSES, type FleetStatus, type Vehicle } from "@/entities/vehicle"
+import {
+  checkState,
+  FLEET_STATUSES,
+  type FleetStatus,
+  scoresTrend,
+  type Vehicle,
+} from "@/entities/vehicle"
 
 export type StatusCounts = Readonly<Record<FleetStatus, number>>
 
@@ -67,4 +73,26 @@ export function faultLoads(vehicles: readonly Vehicle[], limit = FAULT_LIMIT): F
 export function awaitingTicket(vehicles: readonly Vehicle[]): number {
   return vehicles.filter((vehicle) => vehicle.fleet_status === "quarantine" && !vehicle.ticket)
     .length
+}
+
+export interface RisingVehicle {
+  readonly vehicle: Vehicle
+  readonly from: number
+  readonly to: number
+}
+
+export function risingVehicles(vehicles: readonly Vehicle[]): RisingVehicle[] {
+  return vehicles
+    .filter(
+      (vehicle) =>
+        vehicle.fleet_status !== "quarantine" &&
+        checkState(vehicle.latest_check) === "anomaly" &&
+        scoresTrend(vehicle.recent_scores) === "rising",
+    )
+    .map((vehicle) => ({
+      vehicle,
+      from: vehicle.recent_scores[0] ?? 0,
+      to: vehicle.recent_scores.at(-1) ?? 0,
+    }))
+    .sort((left, right) => right.to - right.from - (left.to - left.from))
 }

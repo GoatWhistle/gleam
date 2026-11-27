@@ -9,19 +9,16 @@ import styles from "./engine-card.module.css"
 
 interface EngineCardProps {
   readonly vehicles: readonly Vehicle[]
+  readonly motionIndex: number
 }
 
-export function EngineCard({ vehicles }: EngineCardProps) {
+export function EngineCard({ vehicles, motionIndex }: EngineCardProps) {
   const { t } = useTranslation()
   const format = useFormatters()
   const loads = useMemo(() => engineLoads(vehicles), [vehicles])
   const largest = Math.max(1, ...loads.map((load) => load.total))
   return (
-    <Card
-      title={t("fleet:engines.title")}
-      description={t("fleet:engines.description")}
-      motionIndex={0}
-    >
+    <Card title={t("fleet:engines.title")} motionIndex={motionIndex}>
       <ul className={styles.rows}>
         {loads.map((load, index) => (
           <ShareRow

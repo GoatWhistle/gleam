@@ -81,10 +81,22 @@ function Columns({ weeks }: { readonly weeks: readonly FleetWeek[] }) {
   )
 }
 
-function TimelineBody() {
+function useChangeText(weeks: readonly FleetWeek[] | undefined): string | undefined {
+  const { t } = useTranslation()
+  const format = useFormatters()
+  const now = weeks?.at(-1)
+  const before = weeks?.at(-2)
+  if (now === undefined || before === undefined) return undefined
+  return t("fleet:timeline.change", {
+    now: format.integer(now.quarantine),
+    day: format.day(before.week_end),
+    before: format.integer(before.quarantine),
+  })
+}
+
+function TimelineBody({ query }: { readonly query: ReturnType<typeof useFleetTimeline> }) {
   const { t } = useTranslation()
   const errorText = useErrorText()
-  const query = useFleetTimeline()
   if (query.isPending) return <Skeleton shape="block" />
   if (!query.data)
     return (
@@ -106,13 +118,17 @@ function TimelineBody() {
 
 export function TimelineCard() {
   const { t } = useTranslation()
+  const query = useFleetTimeline()
+  const change = useChangeText(query.data)
   return (
     <Card
       title={t("fleet:timeline.title")}
-      description={t("fleet:timeline.description")}
-      motionIndex={2}
+      description={
+        change === undefined ? undefined : <span className={styles.change}>{change}</span>
+      }
+      motionIndex={0}
     >
-      <TimelineBody />
+      <TimelineBody query={query} />
     </Card>
   )
 }

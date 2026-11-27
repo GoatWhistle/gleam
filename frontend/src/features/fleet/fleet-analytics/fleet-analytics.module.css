@@ -1,0 +1,30 @@
+.analytics {
+  display: grid;
+  gap: var(--space-16);
+  min-inline-size: 0;
+}
+
+.wide,
+.side,
+.half {
+  display: grid;
+  min-inline-size: 0;
+}
+
+@media (min-width: 64rem) {
+  .analytics {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .wide {
+    grid-column: span 4;
+  }
+
+  .side {
+    grid-column: span 2;
+  }
+
+  .half {
+    grid-column: span 3;
+  }
+}

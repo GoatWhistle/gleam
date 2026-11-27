@@ -31,27 +31,38 @@ function useBars(checks: readonly CheckSummary[]): BarDatum[] {
   })
 }
 
+function CheckResult({ check }: { readonly check: CheckSummary }) {
+  if (checkState(check) !== "anomaly") return <CheckStatus check={check} />
+  return (
+    <FaultCode code={check.anomaly_type} title={check.anomaly_title} tagged={false} flow="inline" />
+  )
+}
+
 export function CheckHistory({ checks }: CheckHistoryProps) {
   const { t } = useTranslation()
   const format = useFormatters()
   const bars = useBars(checks)
-  if (checks.length === 0) return <p className={styles.empty}>{t("fleet:reason.no_check")}</p>
   return (
-    <Card variant="plain" title={t("fleet:history.checks")}>
-      <BarChart title={t("fleet:history.chart")} bars={bars} />
-      <ol className={styles.checks}>
-        {[...checks].reverse().map((check) => (
-          <HistoryLine key={check.session_id}>
-            <time className={styles.date} dateTime={check.checked_at}>
-              {format.day(check.checked_at)}
-            </time>
-            <CheckStatus check={check} />
-            {checkState(check) === "anomaly" ? (
-              <FaultCode code={check.anomaly_type} title={check.anomaly_title} tagged={false} />
-            ) : null}
-          </HistoryLine>
-        ))}
-      </ol>
+    <Card variant="plain" titleSize="compact" title={t("fleet:history.checks")}>
+      {checks.length === 0 ? (
+        <p className={styles.empty}>{t("fleet:reason.no_check")}</p>
+      ) : (
+        <>
+          <BarChart title={t("fleet:history.chart")} bars={bars} />
+          <ol className={styles.checks}>
+            {[...checks].reverse().map((check) => (
+              <HistoryLine key={check.session_id}>
+                <time className={styles.date} dateTime={check.checked_at}>
+                  {format.day(check.checked_at)}
+                </time>
+                <span className={styles.result}>
+                  <CheckResult check={check} />
+                </span>
+              </HistoryLine>
+            ))}
+          </ol>
+        </>
+      )}
     </Card>
   )
 }

@@ -36,6 +36,7 @@ function Problem({ vehicle }: { readonly vehicle: Vehicle }) {
         flow="inline"
       />
     )
+  if (state === "normal") return <span className="visually-hidden">{t(PROBLEM_TEXT[state])}</span>
   return (
     <span className={styles.note} data-state={state}>
       <Icon name={CHECK_STATE_ICON[state]} size="sm" />

@@ -13,7 +13,7 @@ export function FleetReasonList({ vehicle }: FleetReasonListProps) {
   const reasons = fleetReasons(vehicle)
   if (reasons.length === 0) return null
   return (
-    <Card variant="plain" title={t("fleet:reasons")}>
+    <Card variant="plain" titleSize="compact" title={t("fleet:reasons")}>
       <ul className={styles.reasons}>
         {reasons.map((reason) => (
           <li key={reason} className={styles.reason}>

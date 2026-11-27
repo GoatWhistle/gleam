@@ -8,9 +8,10 @@ import styles from "./fault-card.module.css"
 
 interface FaultCardProps {
   readonly vehicles: readonly Vehicle[]
+  readonly motionIndex: number
 }
 
-export function FaultCard({ vehicles }: FaultCardProps) {
+export function FaultCard({ vehicles, motionIndex }: FaultCardProps) {
   const { t } = useTranslation()
   const format = useFormatters()
   const faults = useMemo(() => faultLoads(vehicles), [vehicles])
@@ -19,7 +20,7 @@ export function FaultCard({ vehicles }: FaultCardProps) {
     <Card
       title={t("fleet:faults.title")}
       description={t("fleet:faults.description")}
-      motionIndex={1}
+      motionIndex={motionIndex}
     >
       {faults.length === 0 ? (
         <p className={styles.empty}>{t("fleet:faults.empty")}</p>
