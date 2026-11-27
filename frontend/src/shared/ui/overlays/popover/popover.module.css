@@ -1,0 +1,55 @@
+.panel {
+  composes: anchoredLayer from "../../../styles/compose.module.css";
+  display: grid;
+  justify-items: start;
+  gap: var(--space-12);
+  inline-size: var(--field-max-width);
+  padding: var(--space-12) var(--space-16) var(--space-16);
+}
+
+.panel[data-side="bottom"] {
+  inset-block-start: calc(var(--layer-top) + var(--space-8));
+}
+
+.panel[data-side="top"] {
+  inset-block-end: calc(var(--layer-bottom) + var(--space-8));
+}
+
+.panel[data-align="start"] {
+  inset-inline-start: var(--layer-left);
+}
+
+.panel[data-align="end"] {
+  inset-inline-end: var(--layer-right);
+}
+
+.panel[data-side="bottom"][data-align="end"] {
+  transform-origin: top right;
+}
+
+.panel[data-side="bottom"][data-align="start"] {
+  transform-origin: top left;
+}
+
+.panel[data-side="top"][data-align="end"] {
+  transform-origin: bottom right;
+}
+
+.panel[data-side="top"][data-align="start"] {
+  transform-origin: bottom left;
+}
+
+.panel[data-state="open"] {
+  animation: var(--motion-scale-in);
+}
+
+.panel[data-state="closed"] {
+  animation: var(--motion-scale-out);
+}
+
+@media (max-width: 29.99rem) {
+  .panel[data-align] {
+    inset-inline: var(--space-16);
+    inline-size: auto;
+  }
+}

@@ -22,14 +22,10 @@
 }
 
 .menu {
-  composes: overlaySurface from "../../../styles/compose.module.css";
-  position: fixed;
-  z-index: var(--layer-popover);
+  composes: anchoredLayer from "../../../styles/compose.module.css";
   display: grid;
   min-inline-size: 13rem;
   padding: var(--space-4);
-  border-radius: var(--radius-lg);
-  overscroll-behavior: contain;
 }
 
 .menu[data-side="bottom"] {

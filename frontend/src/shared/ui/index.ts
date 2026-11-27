@@ -47,6 +47,7 @@ export {
   MenuSelect,
   type MenuSelectProps,
 } from "./overlays/menu-select/menu-select"
+export { Popover, type PopoverTriggerProps } from "./overlays/popover/popover"
 export {
   Button,
   type ButtonProps,
