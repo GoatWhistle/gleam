@@ -1,7 +1,11 @@
 .view {
   display: grid;
+  box-sizing: content-box;
+  inline-size: calc(max(1, var(--page-zoom)) * 100%);
+  padding-inline-end: calc(var(--space-24) * clamp(0, (var(--page-zoom) - 1) * 100, 1));
   gap: var(--space-12);
   min-block-size: 0;
+  overflow-anchor: none;
 }
 
 .note {
@@ -12,22 +16,18 @@
   gap: var(--space-4) var(--space-8);
 }
 
-.scroller {
-  min-block-size: 0;
-}
-
 .pages {
   display: grid;
   gap: var(--space-24);
   margin: 0;
   padding: 0;
   list-style: none;
+  touch-action: pan-x pan-y;
 }
 
 .page {
   display: grid;
   gap: var(--space-8);
-  scroll-margin-block-start: calc(var(--target-min) + var(--space-16));
 }
 
 .page:not([data-cited]) {

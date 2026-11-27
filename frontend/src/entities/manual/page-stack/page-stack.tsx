@@ -1,18 +1,17 @@
-import { useEffect, useRef, useState } from "react"
+import { type CSSProperties, useEffect, useRef, useState } from "react"
 import { useTranslation } from "@/shared/i18n"
-import { Icon, ScrollArea, StatusBadge, TextButton } from "@/shared/ui"
+import { Icon, StatusBadge } from "@/shared/ui"
 import { type SourceRef, useManualPage, useQuoteMarks } from "../manual.queries"
 import { PageSheet, type SheetState } from "../page-sheet/page-sheet"
 import styles from "./page-stack.module.css"
+import { usePageZoom } from "./use-page-zoom"
 
-const FIT_SCROLL: ScrollIntoViewOptions = { block: "center" }
-const ZOOM_SCROLL: ScrollIntoViewOptions = { block: "center", inline: "center" }
+const MARK_SCROLL: ScrollIntoViewOptions = { block: "center" }
 const PAGE_SCROLL: ScrollIntoViewOptions = { block: "start" }
 
 interface PageStackProps {
   readonly source: SourceRef
-  readonly zoomed: boolean
-  readonly onShowText: () => void
+  readonly scroller: HTMLElement | null
 }
 
 function neighbours(source: SourceRef, total: number | undefined): readonly SourceRef[] {
@@ -24,21 +23,11 @@ function neighbours(source: SourceRef, total: number | undefined): readonly Sour
   )
 }
 
-function MarkNote({ onShowText }: { readonly onShowText: () => void }) {
-  const { t } = useTranslation()
-  return (
-    <p className={styles.note}>
-      <Icon name="info" size="sm" />
-      <span>{t("manual:markMissing")}</span>
-      <TextButton onClick={onShowText}>{t("manual:showText")}</TextButton>
-    </p>
-  )
-}
-
-export function PageStack({ source, zoomed, onShowText }: PageStackProps) {
+export function PageStack({ source, scroller }: PageStackProps) {
   const { t } = useTranslation()
   const page = useManualPage(source)
   const marks = useQuoteMarks(source)
+  const scale = usePageZoom(scroller)
   const [state, setState] = useState<SheetState>("loading")
   const current = useRef<HTMLLIElement>(null)
   const mark = useRef<HTMLSpanElement>(null)
@@ -48,42 +37,44 @@ export function PageStack({ source, zoomed, onShowText }: PageStackProps) {
   const missing = quoted && ready && (marks.isError || (marks.isSuccess && rects.length === 0))
   useEffect(() => {
     if (!ready) return
-    if (rects.length > 0) mark.current?.scrollIntoView(zoomed ? ZOOM_SCROLL : FIT_SCROLL)
+    if (rects.length > 0) mark.current?.scrollIntoView(MARK_SCROLL)
     else current.current?.scrollIntoView(PAGE_SCROLL)
-  }, [ready, rects.length, zoomed])
+  }, [ready, rects.length])
   return (
-    <div className={styles.view}>
-      {missing ? <MarkNote onShowText={onShowText} /> : null}
-      <ScrollArea className={styles.scroller}>
-        <ol className={styles.pages}>
-          {neighbours(source, page.data?.pages).map((item) => {
-            const cited = item.page === source.page
-            return (
-              <li
-                key={item.page}
-                ref={cited ? current : undefined}
-                className={styles.page}
-                data-cited={cited || undefined}
-                aria-current={cited ? "page" : undefined}
-              >
-                <p className={styles.label}>
-                  <span>{t("manual:pageRef", { page: item.page })}</span>
-                  {cited ? (
-                    <StatusBadge tone="agent" icon={source.figure ? "document" : "manual"}>
-                      {t(source.figure ? "manual:citedFigure" : "manual:cited")}
-                    </StatusBadge>
-                  ) : null}
-                </p>
-                <PageSheet
-                  source={item}
-                  zoomed={zoomed}
-                  {...(cited ? { rects, markRef: mark, onState: setState } : {})}
-                />
-              </li>
-            )
-          })}
-        </ol>
-      </ScrollArea>
+    <div className={styles.view} style={{ "--page-zoom": scale } as CSSProperties}>
+      {missing ? (
+        <p className={styles.note}>
+          <Icon name="info" size="sm" />
+          <span>{t("manual:markMissing")}</span>
+        </p>
+      ) : null}
+      <ol className={styles.pages}>
+        {neighbours(source, page.data?.pages).map((item) => {
+          const cited = item.page === source.page
+          return (
+            <li
+              key={item.page}
+              ref={cited ? current : undefined}
+              className={styles.page}
+              data-cited={cited || undefined}
+              aria-current={cited ? "page" : undefined}
+            >
+              <p className={styles.label}>
+                <span>{t("manual:pageRef", { page: item.page })}</span>
+                {cited ? (
+                  <StatusBadge tone="agent" icon={source.figure ? "document" : "manual"}>
+                    {t(source.figure ? "manual:citedFigure" : "manual:cited")}
+                  </StatusBadge>
+                ) : null}
+              </p>
+              <PageSheet
+                source={item}
+                {...(cited ? { rects, markRef: mark, onState: setState } : {})}
+              />
+            </li>
+          )
+        })}
+      </ol>
     </div>
   )
 }

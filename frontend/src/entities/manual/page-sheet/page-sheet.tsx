@@ -19,13 +19,12 @@ function markStyle(rect: QuoteRect): CSSProperties {
 
 interface PageSheetProps {
   readonly source: SourceRef
-  readonly zoomed: boolean
   readonly rects?: readonly QuoteRect[]
   readonly markRef?: Ref<HTMLSpanElement>
   readonly onState?: (state: SheetState) => void
 }
 
-export function PageSheet({ source, zoomed, rects = [], markRef, onState }: PageSheetProps) {
+export function PageSheet({ source, rects = [], markRef, onState }: PageSheetProps) {
   const { t } = useTranslation()
   const [state, setState] = useState<SheetState>("loading")
   const [attempt, setAttempt] = useState(0)
@@ -45,7 +44,7 @@ export function PageSheet({ source, zoomed, rects = [], markRef, onState }: Page
       />
     )
   return (
-    <div className={styles.sheet} data-state={state} data-zoom={zoomed ? "in" : "out"}>
+    <div className={styles.sheet} data-state={state} data-page-sheet>
       {state === "ready" ? null : <Skeleton shape="block" className={styles.placeholder} />}
       <img
         key={attempt}

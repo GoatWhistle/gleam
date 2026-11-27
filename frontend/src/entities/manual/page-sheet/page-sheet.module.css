@@ -1,23 +1,16 @@
 .sheet {
   position: relative;
-  inline-size: 100%;
+  inline-size: calc(min(1, var(--page-zoom, 1)) * 100%);
+  margin-inline: auto;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-ring);
   background-color: var(--page-paper);
   overflow: hidden;
+  animation: var(--motion-fade-in);
 }
 
 .sheet[data-state="loading"] {
   aspect-ratio: 1 / 1.414;
-}
-
-.sheet[data-zoom="in"] {
-  inline-size: 200%;
-  animation: var(--motion-swap-in);
-}
-
-.sheet[data-zoom="out"] {
-  animation: var(--motion-fade-in);
 }
 
 .placeholder {

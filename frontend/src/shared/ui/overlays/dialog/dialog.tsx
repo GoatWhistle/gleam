@@ -1,5 +1,5 @@
 import { clsx } from "clsx"
-import { type ReactNode, useId, useLayoutEffect, useRef } from "react"
+import { type ReactNode, type Ref, useId, useLayoutEffect, useRef } from "react"
 import { usePresence } from "../../../motion"
 import { ScrollArea } from "../../layout/scroll-area/scroll-area"
 import { CloseButton } from "../close-button/close-button"
@@ -21,6 +21,7 @@ export interface DialogProps {
   readonly description?: ReactNode
   readonly footer?: ReactNode
   readonly className?: string | undefined
+  readonly bodyRef?: Ref<HTMLDivElement>
   readonly children: ReactNode
 }
 
@@ -32,6 +33,7 @@ export function Dialog({
   description,
   footer,
   className,
+  bodyRef,
   children,
 }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -73,7 +75,9 @@ export function Dialog({
             </hgroup>
             <CloseButton onClick={onClose} />
           </header>
-          <ScrollArea className={styles.body}>{children}</ScrollArea>
+          <ScrollArea ref={bodyRef ?? null} className={styles.body}>
+            {children}
+          </ScrollArea>
           {footer === undefined ? null : <footer className={styles.footer}>{footer}</footer>}
         </div>
       ) : null}

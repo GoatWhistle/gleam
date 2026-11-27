@@ -1,11 +1,6 @@
 {
   "title": "Source",
   "page": "PDF page {{page}}",
-  "back": "Back to the conversation",
-  "unavailable": "The manual page did not load",
-  "ocr": "Text recognised by OCR, errors are possible",
-  "figure": "The page has a figure",
-  "quoteMissing": "The quote was not found verbatim in the page text. Compare with the PDF.",
   "chip": "{{manual}}, p. {{page}}",
   "open": "Open the manual page",
   "pageWord": "p.",
@@ -16,17 +11,9 @@
     "re": "OM",
     "rk": "RM"
   },
-  "view": {
-    "label": "Page view",
-    "image": "Page",
-    "text": "Text"
-  },
   "imageUnavailable": "The page image did not load",
   "imageAlt": "PDF page {{page}}, {{manual}}",
   "markMissing": "The quote could not be found on the image.",
-  "showText": "Show text",
-  "zoomIn": "Larger",
-  "zoomOut": "Smaller",
   "cited": "Quote",
   "citedFigure": "Figure",
   "figureRef": "Figure, p. {{page}}",
