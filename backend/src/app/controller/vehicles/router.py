@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Request
 from app.controller.errors import ErrorResponse
 from app.controller.vehicles.mappers import (
     draft_out,
+    fleet_week,
     message_out,
     ticket_out,
     vehicle_detail,
@@ -14,6 +15,7 @@ from app.controller.vehicles.mappers import (
 from app.controller.vehicles.schemas import (
     DraftRequest,
     DraftResult,
+    FleetWeek,
     Message,
     MessageInput,
     SubmitRequest,
@@ -25,6 +27,7 @@ from app.usecase.conversation import AnswerMessage
 from app.usecase.diagnosis import RunDiagnosis
 from app.usecase.explanations import ExplanationJobs
 from app.usecase.fleet import GetVehicle, ListVehicles
+from app.usecase.fleet_timeline import FleetTimeline
 from app.usecase.tickets import DraftTicket, SubmitTicket
 
 router = APIRouter(tags=["vehicles"])
@@ -39,6 +42,7 @@ class VehicleUseCases:
     answer_message: AnswerMessage
     draft_ticket: DraftTicket
     submit_ticket: SubmitTicket
+    fleet_timeline: FleetTimeline
 
 
 def vehicle_use_cases(request: Request) -> VehicleUseCases:
@@ -54,6 +58,11 @@ UseCases = Annotated[VehicleUseCases, Depends(vehicle_use_cases)]
 @router.get("/vehicles", response_model=list[VehicleSummary])
 async def list_vehicles(use_cases: UseCases) -> list[VehicleSummary]:
     return [vehicle_summary(item) for item in await use_cases.list_vehicles()]
+
+
+@router.get("/fleet/timeline", response_model=list[FleetWeek])
+async def fleet_timeline(use_cases: UseCases) -> list[FleetWeek]:
+    return [fleet_week(week) for week in await use_cases.fleet_timeline()]
 
 
 @router.get(

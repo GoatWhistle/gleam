@@ -1,3 +1,5 @@
+from collections.abc import Sequence
+
 from app.repository.memory.fleet import FleetState
 from app.usecase.dto import TicketDraftRecord, TicketRecord
 
@@ -28,8 +30,9 @@ class MemoryTicketRepository:
     async def ticket_for_draft(self, draft_id: str) -> TicketRecord | None:
         return next((t for t in self._state.tickets.values() if t.draft_id == draft_id), None)
 
-    async def list_tickets(self, vehicle_id: str) -> list[TicketRecord]:
+    async def list_tickets(self, vehicle_ids: Sequence[str]) -> list[TicketRecord]:
+        wanted = set(vehicle_ids)
         return sorted(
-            (t for t in self._state.tickets.values() if t.vehicle_id == vehicle_id),
+            (t for t in self._state.tickets.values() if t.vehicle_id in wanted),
             key=lambda t: (t.created_at, t.id),
         )

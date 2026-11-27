@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -23,6 +23,15 @@ class CheckSummary(BaseModel):
     fault_mismatch: bool = False
 
 
+class Ticket(BaseModel):
+    ticket_id: str
+    draft_id: str
+    session_id: str
+    anomaly_type: str
+    urgency: Literal["low", "medium", "high"]
+    created_at: datetime
+
+
 class VehicleSummary(BaseModel):
     vehicle_id: str
     garage_no: str
@@ -35,6 +44,7 @@ class VehicleSummary(BaseModel):
     fleet_status: Literal["normal", "attention", "quarantine"]
     fleet_reasons: list[str]
     recent_scores: list[float]
+    ticket: Ticket | None
 
 
 class Verdict(BaseModel):
@@ -126,15 +136,6 @@ class SubmitRequest(BaseModel):
     urgency: Literal["low", "medium", "high"] | None = None
 
 
-class Ticket(BaseModel):
-    ticket_id: str
-    draft_id: str
-    session_id: str
-    anomaly_type: str
-    urgency: Literal["low", "medium", "high"]
-    created_at: datetime
-
-
 class MessageInput(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
     session_id: str | None = None
@@ -159,3 +160,11 @@ class VehicleDetail(VehicleSummary):
     messages: list[Message]
     ticket_draft: TicketDraft | None
     tickets: list[Ticket]
+
+
+class FleetWeek(BaseModel):
+    week_end: date
+    normal: int
+    attention: int
+    quarantine: int
+    unchecked: int

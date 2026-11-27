@@ -1,4 +1,4 @@
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
@@ -56,7 +56,7 @@ WHERE t.draft_id = %(draft_id)s
 
 LIST_TICKETS = f"""
 SELECT {TICKET_VIEW} FROM tickets t JOIN ticket_drafts d ON d.id = t.draft_id
-WHERE t.vehicle_id = %(vehicle_id)s
+WHERE t.vehicle_id = ANY(%(vehicle_ids)s)
 ORDER BY t.created_at, t.id
 """
 
@@ -123,9 +123,9 @@ class PostgresTicketRepository:
             row = await cursor.fetchone()
         return None if row is None else _ticket(row)
 
-    async def list_tickets(self, vehicle_id: str) -> list[TicketRecord]:
+    async def list_tickets(self, vehicle_ids: Sequence[str]) -> list[TicketRecord]:
         async with self._connection.cursor(row_factory=dict_row) as cursor:
-            await cursor.execute(LIST_TICKETS, {"vehicle_id": vehicle_id})
+            await cursor.execute(LIST_TICKETS, {"vehicle_ids": list(vehicle_ids)})
             return [_ticket(row) for row in await cursor.fetchall()]
 
     async def _one_draft(self, query: str, params: dict[str, str]) -> TicketDraftRecord | None:

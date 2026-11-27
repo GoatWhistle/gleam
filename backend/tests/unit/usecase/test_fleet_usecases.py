@@ -1,14 +1,16 @@
 import asyncio
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
-from fleet_repository_contract import check
+from fleet_repository_contract import T0, check, vehicle
+from ticket_fakes import draft, ticket
 
 from app.domain.diagnosis import CheckStatus, Diagnosis, SignalQuality
 from app.domain.errors import NotFound, UnknownEngine
 from app.repository.memory.uow import MemoryStore, MemoryUnitOfWork
 from app.usecase.dto import FaultTypeRecord, FleetSnapshot, RegistryVehicle
 from app.usecase.fleet import GetVehicle, ListVehicles, SeedFleet
+from app.usecase.fleet_timeline import FleetTimeline, FleetWeek
 
 NOW = datetime(2026, 11, 26, 12, 0, tzinfo=UTC)
 
@@ -136,3 +138,69 @@ def test_vehicle_with_unknown_engine_stops_the_seed() -> None:
     with pytest.raises(UnknownEngine):
         asyncio.run(seed())
     assert store.fleet.vehicles == {}
+
+
+def ticketed(*checks: tuple[str, int]) -> MemoryStore:
+    store = MemoryStore()
+
+    async def seed() -> None:
+        async with MemoryUnitOfWork(store) as work:
+            await work.fleet.save_fault_types([FaultTypeRecord(code="F04", title="Ремень")])
+            await work.fleet.save_vehicles([vehicle("A1", "Г-1"), vehicle("B2", "Г-2")])
+            await work.fleet.save_checks(
+                [check(s, vehicle_id, d) for s, d in checks for vehicle_id in ["A1"]]
+            )
+            await work.tickets.save_draft(draft())
+            await work.tickets.save_ticket(
+                ticket("00000000-0000-4000-8000-0000000000a1", draft().id)
+            )
+            await work.commit()
+
+    asyncio.run(seed())
+    return store
+
+
+def test_the_fleet_shows_the_ticket_sent_for_the_latest_check() -> None:
+    store = ticketed(("S-2", 1))
+    overview = asyncio.run(ListVehicles(lambda: MemoryUnitOfWork(store))())
+
+    sent = {item.vehicle.vehicle_id: item.ticket for item in overview}
+    assert sent["A1"] is not None and sent["A1"].ticket_id == "TKT-0001"
+    assert sent["B2"] is None
+
+
+def test_a_newer_check_needs_its_own_ticket() -> None:
+    store = ticketed(("S-2", 1), ("S-3", 20))
+    overview = asyncio.run(ListVehicles(lambda: MemoryUnitOfWork(store))())
+    details = asyncio.run(GetVehicle(lambda: MemoryUnitOfWork(store))("A1"))
+
+    assert {item.vehicle.vehicle_id: item.ticket for item in overview}["A1"] is None
+    assert details.ticket is None
+    assert [t.ticket_id for t in details.tickets] == ["TKT-0001"]
+
+
+def test_the_timeline_counts_each_vehicle_by_its_status_at_the_end_of_each_week() -> None:
+    store, _ = seeded()
+    weeks = asyncio.run(FleetTimeline(lambda: MemoryUnitOfWork(store))())
+
+    day = T0.date()
+    assert weeks == [
+        FleetWeek(
+            week_end=day + timedelta(days=2), normal=2, attention=0, quarantine=0, unchecked=0
+        ),
+        FleetWeek(
+            week_end=day + timedelta(days=9), normal=1, attention=1, quarantine=0, unchecked=0
+        ),
+    ]
+
+
+def test_a_vehicle_without_a_check_yet_is_counted_as_unchecked() -> None:
+    store = ticketed(("S-2", 1), ("S-3", 20))
+    weeks = asyncio.run(FleetTimeline(lambda: MemoryUnitOfWork(store))())
+
+    assert [week.unchecked for week in weeks] == [1, 1, 1]
+    assert all(week.normal + week.attention + week.quarantine == 1 for week in weeks)
+
+
+def test_an_empty_fleet_has_no_timeline() -> None:
+    assert asyncio.run(FleetTimeline(lambda: MemoryUnitOfWork(MemoryStore()))()) == []

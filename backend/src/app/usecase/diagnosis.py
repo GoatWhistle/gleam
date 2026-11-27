@@ -133,7 +133,7 @@ class ExplainCheck:
                 raise NotFound(f"Vehicle {vehicle_id} not found")
             checks = await uow.fleet.list_checks([vehicle_id])
             history = await uow.conversations.list_for_vehicle(vehicle_id)
-            tickets = await uow.tickets.list_tickets(vehicle_id)
+            tickets = await uow.tickets.list_tickets([vehicle_id])
         view = next((v for v in checks if v.check.session_id == session_id), None)
         if view is None:
             raise NotFound(f"Check {session_id} of vehicle {vehicle_id} not found")
