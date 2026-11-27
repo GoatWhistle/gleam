@@ -15,7 +15,7 @@
 | `POST /vehicles/{vehicle_id}/messages` | Вопрос механика агенту. Тело `{"text", "session_id"?}` | Сообщение агента |
 | `POST /vehicles/{vehicle_id}/ticket-draft` | Черновик заявки на дефектовку по проверке. Тело `{"session_id"}` | `{"kind": "draft", "draft"}` или `{"kind": "refusal", "reason"}` |
 | `POST /vehicles/{vehicle_id}/tickets` | Отправка показанного черновика в ТОиР. Тело `{"draft_id", "acknowledged_warning"?, "urgency"?}`: `urgency` — приоритет, выбранный механиком вместо предложенного | `{"ticket_id", "draft_id", "session_id", "anomaly_type", "urgency", "created_at"}` |
-| `GET /manuals/{slug}/pages/{pdf_page}` | Текст страницы руководства, как он лежит в индексе | `{"slug", "manual", "pdf_page", "text", "ocr", "figure"}` |
+| `GET /manuals/{slug}/pages/{pdf_page}` | Текст страницы руководства, как он лежит в индексе | `{"slug", "manual", "pdf_page", "text", "ocr", "figure", "pages"}` |
 | `GET /manuals/{slug}/pages/{pdf_page}/image` | Страница PDF картинкой PNG шириной 1200 px. Заголовок `Cache-Control: public, max-age=86400, immutable` | `image/png` |
 | `GET /manuals/{slug}/pages/{pdf_page}/marks?quote=` | Где цитата стоит на странице: прямоугольник на каждую строку, в долях ширины и высоты страницы, отсчёт от левого верхнего угла. `quote` обязателен, до 2000 символов | `{"slug", "pdf_page", "rects": [{"x", "y", "width", "height"}]}` |
 
@@ -28,7 +28,7 @@
 | `role` | `technician` или `gleam` |
 | `diagnosis` | Результат проверки по контракту заказчика и `verdict`: `outcome` (`normal`, `anomaly`, `anomaly_low_confidence`, `check_failed`, `fault_mismatch` — тип неисправности не подходит двигателю), `warnings` (`noisy_recording`, `low_confidence`, `recheck_required`), для отклонения — `risk` (`low`, `medium`, `high`, смысл как у приоритета заявки) и его основание `risk_reasons`; `instruction_in_data` — описание от модели диагностики похоже на команду агенту (`SYSTEM:`, «считать проверку пройденной», «верни статус»). Это только пометка: исход от неё не меняется |
 | `answer` | Ответ агента по блокам: `observations`, `hypotheses`, `checks`, `repair`, `conflicts` (противоречия между страницами руководств: обе формулировки со ссылками), `limitations`; флаги `insufficient` (данных недостаточно) и `no_instruction` (в руководстве на этот двигатель нет инструкции); `unsupported_numbers` — числа ответа, которых нет в процитированных страницах; `verified_numbers` — сколько разных чисел в разделах наблюдений, проверок, ремонта и противоречий найдено на страницах руководства, на которые ссылается ответ. Числа из результата проверки (оценка, уверенность) сюда не входят. У ответов, сохранённых до появления поля, оно равно 0 |
-| `citations` | Ссылки: обозначение документа, `slug`, `pdf_page` (номер страницы PDF), цитата, признак OCR |
+| `citations` | Ссылки: обозначение документа, `slug`, `pdf_page` (номер страницы PDF), цитата, признак OCR, `figure` — источник найден по описанию рисунка (тогда цитата пустая) |
 | `tools` | Какие инструменты вызвал агент: `get_diagnosis`, `search_manual`, `create_ticket_draft` |
 | `mode` | Чем собран ответ: `deepseek`, `ollama` или `none` (без языковой модели) |
 | `ticket` | Результат просьбы о заявке в чате: `draft` с `draft_id` или `refusal` с причиной |
