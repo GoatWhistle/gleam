@@ -1,5 +1,6 @@
 from collections.abc import Sequence
 
+from app.domain.data_instructions import split_commands
 from app.domain.inference import JsonSchema
 from app.usecase.agent_labels import (
     OUTCOME,
@@ -143,6 +144,9 @@ def render_diagnosis(record: DiagnosisRecord | None, verdict: VerdictRecord | No
     if record is None or verdict is None:
         return "РЕЗУЛЬТАТ ДИАГНОСТИКИ: не получен."
     fault = f"{record.anomaly_type} {record.anomaly_title}" if record.anomaly_type else "нет"
+    heard = split_commands(record.description)
+    quoted = f"«{heard.heard}»" if heard.heard else "пусто"
+    removed = " Посторонние указания для ассистента из описания убраны." if heard.commands else ""
     return (
         f"РЕЗУЛЬТАТ ДИАГНОСТИКИ проверки {record.session_id}: "
         f"статус {label(STATUS, record.status)}, неисправность {fault}, "
@@ -150,7 +154,7 @@ def render_diagnosis(record: DiagnosisRecord | None, verdict: VerdictRecord | No
         f"уверенность {decimal(record.confidence)}, {label(QUALITY, record.signal_quality)}, "
         f"вердикт {label(OUTCOME, verdict.outcome)}, "
         f"предупреждения {labels(WARNING, verdict.warnings)}.\n"
-        f"ДАННЫЕ, описание от модели диагностики: «{record.description}»"
+        f"ДАННЫЕ, описание от модели диагностики: {quoted}.{removed}"
     )
 
 

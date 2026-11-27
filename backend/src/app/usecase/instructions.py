@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from app.domain.data_instructions import split_commands
 from app.domain.fault_terms import applies_to_fuel, is_instruction, search_terms, term_coverage
 from app.domain.fleet import EngineFamily
 from app.domain.manual import SearchMode
@@ -26,7 +27,8 @@ class FindInstructions:
     ) -> InstructionLookup:
         if not applies_to_fuel(code, fuel):
             return InstructionLookup(applies=False, found=False, passages=())
-        hybrid = await self._search(family, f"{title} {description}", SearchMode.HYBRID, LIMIT)
+        heard = split_commands(description).heard
+        hybrid = await self._search(family, f"{title} {heard}", SearchMode.HYBRID, LIMIT)
         by_terms = await self._search(
             family, f"{title} {search_terms(code)}", SearchMode.LEXICAL, TERM_CANDIDATES
         )

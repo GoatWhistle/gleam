@@ -8,7 +8,7 @@ from app.controller.vehicles.schemas import (
     VehicleDetail,
     VehicleSummary,
 )
-from app.domain.data_instructions import instruction_in_data
+from app.domain.data_instructions import instruction_in_data, split_commands
 from app.domain.fault_terms import applies_to_fuel
 from app.usecase.dto import (
     CheckView,
@@ -24,6 +24,7 @@ def message_out(message: MessageRecord, checked_at: datetime | None = None) -> M
     diagnosis = None
     if message.diagnosis is not None and message.verdict is not None:
         record = message.diagnosis
+        heard = split_commands(record.description)
         diagnosis = {
             "session_id": record.session_id,
             "checked_at": checked_at or record.checked_at or record.fetched_at,
@@ -35,6 +36,8 @@ def message_out(message: MessageRecord, checked_at: datetime | None = None) -> M
             "signal_quality": record.signal_quality,
             "description": record.description,
             "instruction_in_data": instruction_in_data(record.description),
+            "heard": heard.heard,
+            "data_commands": list(heard.commands),
             "model_version": record.model_version,
             "verdict": {
                 "outcome": message.verdict.outcome,

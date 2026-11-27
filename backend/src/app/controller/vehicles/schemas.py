@@ -49,6 +49,8 @@ class DiagnosisOut(CheckSummary):
     signal_quality: Quality
     description: str
     instruction_in_data: bool
+    heard: str
+    data_commands: list[str]
     model_version: str
     verdict: Verdict
 
