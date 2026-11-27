@@ -2,7 +2,13 @@ import type { SpeechInput, SpeechInputError } from "@/shared/hooks"
 import { useElapsedSeconds } from "@/shared/hooks"
 import { type MessageKey, useFormatters, useTranslation } from "@/shared/i18n"
 import { useLatched, usePresence } from "@/shared/motion"
-import { Button, Icon } from "@/shared/ui"
+import { Button, Icon, MenuSelect } from "@/shared/ui"
+import {
+  DICTATION_LANGUAGES,
+  DICTATION_NAME,
+  DICTATION_SHORT,
+  type DictationLanguage,
+} from "./dictation-languages"
 import styles from "./voice-input.module.css"
 
 const MINUTE_SECONDS = 60
@@ -48,16 +54,30 @@ function RecordingFeedback({ startedAt }: { readonly startedAt: number | null })
 interface VoiceButtonProps {
   readonly voice: SpeechInput
   readonly disabled: boolean
+  readonly language: DictationLanguage
+  readonly onLanguage: (language: DictationLanguage) => void
   readonly onStart: () => void
 }
 
-export function VoiceButton({ voice, disabled, onStart }: VoiceButtonProps) {
+export function VoiceButton({ voice, disabled, language, onLanguage, onStart }: VoiceButtonProps) {
   const { t } = useTranslation()
   if (!voice.supported) return null
   const listening = voice.startedAt !== null
   return (
     <>
       <RecordingFeedback startedAt={voice.startedAt} />
+      {listening ? null : (
+        <MenuSelect
+          label={t("workspace:voice.language.label")}
+          value={language}
+          onChange={onLanguage}
+          options={DICTATION_LANGUAGES.map((value) => ({
+            value,
+            label: t(DICTATION_NAME[value]),
+            short: t(DICTATION_SHORT[value]),
+          }))}
+        />
+      )}
       <Button
         variant="ghost"
         className={styles.button}

@@ -104,6 +104,21 @@
       "network": "Speech recognition needs an internet connection. Check the connection or type the question.",
       "microphone": "No microphone found. Connect one or type the question.",
       "failed": "Speech could not be recognised. Type the question instead."
+    },
+    "language": {
+      "label": "Dictation language",
+      "ru": "Russian",
+      "uz": "Uzbek",
+      "kk": "Kazakh",
+      "ky": "Kyrgyz",
+      "hi": "Hindi"
+    },
+    "short": {
+      "ru": "RU",
+      "uz": "UZ",
+      "kk": "KK",
+      "ky": "KY",
+      "hi": "HI"
     }
   }
 }

@@ -1,8 +1,9 @@
 import { useRef, useState } from "react"
-import { useSpeechInput } from "@/shared/hooks"
+import { useSpeechInput, useStoredChoice } from "@/shared/hooks"
 import { dataPhrase, type MessageKey, useTranslation } from "@/shared/i18n"
 import { Button, Icon, ScrollArea } from "@/shared/ui"
 import type { ChatActions } from "../use-chat-actions"
+import { DICTATION_LANGUAGES, DICTATION_STORAGE_KEY } from "../voice-input/dictation-languages"
 import { VoiceButton, VoiceError } from "../voice-input/voice-input"
 import styles from "./composer.module.css"
 
@@ -16,7 +17,6 @@ const QUICK_QUESTIONS: readonly {
 ]
 
 const MAX_QUESTION = 2000
-const SPEECH_LANGUAGE = "ru-RU"
 
 function withDictation(base: string, heard: string): string {
   const start = base.trimEnd()
@@ -34,8 +34,13 @@ export function Composer({ sessionId, actions, quick }: ComposerProps) {
   const [text, setText] = useState("")
   const field = useRef<HTMLTextAreaElement>(null)
   const draft = useRef("")
+  const [language, setLanguage] = useStoredChoice(
+    DICTATION_STORAGE_KEY,
+    DICTATION_LANGUAGES,
+    "ru-RU",
+  )
   const voice = useSpeechInput({
-    lang: SPEECH_LANGUAGE,
+    lang: language,
     onText: (heard) => setText(withDictation(draft.current, heard)),
   })
   const listening = voice.startedAt !== null
@@ -102,7 +107,13 @@ export function Composer({ sessionId, actions, quick }: ComposerProps) {
             if (canSend) send(text.trim(), true)
           }}
         />
-        <VoiceButton voice={voice} disabled={sending} onStart={dictate} />
+        <VoiceButton
+          voice={voice}
+          disabled={sending}
+          language={language}
+          onLanguage={setLanguage}
+          onStart={dictate}
+        />
         <Button
           type="submit"
           className={styles.send}
