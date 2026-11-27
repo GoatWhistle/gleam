@@ -28,7 +28,7 @@ function Head() {
       <Shape kind="alloy" position={[0, 0.77, 0]}>
         <boxGeometry args={[2.3, 0.34, 1.02]} />
       </Shape>
-      <Plate kind="accent" size={[2.1, 0.26, 0.78]} radius={0.08} position={[0, 1.07, 0]} />
+      <Plate kind="alloy" size={[2.1, 0.26, 0.78]} radius={0.08} position={[0, 1.07, 0]} />
       {CYLINDERS.map((x) => (
         <group key={x} position={[x, 1.3, 0]}>
           <Shape kind="rubber">
@@ -46,7 +46,7 @@ function Head() {
 function Intake() {
   return (
     <Part name="intake">
-      <Shape kind="accent" position={[0, 0.8, 0.98]} rotation={ALONG_X}>
+      <Shape kind="alloy" position={[0, 0.8, 0.98]} rotation={ALONG_X}>
         <cylinderGeometry args={[0.16, 0.16, 2, 28]} />
       </Shape>
       {CYLINDERS.map((x) => (

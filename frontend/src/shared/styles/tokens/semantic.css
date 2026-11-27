@@ -20,7 +20,6 @@
   --engine-alloy: var(--neutral-300);
   --engine-steel: var(--neutral-400);
   --engine-rubber: var(--neutral-850);
-  --engine-accent: var(--accent-500);
   --engine-fault: var(--red-600);
   --surface-indicator: var(--neutral-0);
   --surface-skeleton: color-mix(in oklab, var(--neutral-0), var(--neutral-900) 8%);
@@ -116,7 +115,6 @@
   --engine-alloy: var(--neutral-300);
   --engine-steel: var(--neutral-400);
   --engine-rubber: var(--neutral-850);
-  --engine-accent: var(--accent-500);
   --engine-fault: var(--red-600);
   --surface-indicator: var(--neutral-825);
   --surface-skeleton: color-mix(in oklab, var(--neutral-900), var(--neutral-0) 9%);

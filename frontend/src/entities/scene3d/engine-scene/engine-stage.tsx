@@ -6,7 +6,7 @@ import { motionMs, readToken } from "@/shared/motion"
 import { glowAt } from "./engine-motion"
 import type { EnginePart } from "./engine-parts"
 
-export type MaterialKind = "iron" | "alloy" | "steel" | "rubber" | "accent"
+export type MaterialKind = "iron" | "alloy" | "steel" | "rubber"
 
 type EngineMaterials = Readonly<Record<MaterialKind | "fault", MeshStandardMaterial>>
 
@@ -45,11 +45,6 @@ function createMaterials(): EngineMaterials {
       color: tokenColor("--engine-rubber"),
       metalness: 0,
       roughness: 0.85,
-    }),
-    accent: new MeshStandardMaterial({
-      color: tokenColor("--engine-accent"),
-      metalness: 0.4,
-      roughness: 0.35,
     }),
     fault: new MeshStandardMaterial({
       color: fault,
