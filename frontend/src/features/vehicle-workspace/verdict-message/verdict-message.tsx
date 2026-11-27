@@ -19,6 +19,10 @@ import { VerdictBasis } from "../verdict-basis/verdict-basis"
 import { VerdictFacts } from "../verdict-facts/verdict-facts"
 import styles from "./verdict-message.module.css"
 
+export function verdictAnchor(session: string): string {
+  return `verdict-${session}`
+}
+
 interface VerdictMessageProps {
   readonly diagnosis: Diagnosis
   readonly time: string
@@ -40,7 +44,12 @@ export function VerdictMessage({ diagnosis, time, fresh, actions }: VerdictMessa
   const action = verdictAction(diagnosis)
   const unit = diagnosis.anomaly_title ?? diagnosis.anomaly_type
   return (
-    <MessageShell author="gleam" time={time} fresh={fresh}>
+    <MessageShell
+      author="gleam"
+      time={time}
+      fresh={fresh}
+      anchor={verdictAnchor(diagnosis.session_id)}
+    >
       <article className={styles.card}>
         <p className={styles.check}>
           {t("workspace:verdict.check", { date: format.day(diagnosis.checked_at) })}

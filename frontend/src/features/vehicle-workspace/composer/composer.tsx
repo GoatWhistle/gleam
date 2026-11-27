@@ -55,7 +55,7 @@ export function Composer({ sessionId, actions, quick, starters }: ComposerProps)
   const recording = voice.startedAt !== null
   const busy = recording || voice.transcribing
   const canSend = text.trim() !== "" && !sending
-  const asking = quick && !sending
+  const asking = quick
   function send(question: string, restore: boolean) {
     if (sending) return
     voice.cancel()

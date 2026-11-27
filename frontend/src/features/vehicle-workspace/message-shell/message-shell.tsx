@@ -10,6 +10,7 @@ interface MessageShellProps {
   readonly time?: string | undefined
   readonly status?: ReactNode
   readonly fresh?: boolean
+  readonly anchor?: string | undefined
   readonly children: ReactNode
 }
 
@@ -22,7 +23,14 @@ function Clock({ time }: { readonly time: string }) {
   )
 }
 
-export function MessageShell({ author, time, status, fresh = true, children }: MessageShellProps) {
+export function MessageShell({
+  author,
+  time,
+  status,
+  fresh = true,
+  anchor,
+  children,
+}: MessageShellProps) {
   const { t } = useTranslation()
   const agent = author === "gleam"
   const footer = agent ? (
@@ -35,7 +43,13 @@ export function MessageShell({ author, time, status, fresh = true, children }: M
   )
   const hasFooter = agent ? status !== undefined : status !== undefined || time !== undefined
   return (
-    <li className={styles.message} data-author={author} data-fresh={fresh} data-motion="fade">
+    <li
+      className={styles.message}
+      data-author={author}
+      data-fresh={fresh}
+      data-anchor={anchor}
+      data-motion="fade"
+    >
       {agent ? (
         <p className={styles.author}>
           <BrandMark />

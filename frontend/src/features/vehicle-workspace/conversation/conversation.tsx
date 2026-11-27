@@ -18,6 +18,12 @@ interface ConversationProps {
   readonly actions: ChatActions
   readonly insert?: ConversationInsert | undefined
   readonly checkedAt?: string | undefined
+  readonly reveal?: Reveal | undefined
+}
+
+export interface Reveal {
+  readonly target: string
+  readonly key: number
 }
 
 function busy(actions: ChatActions): number {
@@ -36,7 +42,7 @@ function startsDay(messages: readonly Message[], index: number): boolean {
   return current !== undefined && (previous === undefined || dayOf(previous) !== dayOf(current))
 }
 
-export function Conversation({ vehicle, actions, insert, checkedAt }: ConversationProps) {
+export function Conversation({ vehicle, actions, insert, checkedAt, reveal }: ConversationProps) {
   const { t } = useTranslation()
   const format = useFormatters()
   const [initial] = useState(() => new Set(vehicle.messages.map((message) => message.id)))
@@ -59,6 +65,13 @@ export function Conversation({ vehicle, actions, insert, checkedAt }: Conversati
       behavior: prefersReducedMotion() ? "auto" : "smooth",
     })
   }, [count])
+  useEffect(() => {
+    if (reveal === undefined) return
+    list.current?.querySelector(`[data-anchor="${reveal.target}"]`)?.scrollIntoView({
+      block: "start",
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    })
+  }, [reveal])
   if (vehicle.messages.length === 0 && pending === 0 && insert === undefined)
     return (
       <EmptyState

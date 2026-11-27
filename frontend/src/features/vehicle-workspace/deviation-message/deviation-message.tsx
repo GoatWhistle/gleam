@@ -29,6 +29,8 @@ function toneOf(check: CheckSummary): BarTone {
   return check.status === "anomaly" ? "bad" : "good"
 }
 
+export const CHART_ANCHOR = "chart"
+
 interface DeviationMessageProps {
   readonly checks: readonly CheckSummary[]
 }
@@ -56,7 +58,7 @@ export function DeviationMessage({ checks }: DeviationMessageProps) {
   const format = useFormatters()
   const trend = scoreTrend(checks)
   return (
-    <MessageShell author="gleam">
+    <MessageShell author="gleam" anchor={CHART_ANCHOR}>
       <Card
         as="article"
         className={styles.card}

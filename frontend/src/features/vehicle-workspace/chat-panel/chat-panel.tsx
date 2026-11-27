@@ -3,9 +3,10 @@ import { useSelectedCheck, type VehicleDetail, verdictMessage } from "@/entities
 import { useTranslation } from "@/shared/i18n"
 import { Banner, Chip } from "@/shared/ui"
 import { Composer } from "../composer/composer"
-import { Conversation, type ConversationInsert } from "../conversation/conversation"
-import { DeviationMessage } from "../deviation-message/deviation-message"
+import { Conversation, type ConversationInsert, type Reveal } from "../conversation/conversation"
+import { CHART_ANCHOR, DeviationMessage } from "../deviation-message/deviation-message"
 import { useChatActions } from "../use-chat-actions"
+import { verdictAnchor } from "../verdict-message/verdict-message"
 import styles from "./chat-panel.module.css"
 
 interface ChatPanelProps {
@@ -20,8 +21,12 @@ export function ChatPanel({ vehicle, history }: ChatPanelProps) {
   const session = selected?.session_id
   const verdict = verdictMessage(vehicle.messages, session)
   const diagnosing = actions.progress.diagnosis?.status === "pending"
+  const [reveal, setReveal] = useState<Reveal>()
+  const show = (target: string) => setReveal((last) => ({ target, key: (last?.key ?? 0) + 1 }))
   const request = () => {
-    if (session !== undefined) actions.requestDiagnosis(session)
+    if (session === undefined || diagnosing) return
+    if (verdict === undefined) actions.requestDiagnosis(session)
+    else show(verdictAnchor(session))
   }
   const [chart, setChart] = useState<
     { readonly vehicle: string; readonly after: number } | undefined
@@ -34,9 +39,12 @@ export function ChatPanel({ vehicle, history }: ChatPanelProps) {
     chart?.vehicle === vehicle.vehicle_id
       ? { after: chart.after, node: <DeviationMessage checks={vehicle.checks} /> }
       : undefined
-  const canDiagnose = verdict === undefined && session !== undefined && !diagnosing
-  const canChart = insert === undefined && vehicle.checks.length > 0
-  const showChart = () => setChart({ vehicle: vehicle.vehicle_id, after: vehicle.messages.length })
+  const canDiagnose = session !== undefined
+  const canChart = vehicle.checks.length > 0
+  const showChart = () => {
+    setChart({ vehicle: vehicle.vehicle_id, after: vehicle.messages.length })
+    show(CHART_ANCHOR)
+  }
   return (
     <div className={styles.panel}>
       {selected === undefined ? (
@@ -49,6 +57,7 @@ export function ChatPanel({ vehicle, history }: ChatPanelProps) {
         actions={actions}
         insert={insert}
         checkedAt={selected?.checked_at}
+        reveal={reveal}
       />
       <div className={styles.dock}>
         <Composer
