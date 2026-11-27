@@ -22,7 +22,9 @@
     "copy": "Copy",
     "copied": "Copied",
     "copyFailed": "Could not copy",
-    "home": "Go to the start page"
+    "home": "Go to the start page",
+    "speak": "Read aloud",
+    "stopSpeaking": "Stop reading"
   },
   "state": {
     "loading": "Loading"

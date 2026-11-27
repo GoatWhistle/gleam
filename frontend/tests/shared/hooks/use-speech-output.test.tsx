@@ -1,0 +1,76 @@
+import { act, renderHook } from "@testing-library/react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { pickVoice, useSpeechOutput } from "@/shared/hooks"
+
+class FakeUtterance {
+  voice: unknown = null
+  lang = ""
+  onend: (() => void) | null = null
+  onerror: (() => void) | null = null
+  readonly text: string
+  constructor(text: string) {
+    this.text = text
+  }
+}
+
+function voice(lang: string, localService = true): SpeechSynthesisVoice {
+  return { lang, localService, name: lang, voiceURI: lang, default: false } as SpeechSynthesisVoice
+}
+
+function installSynthesis(voices: SpeechSynthesisVoice[]) {
+  const spoken: FakeUtterance[] = []
+  const engine = {
+    getVoices: () => voices,
+    speak: vi.fn((utterance: FakeUtterance) => spoken.push(utterance)),
+    cancel: vi.fn(() => {
+      for (const utterance of spoken.splice(0)) utterance.onerror?.()
+    }),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }
+  vi.stubGlobal("speechSynthesis", engine)
+  vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance)
+  return { engine, spoken }
+}
+
+describe("pickVoice", () => {
+  it("prefers a local voice of the same primary language", () => {
+    const voices = [voice("en-US"), voice("ru-RU", false), voice("ru_RU")]
+    expect(pickVoice(voices, "ru")?.lang).toBe("ru_RU")
+    expect(pickVoice(voices, "kk")).toBeUndefined()
+  })
+})
+
+describe("useSpeechOutput", () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it("is unavailable without a voice for the language", () => {
+    installSynthesis([voice("en-US")])
+    const { result } = renderHook(() => useSpeechOutput("text", "ru"))
+    expect(result.current.available).toBe(false)
+  })
+
+  it("speaks with the matching voice and stops on the second press", () => {
+    const { engine, spoken } = installSynthesis([voice("ru-RU")])
+    const { result } = renderHook(() => useSpeechOutput("Torque 50", "ru"))
+    expect(result.current.available).toBe(true)
+    act(() => result.current.toggle())
+    expect(result.current.speaking).toBe(true)
+    expect(spoken[0]).toMatchObject({ text: "Torque 50", lang: "ru-RU" })
+    act(() => result.current.toggle())
+    expect(engine.cancel).toHaveBeenCalled()
+    expect(result.current.speaking).toBe(false)
+  })
+
+  it("returns to idle when speech ends", () => {
+    const { spoken } = installSynthesis([voice("ru-RU")])
+    const { result } = renderHook(() => useSpeechOutput("Done", "ru"))
+    act(() => result.current.toggle())
+    act(() => spoken[0]?.onend?.())
+    expect(result.current.speaking).toBe(false)
+  })
+})

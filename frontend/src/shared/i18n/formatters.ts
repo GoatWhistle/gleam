@@ -5,6 +5,7 @@ export type DateInput = Date | string | number
 export interface Formatters {
   readonly number: (value: number, fractionDigits?: number) => string
   readonly integer: (value: number) => string
+  readonly padded: (value: number) => string
   readonly percent: (ratio: number, fractionDigits?: number) => string
   readonly money: (value: number, currency: string) => string
   readonly date: (value: DateInput) => string
@@ -49,6 +50,12 @@ export function createFormatters(locale: Locale, timeZone?: string): Formatters 
   return {
     number: (value, fractionDigits = 1) => numberFormat(digits(fractionDigits)).format(value),
     integer: (value) => numberFormat({ maximumFractionDigits: 0 }).format(value),
+    padded: (value) =>
+      numberFormat({
+        minimumIntegerDigits: 2,
+        maximumFractionDigits: 0,
+        useGrouping: false,
+      }).format(value),
     percent: (ratio, fractionDigits = 0) =>
       numberFormat({ style: "percent", ...digits(fractionDigits) }).format(ratio),
     money: (value, currency) => numberFormat({ style: "currency", currency }).format(value),

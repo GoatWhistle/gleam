@@ -16,6 +16,7 @@
   --dur-draw: 900ms;
   --dur-spin: 900ms;
   --dur-breathe: 2400ms;
+  --dur-pulse: 1800ms;
 
   --stagger: 40ms;
   --press-scale: 0.97;
@@ -56,6 +57,7 @@
   --motion-sheet-out: kf-sheet-out var(--dur-exit) var(--ease-out) both;
   --motion-spin: kf-spin var(--dur-spin) var(--ease-linear) infinite;
   --motion-shimmer: kf-shimmer var(--dur-breathe) var(--ease-in-out) infinite;
+  --motion-pulse: kf-pulse var(--dur-pulse) var(--ease-in-out) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -71,6 +73,7 @@
     --dur-draw: 1ms;
     --dur-spin: 1ms;
     --dur-breathe: 1ms;
+    --dur-pulse: 1ms;
     --stagger: 0ms;
     --press-scale: 1;
     --press-scale-surface: 1;
@@ -80,6 +83,7 @@
     --blur-soft: 0px;
     --motion-spin: none;
     --motion-shimmer: none;
+    --motion-pulse: none;
   }
 
   [data-motion="fade"] {

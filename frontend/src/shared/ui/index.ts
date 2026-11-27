@@ -53,6 +53,7 @@ export { Chip, type ChipProps } from "./primitives/chip/chip"
 export { CopyButton, type CopyButtonProps } from "./primitives/copy-button/copy-button"
 export { Icon, type IconName, type IconProps, type IconSize } from "./primitives/icon/icon"
 export { NoValue, type NoValueProps } from "./primitives/no-value/no-value"
+export { SpeakButton, type SpeakButtonProps } from "./primitives/speak-button/speak-button"
 export {
   TextButton,
   type TextButtonProps,

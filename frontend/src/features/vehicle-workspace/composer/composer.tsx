@@ -1,7 +1,9 @@
 import { useRef, useState } from "react"
+import { useSpeechInput } from "@/shared/hooks"
 import { dataPhrase, type MessageKey, useTranslation } from "@/shared/i18n"
 import { Button, Icon, ScrollArea } from "@/shared/ui"
 import type { ChatActions } from "../use-chat-actions"
+import { VoiceButton, VoiceError } from "../voice-input/voice-input"
 import styles from "./composer.module.css"
 
 const QUICK_QUESTIONS: readonly {
@@ -14,6 +16,12 @@ const QUICK_QUESTIONS: readonly {
 ]
 
 const MAX_QUESTION = 2000
+const SPEECH_LANGUAGE = "ru-RU"
+
+function withDictation(base: string, heard: string): string {
+  const start = base.trimEnd()
+  return (start === "" ? heard : `${start} ${heard}`).slice(0, MAX_QUESTION)
+}
 
 interface ComposerProps {
   readonly sessionId: string | null
@@ -25,14 +33,26 @@ export function Composer({ sessionId, actions, quick }: ComposerProps) {
   const { t } = useTranslation()
   const [text, setText] = useState("")
   const field = useRef<HTMLTextAreaElement>(null)
+  const draft = useRef("")
+  const voice = useSpeechInput({
+    lang: SPEECH_LANGUAGE,
+    onText: (heard) => setText(withDictation(draft.current, heard)),
+  })
+  const listening = voice.startedAt !== null
   const sending = actions.progress.question?.status === "pending"
   const canSend = text.trim() !== "" && !sending
   function send(question: string, restore: boolean) {
     if (sending) return
+    voice.cancel()
+    voice.dismiss()
     if (restore) setText("")
     actions.ask({ text: question, session_id: sessionId }).catch(() => {
       if (restore) setText((current) => (current === "" ? question : current))
     })
+  }
+  function dictate() {
+    draft.current = text
+    voice.start()
   }
   return (
     <div className={styles.composer}>
@@ -57,6 +77,7 @@ export function Composer({ sessionId, actions, quick }: ComposerProps) {
       ) : null}
       <form
         className={styles.form}
+        data-recording={listening}
         onSubmit={(event) => {
           event.preventDefault()
           if (canSend) send(text.trim(), true)
@@ -68,15 +89,20 @@ export function Composer({ sessionId, actions, quick }: ComposerProps) {
           maxLength={MAX_QUESTION}
           className={styles.input}
           value={text}
+          readOnly={listening}
           aria-label={t("vehicle:chat.note")}
           placeholder={t("vehicle:chat.placeholder")}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => {
+            setText(event.target.value)
+            voice.dismiss()
+          }}
           onKeyDown={(event) => {
             if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return
             event.preventDefault()
             if (canSend) send(text.trim(), true)
           }}
         />
+        <VoiceButton voice={voice} disabled={sending} onStart={dictate} />
         <Button
           type="submit"
           className={styles.send}
@@ -88,6 +114,7 @@ export function Composer({ sessionId, actions, quick }: ComposerProps) {
           <Icon name="send" size="sm" />
         </Button>
       </form>
+      <VoiceError error={voice.error} />
     </div>
   )
 }

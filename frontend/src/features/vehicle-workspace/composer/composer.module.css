@@ -16,7 +16,9 @@
 
 .form {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-columns: auto;
+  grid-auto-flow: column;
   align-items: end;
   gap: var(--space-4);
   padding: var(--space-4);
@@ -29,6 +31,11 @@
 .form:focus-within {
   border-color: var(--ether);
   box-shadow: var(--shadow-agent-focus);
+}
+
+.form[data-recording="true"] {
+  border-color: var(--status-danger);
+  box-shadow: var(--shadow-recording-focus);
 }
 
 .input {
@@ -47,7 +54,5 @@
 }
 
 .send {
-  inline-size: var(--target-min);
-  min-block-size: var(--target-min);
-  padding: 0;
+  composes: iconButton from "../../../shared/styles/compose.module.css";
 }

@@ -1,9 +1,17 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { SourceDialog, type SourceRef } from "@/entities/manual"
-import { checkSearch, type Message, refusalText, type VehicleDetail } from "@/entities/vehicle"
-import { useTranslation } from "@/shared/i18n"
-import { Banner, ButtonLink, CopyButton, DataText } from "@/shared/ui"
+import {
+  type Answer,
+  type Citation,
+  checkSearch,
+  type Message,
+  refusalText,
+  type VehicleDetail,
+} from "@/entities/vehicle"
+import { dataPhrase, textLanguage, useTranslation } from "@/shared/i18n"
+import { Banner, ButtonLink, CopyButton, DataText, SpeakButton } from "@/shared/ui"
 import { AnswerSections } from "../answer-sections/answer-sections"
+import { leadSentence, plainText } from "../answer-text/spoken-text"
 import { MessageShell } from "../message-shell/message-shell"
 import { ToolTrace } from "../tool-trace/tool-trace"
 import styles from "./agent-answer.module.css"
@@ -54,13 +62,32 @@ function NoInstruction({ text, engine }: { readonly text: string; readonly engin
   )
 }
 
+function useSpoken(answer: Answer | null, citations: readonly Citation[]): string {
+  return useMemo(() => {
+    if (answer === null) return ""
+    const lead = answer.observations.trim() !== ""
+    const text = plainText(
+      lead ? answer.observations : answer.limitations,
+      citations.map((item) => item.manual),
+      dataPhrase("manual:pageWord"),
+    )
+    return lead ? leadSentence(text) : text
+  }, [answer, citations])
+}
+
 export function AgentAnswer({ message, vehicle, fresh }: AgentAnswerProps) {
   const { t } = useTranslation()
   const [source, setSource] = useState<SourceRef | null>(null)
+  const spoken = useSpoken(message.answer, message.citations)
   const answer = message.answer
   if (answer === null) return null
   return (
-    <MessageShell author="gleam" time={message.created_at} fresh={fresh}>
+    <MessageShell
+      author="gleam"
+      time={message.created_at}
+      fresh={fresh}
+      status={<SpeakButton text={spoken} lang={textLanguage(spoken)} />}
+    >
       <ToolTrace tools={message.tools} mode={message.mode} />
       {answer.no_instruction ? (
         <NoInstruction text={answer.limitations} engine={vehicle.engine_model} />

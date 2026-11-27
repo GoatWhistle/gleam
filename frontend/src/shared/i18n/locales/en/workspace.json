@@ -87,5 +87,18 @@
     "deepseek": "DeepSeek",
     "ollama": "Local Ollama model",
     "none": "Answer assembled without a language model"
+  },
+  "voice": {
+    "start": "Dictate the question",
+    "stop": "Stop recording",
+    "clock": "{{minutes}}:{{seconds}}",
+    "recording": "Recording",
+    "error": {
+      "denied": "No access to the microphone. Allow it in the browser settings and press the microphone again.",
+      "silence": "No speech was recognised. Speak closer to the microphone and try again.",
+      "network": "Speech recognition needs an internet connection. Check the connection or type the question.",
+      "microphone": "No microphone found. Connect one or type the question.",
+      "failed": "Speech could not be recognised. Type the question instead."
+    }
   }
 }

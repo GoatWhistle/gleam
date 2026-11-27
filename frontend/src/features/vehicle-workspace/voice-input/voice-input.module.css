@@ -1,0 +1,63 @@
+.feedback {
+  composes: labelText from "../../../shared/styles/compose.module.css";
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-4);
+  color: var(--text-danger);
+  font-variant-numeric: var(--font-numeric);
+  white-space: nowrap;
+}
+
+.feedback[data-state="open"] {
+  animation: var(--motion-scale-in);
+}
+
+.feedback[data-state="closed"] {
+  animation: var(--motion-scale-out);
+}
+
+.indicator {
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  border-radius: var(--radius-pill);
+  background-color: currentColor;
+  animation: var(--motion-pulse);
+}
+
+.button {
+  composes: iconButton from "../../../shared/styles/compose.module.css";
+}
+
+.button[data-recording="false"] {
+  --button-text: var(--text-secondary);
+}
+
+.button[data-recording="true"] {
+  --button-surface: var(--status-danger);
+  --button-surface-hover: var(--status-danger);
+  --button-surface-press: var(--status-danger);
+  --button-text: var(--surface-base);
+}
+
+.error {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+  display: flex;
+  align-items: start;
+  gap: var(--space-8);
+  padding-inline: var(--space-16);
+}
+
+.error > svg {
+  flex: none;
+  color: var(--text-danger);
+}
+
+.error[data-state="open"] {
+  animation: var(--motion-fade-in);
+}
+
+.error[data-state="closed"] {
+  animation: var(--motion-fade-out);
+}
