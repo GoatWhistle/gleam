@@ -99,7 +99,7 @@
   },
   "urgencyReason": {
     "failure_risk": "A fault with a risk of engine failure",
-    "routine_fault": "Base priority medium: the fault type alone does not threaten a failure",
+    "routine_fault": "The fault type alone does not threaten a failure",
     "rising_score": "The anomaly score rises from check to check",
     "noisy_recording": "Noisy recording, priority lowered",
     "low_confidence": "Low model confidence, priority lowered"

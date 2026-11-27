@@ -58,8 +58,8 @@ export function frameStyle(points: readonly Plotted[], index: number): CSSProper
   const y = point === undefined || point.value === null ? 100 : yOf(point.value)
   return {
     "--count": points.length,
-    "--sx": `${x}%`,
-    "--sy": `${y}%`,
+    "--sx": x,
+    "--sy": y,
     "--reveal": `${100 - x}%`,
   } as CSSProperties
 }

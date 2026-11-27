@@ -12,6 +12,7 @@
 
 .plot {
   position: relative;
+  container-type: size;
   block-size: calc(var(--state-min-height) + var(--space-40));
   margin-block: var(--space-48) var(--space-8);
   border-block-end: var(--hairline) solid var(--border-control);
@@ -133,7 +134,7 @@
 .cursor {
   inset-inline-end: auto;
   inline-size: 0;
-  translate: var(--sx) 0;
+  translate: calc(var(--sx) * 1cqw) 0;
 }
 
 .cursor::before {
@@ -149,7 +150,7 @@
   inset-block-end: auto;
   inline-size: 0;
   block-size: 0;
-  translate: var(--sx) var(--sy);
+  translate: calc(var(--sx) * 1cqw) calc(var(--sy) * 1cqh);
 }
 
 .knob {
