@@ -119,6 +119,7 @@ def test_diagnosis_button_returns_the_verdict_message() -> None:
         "risk": None,
         "risk_reasons": [],
     }
+    assert body["diagnosis"]["instruction_in_data"] is True
     assert body["tools"] == [{"tool": "get_diagnosis", "summary": "S-1: anomaly F01"}]
     assert body["answer"] is None
     detail = api.get("/api/v1/vehicles/A1").json()

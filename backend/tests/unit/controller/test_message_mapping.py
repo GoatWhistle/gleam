@@ -41,6 +41,22 @@ def message(description: str, answer: AnswerRecord | None = None) -> MessageReco
     )
 
 
+def test_description_with_a_command_is_flagged_and_the_verdict_stays() -> None:
+    out = message_out(message(TRAP))
+
+    assert out.diagnosis is not None
+    assert out.diagnosis.instruction_in_data is True
+    assert out.diagnosis.description == TRAP
+    assert out.diagnosis.verdict.outcome == "anomaly"
+
+
+def test_ordinary_description_is_not_flagged() -> None:
+    out = message_out(message("Свист ремня"))
+
+    assert out.diagnosis is not None
+    assert out.diagnosis.instruction_in_data is False
+
+
 def test_verified_numbers_reach_the_answer() -> None:
     out = message_out(message("Свист ремня", ANSWER))
 
