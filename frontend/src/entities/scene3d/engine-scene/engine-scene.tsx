@@ -67,7 +67,7 @@ export function EngineScene({
     <SceneCard
       header={header}
       label={label}
-      tall
+      shape="tall"
       className={className}
       footer={<Caption state={state} unit={unit} />}
     >

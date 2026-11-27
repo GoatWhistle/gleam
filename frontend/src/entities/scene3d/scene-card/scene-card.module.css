@@ -24,7 +24,11 @@
   touch-action: pan-y;
 }
 
-.stage[data-tall] {
+.stage[data-shape="square"] {
+  aspect-ratio: 1 / 1;
+}
+
+.stage[data-shape="tall"] {
   aspect-ratio: 4 / 5;
 }
 

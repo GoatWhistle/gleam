@@ -2,29 +2,33 @@ import { clsx } from "clsx"
 import type { ReactNode } from "react"
 import styles from "./scene-card.module.css"
 
+export type SceneShape = "wide" | "square" | "tall"
+
 interface SceneCardProps {
   readonly header: ReactNode
   readonly label: string
   readonly footer?: ReactNode
-  readonly tall?: boolean
+  readonly shape?: SceneShape
   readonly className?: string | undefined
-  readonly children: ReactNode
+  readonly children?: ReactNode
 }
 
 export function SceneCard({
   header,
   label,
   footer,
-  tall = false,
+  shape = "wide",
   className,
   children,
 }: SceneCardProps) {
   return (
     <figure className={clsx(styles.card, className)}>
       <div className={styles.header}>{header}</div>
-      <div className={styles.stage} data-tall={tall || undefined} role="img" aria-label={label}>
-        {children}
-      </div>
+      {children === undefined ? null : (
+        <div className={styles.stage} data-shape={shape} role="img" aria-label={label}>
+          {children}
+        </div>
+      )}
       {footer}
     </figure>
   )

@@ -1,53 +1,14 @@
-.identity {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-12) var(--space-16);
-  min-inline-size: 0;
-}
-
-.name {
-  display: grid;
-  gap: var(--space-4);
-  min-inline-size: 0;
-}
-
 .title {
   composes: pageTitle from "../../../shared/styles/compose.module.css";
+  min-inline-size: 0;
   font-size: var(--font-size-heading);
   line-height: var(--line-height-heading);
   overflow-wrap: anywhere;
 }
 
-.position {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4) var(--space-12);
-}
-
-.status {
-  display: inline-flex;
-}
-
-.plate {
-  composes: monoText from "../../../shared/styles/compose.module.css";
-  font-size: var(--font-size-body);
-}
-
-.scene {
-  grid-column: 1 / -1;
-}
-
-.kind {
-  font-weight: var(--weight-medium);
-}
-
 .garage {
   composes: monoText from "../../../shared/styles/compose.module.css";
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4);
+  flex: none;
   padding: var(--space-2) var(--space-8);
   border-radius: var(--radius-sm);
   background-color: var(--surface-raised);
@@ -56,7 +17,6 @@
 
 .specs {
   display: grid;
-  padding-block-start: var(--space-4);
 }
 
 .spec {
@@ -70,9 +30,6 @@
 
 .term {
   composes: secondaryText from "../../../shared/styles/compose.module.css";
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
 }
 
 .value {
@@ -81,19 +38,7 @@
   text-align: end;
 }
 
-.chips {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8);
-}
-
-@media (min-width: 64rem) {
-  .identity {
-    gap: var(--space-16);
-  }
-
-  .chips[data-scene] {
-    display: none;
-  }
+.plate {
+  composes: monoText from "../../../shared/styles/compose.module.css";
+  font-size: var(--font-size-body);
 }

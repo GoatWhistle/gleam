@@ -17,6 +17,7 @@ interface EngineStage {
 }
 
 const MS_PER_SECOND = 1000
+const SPREAD = 0.82
 const StageContext = createContext<EngineStage | null>(null)
 const FaultContext = createContext(false)
 
@@ -102,7 +103,10 @@ export function Part({
 }) {
   const { progress, broken } = useStage()
   const group = useRef<Group>(null)
-  const [dx, dy, dz] = PART_OFFSET[name]
+  const [x, y, z] = PART_OFFSET[name]
+  const dx = x * SPREAD
+  const dy = y * SPREAD
+  const dz = z * SPREAD
   useFrame(() => {
     const amount = progress.current
     group.current?.position.set(dx * amount, dy * amount, dz * amount)

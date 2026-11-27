@@ -7,7 +7,7 @@ import { EngineDrive } from "./engine-drive"
 import type { EnginePart } from "./engine-parts"
 import { Stage } from "./engine-stage"
 
-const CAMERA = { position: [10.8, 6.4, 13.1] as const, fov: 30 }
+const CAMERA = { position: [12.4, 7.4, 15.1] as const, fov: 30 }
 
 interface EngineCanvasProps {
   readonly broken: EnginePart | null
