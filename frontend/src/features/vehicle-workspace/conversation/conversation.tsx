@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { Fragment, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react"
 import type { Message, VehicleDetail } from "@/entities/vehicle"
 import { useFormatters, useTranslation } from "@/shared/i18n"
 import { prefersReducedMotion } from "@/shared/motion"
@@ -8,9 +8,16 @@ import { PendingItems } from "../pending-items/pending-items"
 import type { ChatActions } from "../use-chat-actions"
 import styles from "./conversation.module.css"
 
+export interface ConversationInsert {
+  readonly after: number
+  readonly node: ReactNode
+}
+
 interface ConversationProps {
   readonly vehicle: VehicleDetail
   readonly actions: ChatActions
+  readonly insert?: ConversationInsert | undefined
+  readonly emptyAction?: ReactNode
 }
 
 function busy(actions: ChatActions): number {
@@ -29,13 +36,13 @@ function startsDay(messages: readonly Message[], index: number): boolean {
   return current !== undefined && (previous === undefined || dayOf(previous) !== dayOf(current))
 }
 
-export function Conversation({ vehicle, actions }: ConversationProps) {
+export function Conversation({ vehicle, actions, insert, emptyAction }: ConversationProps) {
   const { t } = useTranslation()
   const format = useFormatters()
   const [initial] = useState(() => new Set(vehicle.messages.map((message) => message.id)))
   const list = useRef<HTMLOListElement>(null)
   const pending = busy(actions)
-  const count = vehicle.messages.length + pending
+  const count = vehicle.messages.length + pending + (insert === undefined ? 0 : 1)
   const seen = useRef(count)
   useLayoutEffect(() => {
     list.current?.lastElementChild?.scrollIntoView({ block: "end" })
@@ -52,12 +59,14 @@ export function Conversation({ vehicle, actions }: ConversationProps) {
       behavior: prefersReducedMotion() ? "auto" : "smooth",
     })
   }, [count])
-  if (vehicle.messages.length === 0 && pending === 0)
+  if (vehicle.messages.length === 0 && pending === 0 && insert === undefined)
     return (
       <EmptyState
+        size="compact"
         icon="diagnosis"
         title={t("workspace:empty.title")}
         description={t("workspace:empty.description")}
+        action={emptyAction}
       />
     )
   return (
@@ -68,6 +77,7 @@ export function Conversation({ vehicle, actions }: ConversationProps) {
       aria-live="polite"
       aria-relevant="additions"
     >
+      {insert?.after === 0 ? insert.node : null}
       {vehicle.messages.map((message, index) => (
         <Fragment key={message.id}>
           {startsDay(vehicle.messages, index) ? (
@@ -81,6 +91,7 @@ export function Conversation({ vehicle, actions }: ConversationProps) {
             actions={actions}
             fresh={!initial.has(message.id)}
           />
+          {insert !== undefined && insert.after === index + 1 ? insert.node : null}
         </Fragment>
       ))}
       <PendingItems vehicle={vehicle} actions={actions} />

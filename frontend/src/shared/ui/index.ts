@@ -1,3 +1,9 @@
+export {
+  BarChart,
+  type BarChartProps,
+  type BarDatum,
+  type BarTone,
+} from "./data-display/bar-chart/bar-chart"
 export { DataTag } from "./data-display/data-tag/data-tag"
 export { DataText, type DataTextProps } from "./data-display/data-text/data-text"
 export {
@@ -68,7 +74,11 @@ export {
   type TextButtonVariant,
 } from "./primitives/text-button/text-button"
 export { Banner, type BannerProps, type BannerTone } from "./states/banner/banner"
-export { EmptyState, type EmptyStateProps } from "./states/empty-state/empty-state"
+export {
+  EmptyState,
+  type EmptyStateProps,
+  type EmptyStateSize,
+} from "./states/empty-state/empty-state"
 export { ErrorState, type ErrorStateProps } from "./states/error-state/error-state"
 export { Skeleton, type SkeletonProps, type SkeletonShape } from "./states/skeleton/skeleton"
 export { Spinner, type SpinnerProps } from "./states/spinner/spinner"

@@ -20,6 +20,14 @@ export {
 } from "./fleet-status"
 export { FleetStatusBadge } from "./fleet-status-badge/fleet-status-badge"
 export {
+  scoreTrend,
+  TREND_ICON,
+  TREND_LABEL,
+  TREND_TONE,
+  type Trend,
+  trendChecks,
+} from "./score-trend"
+export {
   needsAcknowledgement,
   orderedReasons,
   type RefusalReason,
@@ -34,14 +42,6 @@ export {
   urgencyReasonText,
 } from "./ticket-terms"
 export { UrgencyBasis, UrgencySummary } from "./urgency-summary/urgency-summary"
-export {
-  scoreTrend,
-  TREND_ICON,
-  TREND_LABEL,
-  TREND_TONE,
-  type Trend,
-  trendChecks,
-} from "./score-trend"
 export { CHECK_PARAM, checkSearch, useSelectedCheck } from "./use-check-param"
 export { type MutationProgress, useLatestMutation } from "./use-latest-mutation"
 export {

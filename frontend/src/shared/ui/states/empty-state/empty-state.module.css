@@ -20,3 +20,30 @@
 .action {
   margin-block-start: var(--space-8);
 }
+
+.compact {
+  gap: var(--space-4);
+  min-block-size: auto;
+  padding-block: var(--space-32) var(--space-16);
+}
+
+.compact .icon {
+  color: var(--text-disabled);
+}
+
+.compact .title {
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  font-weight: var(--weight-medium);
+  line-height: var(--line-height-label);
+}
+
+.compact .description {
+  max-inline-size: var(--field-max-width);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.compact .action {
+  margin-block-start: var(--space-12);
+}

@@ -55,6 +55,7 @@
   --motion-swap-out: kf-swap-out var(--dur-fast-exit) var(--ease-out) both;
   --motion-message-in: kf-message-in var(--dur-slow) var(--ease-out) both;
   --motion-message-part-in: kf-rise-in var(--dur-slow) var(--ease-out) both;
+  --motion-grow-up: kf-grow-up var(--dur-draw) var(--ease-out) both;
   --motion-dialog-in: kf-scale-in var(--dur-panel) var(--ease-out) both;
   --motion-dialog-out: kf-scale-out var(--dur-exit) var(--ease-out) both;
   --motion-sheet-in: kf-sheet-in var(--dur-panel) var(--ease-drawer) both;
@@ -103,6 +104,7 @@
     --motion-swap-out: kf-fade-out var(--reduced-fade-exit) var(--ease-out) both;
     --motion-message-in: kf-fade-in var(--reduced-fade) var(--ease-out) both;
     --motion-message-part-in: kf-fade-in var(--reduced-fade) var(--ease-out) both;
+    --motion-grow-up: kf-fade-in var(--reduced-fade) var(--ease-out) both;
     --motion-dialog-in: kf-fade-in var(--reduced-fade) var(--ease-out) both;
     --motion-dialog-out: kf-fade-out var(--reduced-fade-exit) var(--ease-out) both;
     --motion-sheet-in: kf-fade-in var(--reduced-fade) var(--ease-out) both;

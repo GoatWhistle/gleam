@@ -14,6 +14,20 @@
     "title": "No result yet",
     "description": "Press “Get the diagnostic result”. The verdict arrives at once, the manual-based explanation follows."
   },
+  "deviation": {
+    "show": "Show the deviation chart",
+    "title": "How the engine has changed",
+    "lead": "How far the engine sound is from normal at each check.",
+    "rising": "Getting worse",
+    "stable": "No change",
+    "falling": "Getting better",
+    "unknown": "Too few checks to compare",
+    "change": "On {{day}} it was {{from}}, now {{to}}",
+    "good": "Normal",
+    "bad": "Deviation",
+    "missing": "No recording",
+    "none": "none"
+  },
   "picker": {
     "none": "This vehicle has no checks."
   },
