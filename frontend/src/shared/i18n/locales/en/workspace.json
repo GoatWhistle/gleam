@@ -8,8 +8,8 @@
   },
   "empty": {
     "title": "No result yet",
-    "recorded": "Engine recording from {{date}}",
-    "description": "The device recorded the sound, the result is not open yet."
+    "recorded": "Recording from {{date}}",
+    "description": "Not analysed yet"
   },
   "deviation": {
     "show": "Deviation chart",

@@ -28,6 +28,8 @@
 }
 
 .compact .icon {
+  inline-size: var(--space-80);
+  block-size: var(--space-80);
   color: var(--text-disabled);
 }
 
