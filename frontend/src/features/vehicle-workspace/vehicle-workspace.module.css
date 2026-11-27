@@ -30,12 +30,6 @@
   min-inline-size: 0;
 }
 
-@media not all and (min-width: 64rem) {
-  .aside .scroller {
-    overflow: visible;
-  }
-}
-
 .main {
   display: grid;
   align-content: start;
@@ -53,16 +47,9 @@
   .aside {
     position: sticky;
     inset-block-start: var(--space-24);
-  }
-
-  .aside .scroller {
-    max-block-size: calc(
-      100dvh -
-      var(--header-height) -
-      var(--space-80) -
-      var(--space-12) -
-      var(--space-page-wide)
-    );
+    display: flex;
+    flex-direction: column;
+    max-block-size: calc(100dvh - 2 * var(--space-24));
   }
 }
 

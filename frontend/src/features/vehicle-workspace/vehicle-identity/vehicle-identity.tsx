@@ -51,7 +51,7 @@ export function VehicleIdentity({ vehicle }: VehicleIdentityProps) {
   const [pointing, setPointing] = useState(false)
   const ticket = vehicle.tickets.at(-1)
   return (
-    <header>
+    <header className={styles.identity}>
       <VehicleScene
         shape={body}
         label={t("vehicle:scene.vehicle", { name })}
