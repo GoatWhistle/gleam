@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useSelectedCheck, type VehicleDetail, verdictMessage } from "@/entities/vehicle"
 import { useTranslation } from "@/shared/i18n"
-import { Banner, Chip, ScrollArea } from "@/shared/ui"
+import { Banner, Chip } from "@/shared/ui"
 import { Composer } from "../composer/composer"
 import { Conversation, type ConversationInsert } from "../conversation/conversation"
 import { DeviationMessage } from "../deviation-message/deviation-message"
@@ -51,27 +51,31 @@ export function ChatPanel({ vehicle, history }: ChatPanelProps) {
         checkedAt={selected?.checked_at}
       />
       <div className={styles.dock}>
-        {canDiagnose || canChart ? (
-          <ScrollArea className={styles.scroller}>
-            <ul className={styles.starters}>
-              {canDiagnose ? (
-                <li>
-                  <Chip icon="diagnosis" onClick={request}>
-                    {t("workspace:diagnose")}
-                  </Chip>
-                </li>
-              ) : null}
-              {canChart ? (
-                <li>
-                  <Chip icon="chart" onClick={showChart}>
-                    {t("workspace:deviation.show")}
-                  </Chip>
-                </li>
-              ) : null}
-            </ul>
-          </ScrollArea>
-        ) : null}
-        <Composer sessionId={session ?? null} actions={actions} quick={verdict !== undefined} />
+        <Composer
+          sessionId={session ?? null}
+          actions={actions}
+          quick={verdict !== undefined}
+          starters={
+            canDiagnose || canChart ? (
+              <>
+                {canDiagnose ? (
+                  <li>
+                    <Chip icon="diagnosis" onClick={request}>
+                      {t("workspace:diagnose")}
+                    </Chip>
+                  </li>
+                ) : null}
+                {canChart ? (
+                  <li>
+                    <Chip icon="chart" onClick={showChart}>
+                      {t("workspace:deviation.show")}
+                    </Chip>
+                  </li>
+                ) : null}
+              </>
+            ) : undefined
+          }
+        />
       </div>
     </div>
   )

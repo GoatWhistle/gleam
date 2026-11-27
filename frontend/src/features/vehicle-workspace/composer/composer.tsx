@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { type ReactNode, useRef, useState } from "react"
 import { type DictationEnd, useDictation } from "@/entities/speech"
 import { useStoredChoice } from "@/shared/hooks"
 import { dataPhrase, type MessageKey, useTranslation } from "@/shared/i18n"
@@ -32,9 +32,10 @@ interface ComposerProps {
   readonly sessionId: string | null
   readonly actions: ChatActions
   readonly quick: boolean
+  readonly starters?: ReactNode
 }
 
-export function Composer({ sessionId, actions, quick }: ComposerProps) {
+export function Composer({ sessionId, actions, quick, starters }: ComposerProps) {
   const { t } = useTranslation()
   const [text, setText] = useState("")
   const field = useRef<HTMLTextAreaElement>(null)
@@ -54,6 +55,7 @@ export function Composer({ sessionId, actions, quick }: ComposerProps) {
   const recording = voice.startedAt !== null
   const busy = recording || voice.transcribing
   const canSend = text.trim() !== "" && !sending
+  const asking = quick && !sending
   function send(question: string, restore: boolean) {
     if (sending) return
     voice.cancel()
@@ -69,16 +71,19 @@ export function Composer({ sessionId, actions, quick }: ComposerProps) {
   }
   return (
     <div className={styles.composer}>
-      {quick && !sending ? (
+      {asking || starters !== undefined ? (
         <ScrollArea className={styles.scroller}>
           <ul className={styles.quick} aria-label={t("workspace:quick.label")}>
-            {QUICK_QUESTIONS.map((item) => (
-              <li key={item.key}>
-                <Chip icon={item.icon} onClick={() => send(dataPhrase(item.key), false)}>
-                  {t(item.key)}
-                </Chip>
-              </li>
-            ))}
+            {asking
+              ? QUICK_QUESTIONS.map((item) => (
+                  <li key={item.key}>
+                    <Chip icon={item.icon} onClick={() => send(dataPhrase(item.key), false)}>
+                      {t(item.key)}
+                    </Chip>
+                  </li>
+                ))
+              : null}
+            {starters}
           </ul>
         </ScrollArea>
       ) : null}
