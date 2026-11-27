@@ -1,3 +1,4 @@
 .switch {
+  display: inline-flex;
   min-inline-size: var(--target-min);
 }

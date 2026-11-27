@@ -5,12 +5,7 @@ import { useElapsedSeconds } from "@/shared/hooks"
 import { type MessageKey, useFormatters, useTranslation } from "@/shared/i18n"
 import { Swap, useLatched, usePresence } from "@/shared/motion"
 import { Button, Icon, MenuSelect, VoiceWave } from "@/shared/ui"
-import {
-  DICTATION_LANGUAGES,
-  DICTATION_NAME,
-  DICTATION_SHORT,
-  type DictationLanguage,
-} from "./dictation-languages"
+import { DICTATION_LANGUAGES, DICTATION_SHORT, type DictationLanguage } from "./dictation-languages"
 import styles from "./voice-input.module.css"
 
 const MINUTE_SECONDS = 60
@@ -110,7 +105,7 @@ export function VoiceTools({ voice, disabled, language, onLanguage, onStart }: V
             onChange={onLanguage}
             options={DICTATION_LANGUAGES.map((value) => ({
               value,
-              label: t(DICTATION_NAME[value]),
+              label: t(DICTATION_SHORT[value]),
               short: t(DICTATION_SHORT[value]),
             }))}
           />

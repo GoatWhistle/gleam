@@ -91,7 +91,6 @@
     "draftRefused": "No ticket was prepared",
     "openDraft": "Open the draft",
     "openRefusal": "Details",
-    "verifiedCount": "Numbers checked against manual pages: {{count, number}}",
     "removedCount": "Removed without a source: {{count, number}}",
     "more": "Details"
   },
@@ -121,12 +120,7 @@
       "failed": "Speech could not be recognised. Type the question instead."
     },
     "language": {
-      "label": "Dictation language",
-      "ru": "Russian",
-      "uz": "Uzbek",
-      "kk": "Kazakh",
-      "ky": "Kyrgyz",
-      "hi": "Hindi"
+      "label": "Dictation language"
     },
     "short": {
       "ru": "RU",

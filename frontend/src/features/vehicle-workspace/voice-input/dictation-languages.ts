@@ -7,14 +7,6 @@ export type DictationLanguage = (typeof DICTATION_LANGUAGES)[number]
 
 export const DICTATION_STORAGE_KEY = "app-dictation-language"
 
-export const DICTATION_NAME: Readonly<Record<DictationLanguage, MessageKey>> = {
-  "ru-RU": "workspace:voice.language.ru",
-  "uz-UZ": "workspace:voice.language.uz",
-  "kk-KZ": "workspace:voice.language.kk",
-  "ky-KG": "workspace:voice.language.ky",
-  "hi-IN": "workspace:voice.language.hi",
-}
-
 export const DICTATION_SHORT: Readonly<Record<DictationLanguage, MessageKey>> = {
   "ru-RU": "workspace:voice.short.ru",
   "uz-UZ": "workspace:voice.short.uz",

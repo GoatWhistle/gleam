@@ -44,11 +44,13 @@
   },
   "language": {
     "legend": "Interface language",
-    "ru": "RU, switch the interface to Russian",
-    "en": "EN, switch the interface to English",
     "short": {
       "ru": "RU",
-      "en": "EN"
+      "en": "EN",
+      "uz": "UZ",
+      "kk": "KK",
+      "ky": "KY",
+      "hi": "HI"
     }
   },
   "notFound": {
