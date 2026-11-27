@@ -5,7 +5,7 @@ import pytest
 from diagnosis_fakes import NOW, ScriptedDiagnostics, answer
 from fleet_repository_contract import check, vehicle
 
-from app.domain.diagnosis import CheckStatus, SignalQuality
+from app.domain.diagnosis import CheckStatus, Diagnosis, SignalQuality
 from app.domain.errors import DiagnosticsUnavailable, NotFound
 from app.repository.memory.uow import MemoryStore, MemoryUnitOfWork
 from app.usecase.diagnosis import RunDiagnosis
@@ -127,3 +127,73 @@ def test_only_an_anomaly_starts_the_explanation_in_the_background(
     asyncio.run(use_case("A1", "S-1"))
 
     assert calls == started
+
+
+def repeatable(
+    store: MemoryStore, diagnostics: ScriptedDiagnostics, started: list[str]
+) -> RunDiagnosis:
+    ids = count(1)
+    return RunDiagnosis(
+        lambda: MemoryUnitOfWork(store),
+        diagnostics,
+        lambda: NOW,
+        lambda: f"m-{next(ids)}",
+        lambda vehicle_id, session_id: started.append(session_id),
+    )
+
+
+def test_repeated_request_returns_the_stored_verdict_without_a_new_card() -> None:
+    store = store_with_check()
+    diagnostics = ScriptedDiagnostics(answer(CheckStatus.ANOMALY, SignalQuality.GOOD, 0.85))
+    started: list[str] = []
+    use_case = repeatable(store, diagnostics, started)
+
+    async def twice() -> tuple[MessageRecord, MessageRecord]:
+        return await use_case("A1", "S-1"), await use_case("A1", "S-1")
+
+    first, again = asyncio.run(twice())
+
+    assert first == again
+    assert list(store.fleet.messages.values()) == [first]
+    assert diagnostics.calls == 1
+    assert started == ["S-1"]
+
+
+class GatedDiagnostics(ScriptedDiagnostics):
+    def __init__(self, answer: Diagnosis) -> None:
+        super().__init__(answer)
+        self.gate = asyncio.Event()
+
+    async def diagnose(self, vehicle_id: str, session_id: str) -> Diagnosis:
+        await self.gate.wait()
+        return await super().diagnose(vehicle_id, session_id)
+
+
+def test_double_click_and_two_windows_share_one_diagnosis() -> None:
+    store = store_with_check()
+    diagnostics = GatedDiagnostics(answer(CheckStatus.ANOMALY, SignalQuality.GOOD, 0.85))
+    started: list[str] = []
+    use_case = repeatable(store, diagnostics, started)
+
+    async def together() -> list[MessageRecord]:
+        requests = [asyncio.create_task(use_case("A1", "S-1")) for _ in range(2)]
+        await asyncio.sleep(0)
+        diagnostics.gate.set()
+        return list(await asyncio.gather(*requests))
+
+    first, second = asyncio.run(together())
+
+    assert first == second
+    assert len(store.fleet.messages) == 1
+    assert diagnostics.calls == 1
+    assert started == ["S-1"]
+
+
+def test_failed_request_is_retried_on_the_next_click() -> None:
+    store = store_with_check()
+    with pytest.raises(DiagnosticsUnavailable):
+        run(store, ScriptedDiagnostics(DiagnosticsUnavailable()))
+
+    message = run(store, ScriptedDiagnostics(answer(CheckStatus.NORMAL, SignalQuality.GOOD, 0.9)))
+
+    assert list(store.fleet.messages.values()) == [message]

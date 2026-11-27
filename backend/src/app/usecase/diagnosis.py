@@ -1,6 +1,8 @@
+import asyncio
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime
+from functools import partial
 
 from app.domain.errors import NotFound, NothingToExplain
 from app.domain.fleet import engine_family
@@ -18,6 +20,8 @@ from app.usecase.dto import MessageRecord, ToolCallRecord
 from app.usecase.fleet import diagnosis_record
 from app.usecase.instructions import FindInstructions
 from app.usecase.interface import DiagnosticsService, UnitOfWorkFactory
+
+type CheckKey = tuple[str, str]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -41,8 +45,22 @@ class RunDiagnosis:
         self._clock = clock
         self._ids = ids
         self._explain_later = explain_later
+        self._running: dict[CheckKey, asyncio.Task[MessageRecord]] = {}
 
     async def __call__(self, vehicle_id: str, session_id: str) -> MessageRecord:
+        key = (vehicle_id, session_id)
+        task = self._running.get(key)
+        if task is None:
+            task = asyncio.create_task(self._diagnose(vehicle_id, session_id))
+            self._running[key] = task
+            task.add_done_callback(partial(self._finished, key))
+        return await asyncio.shield(task)
+
+    def _finished(self, key: CheckKey, task: asyncio.Task[MessageRecord]) -> None:
+        if self._running.get(key) is task:
+            del self._running[key]
+
+    async def _diagnose(self, vehicle_id: str, session_id: str) -> MessageRecord:
         async with self._uow() as uow:
             vehicle = await uow.fleet.get_vehicle(vehicle_id)
             if vehicle is None:
@@ -51,6 +69,10 @@ class RunDiagnosis:
             if check is None:
                 raise NotFound(f"Check {session_id} of vehicle {vehicle_id} not found")
             views = await uow.fleet.list_checks([vehicle_id])
+            history = await uow.conversations.list_for_vehicle(vehicle_id)
+        stored = stored_verdict(history, session_id)
+        if stored is not None:
+            return stored
         diagnosis = await self._diagnostics.diagnose(vehicle_id, session_id)
         now = self._clock()
         record = diagnosis_record(diagnosis, now, check.checked_at)
@@ -164,6 +186,13 @@ class ExplainCheck:
             await uow.conversations.add(message)
             await uow.commit()
         return Explanation(message=message, generated=True, model_calls=reply.model_calls)
+
+
+def stored_verdict(history: Sequence[MessageRecord], session_id: str) -> MessageRecord | None:
+    return next(
+        (m for m in reversed(history) if m.session_id == session_id and m.diagnosis is not None),
+        None,
+    )
 
 
 def stored_explanation(history: Sequence[MessageRecord], session_id: str) -> MessageRecord | None:

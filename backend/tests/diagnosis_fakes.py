@@ -8,8 +8,10 @@ NOW = datetime(2026, 11, 26, 12, 0, tzinfo=UTC)
 class ScriptedDiagnostics:
     def __init__(self, answer: Diagnosis | Exception) -> None:
         self._answer = answer
+        self.calls = 0
 
     async def diagnose(self, vehicle_id: str, session_id: str) -> Diagnosis:
+        self.calls += 1
         if isinstance(self._answer, Exception):
             raise self._answer
         return self._answer

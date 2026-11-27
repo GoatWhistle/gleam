@@ -131,20 +131,22 @@ def test_request_after_background_generation_gets_the_ready_message() -> None:
     assert sources == ["background", "stored"]
 
 
-def test_new_diagnosis_gets_a_new_explanation() -> None:
+def test_repeated_diagnosis_keeps_one_verdict_and_one_explanation() -> None:
     stand = Stand([ANSWER, ANSWER])
     stand.language.gate.set()
 
-    async def scenario() -> None:
-        await stand.diagnose("B418HK98", "S-0009")
+    async def scenario() -> tuple[MessageRecord, MessageRecord]:
+        first = await stand.diagnose("B418HK98", "S-0009")
         await stand.jobs("B418HK98", "S-0009")
-        await stand.diagnose("B418HK98", "S-0009")
+        again = await stand.diagnose("B418HK98", "S-0009")
         await stand.jobs("B418HK98", "S-0009")
+        return first, again
 
-    asyncio.run(scenario())
+    first, again = asyncio.run(scenario())
 
-    assert stand.language.calls == 2
-    assert len(stand.explanations()) == 2
+    assert first == again
+    assert stand.language.calls == 1
+    assert len(stand.explanations()) == 1
 
 
 def test_failed_model_answer_is_shown_once_and_retried_on_the_next_request() -> None:
