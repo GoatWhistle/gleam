@@ -43,6 +43,12 @@
   font-weight: var(--weight-regular);
 }
 
+.compact .title {
+  font-size: var(--font-size-body);
+  font-weight: var(--weight-medium);
+  line-height: var(--line-height-body);
+}
+
 .description {
   composes: secondaryText from "../../../styles/compose.module.css";
   max-inline-size: var(--prose-measure);

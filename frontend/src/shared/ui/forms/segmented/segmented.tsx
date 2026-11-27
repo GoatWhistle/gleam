@@ -4,10 +4,19 @@ import { useInputModality, useSlidingIndicator } from "../../../motion"
 import { Icon, type IconName } from "../../primitives/icon/icon"
 import styles from "./segmented.module.css"
 
+export type SegmentedTone = "danger" | "warning" | "success"
+
+const TONE_CLASS: Readonly<Record<SegmentedTone, string | undefined>> = {
+  danger: styles.danger,
+  warning: styles.warning,
+  success: styles.success,
+}
+
 export interface SegmentedOption<T extends string> {
   readonly value: T
   readonly label: string
   readonly icon?: IconName
+  readonly tone?: SegmentedTone | undefined
   readonly short?: string
   readonly count?: string | undefined
 }
@@ -34,13 +43,17 @@ export interface SegmentedProps<T extends string> {
 interface OptionFaceProps {
   readonly label: string
   readonly icon: IconName | undefined
+  readonly tone: SegmentedTone | undefined
   readonly short: string | undefined
   readonly count: string | undefined
   readonly display: SegmentedDisplay
 }
 
-function OptionFace({ label, icon, short, count, display }: OptionFaceProps) {
-  const glyph = icon === undefined ? null : <Icon name={icon} size="sm" />
+function OptionFace({ label, icon, tone, short, count, display }: OptionFaceProps) {
+  const glyph =
+    icon === undefined ? null : (
+      <Icon name={icon} size="sm" className={tone === undefined ? undefined : TONE_CLASS[tone]} />
+    )
   if (display === "label")
     return (
       <>
@@ -103,6 +116,7 @@ export function Segmented<T extends string>({
           <OptionFace
             label={option.label}
             icon={option.icon}
+            tone={option.tone}
             short={option.short}
             count={option.count}
             display={display}
