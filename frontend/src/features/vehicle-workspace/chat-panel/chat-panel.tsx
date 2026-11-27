@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useSelectedCheck, type VehicleDetail, verdictMessage } from "@/entities/vehicle"
 import { useStoredChoice } from "@/shared/hooks"
-import { useTranslation } from "@/shared/i18n"
+import { useLocale, useTranslation } from "@/shared/i18n"
 import { Banner, Chip, ScrollArea } from "@/shared/ui"
 import { Composer } from "../composer/composer"
 import { Conversation, type ConversationInsert, type Reveal } from "../conversation/conversation"
@@ -12,6 +12,7 @@ import {
   DICTATION_CODE,
   DICTATION_LANGUAGES,
   DICTATION_STORAGE_KEY,
+  type DictationLanguage,
 } from "../voice-input/dictation-languages"
 import { SpeechLanguageContext } from "../voice-input/speech-language"
 import styles from "./chat-panel.module.css"
@@ -29,11 +30,13 @@ export function ChatPanel({ vehicle, history }: ChatPanelProps) {
   const verdict = verdictMessage(vehicle.messages, session)
   const diagnosing = actions.progress.diagnosis?.status === "pending"
   const [reveal, setReveal] = useState<Reveal>()
-  const [language, setLanguage] = useStoredChoice(
-    DICTATION_STORAGE_KEY,
-    DICTATION_LANGUAGES,
-    "ru-RU",
-  )
+  const { locale, setLocale } = useLocale()
+  const [stored, setStored] = useStoredChoice(DICTATION_STORAGE_KEY, DICTATION_LANGUAGES, "ru-RU")
+  const language = DICTATION_LANGUAGES.find((item) => DICTATION_CODE[item] === locale) ?? stored
+  const chooseLanguage = (next: DictationLanguage) => {
+    setStored(next)
+    setLocale(DICTATION_CODE[next])
+  }
   const show = (target: string) => setReveal((last) => ({ target, key: (last?.key ?? 0) + 1 }))
   const request = () => {
     if (session === undefined || diagnosing) return
@@ -80,7 +83,7 @@ export function ChatPanel({ vehicle, history }: ChatPanelProps) {
             actions={actions}
             quick={verdict !== undefined}
             language={language}
-            onLanguage={setLanguage}
+            onLanguage={chooseLanguage}
             starters={
               canDiagnose || canChart ? (
                 <>
