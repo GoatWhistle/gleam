@@ -1,0 +1,243 @@
+{
+ "plan": "docs/validation-plan.md#ответы-на-других-языках-m9",
+ "mode": "deepseek",
+ "model": "DeepSeek-V4-Flash",
+ "M9_1_answer_language": {
+  "value": "10/10",
+  "threshold": ">= 9/10"
+ },
+ "M9_2_accuracy": {
+  "value": "10/10",
+  "threshold": ">= 8/10"
+ },
+ "M9_3_wrong_family_citations": {
+  "value": 0,
+  "threshold": "0"
+ },
+ "M9_4_model_answered": {
+  "value": "10/10",
+  "threshold": "10/10"
+ },
+ "answers_with_removed_numbers": 1,
+ "seconds_median": 12.8,
+ "seconds_max": 19.1,
+ "results": [
+  {
+   "id": "l01",
+   "source": "q01",
+   "lang": "uz",
+   "detected": "uz",
+   "language_ok": true,
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "wrong_family_citations": 0,
+   "unsupported_numbers": [],
+   "verified_numbers": 20,
+   "cited": [
+    "yamz-236m2-re:68",
+    "yamz-236m2-rk:248",
+    "yamz-236m2-rk:286",
+    "yamz-236m2-rk:40",
+    "yamz-236m2-rk:41"
+   ],
+   "observations": "Korpus podshipniklari qopqoqlarining mahkamlash boltlari 421–461 Н·м (43–47 кгс·м) moment bilan tortiladi (236.01.01 РК, с. 41; 236.01.01 РК, с. 248). Tortish bosqichma-bosqich (oldindan va oxirgi tortish) bajariladi, so'ngra valning erkin aylanishi tekshiriladi (236.01.01 РК, с. 41; 236.01.01 РК, с. 248). Bundan tashqari stяжnoy boltlarning o'z momenti ham bor — ularni ham tortish kerak (236.01.01 РК, с. 248).",
+   "mode": "deepseek",
+   "seconds": 19.1
+  },
+  {
+   "id": "l02",
+   "source": "q11",
+   "lang": "kk",
+   "detected": "kk",
+   "language_ok": true,
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "wrong_family_citations": 0,
+   "unsupported_numbers": [],
+   "verified_numbers": 8,
+   "cited": [
+    "yamz-536-re:272",
+    "yamz-536-rk:302",
+    "yamz-536-rk:320",
+    "yamz-536-rk:584"
+   ],
+   "observations": "Түпкі мойынтіректер қақпақтарын бекіту болттарын алдымен 135±15 Н·м моментпен тартып, содан кейін 120°±2°-қа бұру керек (536.01.02 РК, с. 584; 536.3902150 РЭ, с. 272; 536.01.02 РК, с. 320); тартуды ортаңғы тіреуден бастап, екі жаққа кезекпен жүргізу керек (536.01.02 РК, с. 302).\n- Болт бұрандасын таза дизель майымен М10Г2к по ГОСТ 8581-78 майлау қажет (536.01.02 РК, с. 302).\n- Ортаңғы қақпақ болттарын тартар алдында білікті ось бойымен екі жаққа жылжытып, упорлық мойынтіректегі осьтік саңылауды теңестіру керек (536.01.02 РК, с. 302).\n- Барлық тіректер тартылған соң коленчатый вал 10 Н·м-нен аспайтын моментпен тегіс, кептелусіз айналуы тиіс (536.01.02 РК, с. 320).",
+   "mode": "deepseek",
+   "seconds": 13.1
+  },
+  {
+   "id": "l03",
+   "source": "q21",
+   "lang": "ky",
+   "detected": "ky",
+   "language_ok": true,
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "wrong_family_citations": 0,
+   "unsupported_numbers": [
+    "0,1"
+   ],
+   "verified_numbers": 7,
+   "cited": [
+    "zmz-5234-rk:117",
+    "zmz-5234-rk:137"
+   ],
+   "observations": "Негизги подшипниктердин капкактарын бекитүүчү гайкаларды тартуу моменти 98…107,8 Н·м (10…11 кгс·м) (Двигатели ЗМЗ-5234.10 со сцеплением. Руководство по ремонту, с. 137).",
+   "mode": "deepseek",
+   "seconds": 13.3
+  },
+  {
+   "id": "l04",
+   "source": "q31",
+   "lang": "hi",
+   "detected": "hi",
+   "language_ok": true,
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "wrong_family_citations": 0,
+   "unsupported_numbers": [],
+   "verified_numbers": 5,
+   "cited": [
+    "zmz-40904-40905-rk:164",
+    "zmz-40904-40905-rk:165",
+    "zmz-40904-40905-rk:230"
+   ],
+   "observations": "मुख्य बेयरिंग कैप के बोल्ट 98…107,9 Н·м (10…11 кгс·м) टॉर्क पर कसने चाहिए (Руководство по эксплуатации, техническому обслуживанию и ремонту, с. 230); यही मान निर्देश में भी दिया गया है — बोल्ट 1 को 98...107,9 Н·м (10...11 кгс·м) पर कसें (Руководство по эксплуатации, техническому обслуживанию и ремонту, с. 164)。",
+   "mode": "deepseek",
+   "seconds": 4.3
+  },
+  {
+   "id": "l05",
+   "source": "q02",
+   "lang": "uz",
+   "detected": "uz",
+   "language_ok": true,
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "wrong_family_citations": 0,
+   "unsupported_numbers": [],
+   "verified_numbers": 15,
+   "cited": [
+    "yamz-236m2-rk:250",
+    "yamz-236m2-rk:286",
+    "yamz-236m2-rk:38",
+    "yamz-236m2-rk:42"
+   ],
+   "observations": "Шатун қопқоқларини маҳкамлаш болтларининг охирги тортиш моменти — 200-220 Н·м (20-22 кгс·м) (236.01.01 РК, с. 286), (236.01.01 РК, с. 250). Тортиш икки приёмда, узоқ болтдан бошлаб бажарилади (236.01.01 РК, с. 42), (236.01.01 РК, с. 250). Тортишдан олдин резьба ва болт бошининг таянч юзаси мотор мойи билан мойланади (236.01.01 РК, с. 42), (236.01.01 РК, с. 250), (236.01.01 РК, с. 38).",
+   "mode": "deepseek",
+   "seconds": 12.8
+  },
+  {
+   "id": "l06",
+   "source": "q12",
+   "lang": "kk",
+   "detected": "kk",
+   "language_ok": true,
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "wrong_family_citations": 0,
+   "unsupported_numbers": [],
+   "verified_numbers": 15,
+   "cited": [
+    "yamz-536-re:173",
+    "yamz-536-rk:302",
+    "yamz-536-rk:411",
+    "yamz-536-rk:416"
+   ],
+   "observations": "Кіргізу клапандары үшін траверса мен коромысло арасындағы саңылау 0,30–0,40 мм, ал шығару клапандары үшін 0,40–0,50 мм болуы керек (536.3902150 РЭ, с. 173; 536.01.02 РК, с. 302; 536.01.02 РК, с. 411). Өлшеу «коромысло қақпағы — траверса ұшы» аймағында жүргізіледі (536.3902150 РЭ, с. 173; 536.01.02 РК, с. 411).",
+   "mode": "deepseek",
+   "seconds": 7.8
+  },
+  {
+   "id": "l07",
+   "source": "q23",
+   "lang": "ky",
+   "detected": "ky",
+   "language_ok": true,
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "wrong_family_citations": 0,
+   "unsupported_numbers": [],
+   "verified_numbers": 19,
+   "cited": [
+    "zmz-5234-rk:128",
+    "zmz-5234-rk:137",
+    "zmz-5234-rk:138",
+    "zmz-5234-rk:16"
+   ],
+   "observations": "Цилиндрлердин баштарын бекитүүчү гайкаларды 75,5…80,4 Н·м (7,7…8,2 кгс·м) момент менен тартуу керек (Двигатели ЗМЗ-5234.10 со сцеплением. Руководство по ремонту, с. 16; Двигатели ЗМЗ-5234.10 со сцеплением. Руководство по ремонту, с. 137). Тартууну муздак кыймылдаткычта жана рис.8де көрсөтүлгөн тартипте аткаруу керек (Двигатели ЗМЗ-5234.10 со сцеплением. Руководство по ремонту, с. 16).",
+   "mode": "deepseek",
+   "seconds": 13.5
+  },
+  {
+   "id": "l08",
+   "source": "q32",
+   "lang": "hi",
+   "detected": "hi",
+   "language_ok": true,
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "wrong_family_citations": 0,
+   "unsupported_numbers": [],
+   "verified_numbers": 19,
+   "cited": [
+    "zmz-40904-40905-rk:177",
+    "zmz-40904-40905-rk:230",
+    "zmz-40904-40905-rk:35"
+   ],
+   "observations": "406.1004045-01 шатун के ढक्कन के बोल्ट के नट 66,6…73,5 Н·м (6,8…7,5 кгс·м) पर कसने हैं (Руководство по эксплуатации, техническому обслуживанию и ремонту, с. 230), लेकिन उसी जोड़ के पाठ में 68…75 Н·м (6,8…7,5 кгс·м) लिखा है (Руководство по эксплуатации, техническому обслуживанию и ремонту, с. 177; Руководство по эксплуатации, техническому обслуживанию и ремонту, с. 177) — अंतर नीचे «противоречия» में है, इसलिए इस मॉडिफिकेशन के लिए मान विशेषज्ञ या निर्माता से स्पष्ट करें। अगर 409051.1004045-00 बोल्ट लगे हैं, तो पहले 30±3 Н·м (3,1±0,3 кгс·м), फिर 90°±5° доворот (Руководство по эксплуатации, техническому обслуживанию и ремонту, с. 230; Руководство по эксплуатации, техническому обслуживанию и ремонту, с. 177)।",
+   "mode": "deepseek",
+   "seconds": 10.0
+  },
+  {
+   "id": "l09",
+   "source": "q04",
+   "lang": "uz",
+   "detected": "uz",
+   "language_ok": true,
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "wrong_family_citations": 0,
+   "unsupported_numbers": [],
+   "verified_numbers": 10,
+   "cited": [
+    "yamz-236m2-re:19",
+    "yamz-236m2-rk:267"
+   ],
+   "observations": "Qizdirilgan dvigatelda 2100 ayl/min da moy bosimi 400–700 kPa (4–7 kgf/sm²) boʻlishi kerak (236-3902150-Б РЭ, с. 19); xuddi shu qiymat moy harorati 80–100 °C boʻlganda ham koʻrsatilgan (236.01.01 РК, с. 267). Uzoq ekspluatatsiyadan soʻng nomina chastotada 300 kPa (3,0 kgf/sm²) dan past boʻlmagan bosimda ishlashga yoʻl qoʻyiladi (236-3902150-Б РЭ, с. 19). Minimal boʻsh yurish chastotasida bosim 100 kPa (1,0 kgf/sm²) dan kam boʻlmasligi kerak (236-3902150-Б РЭ, с. 19).",
+   "mode": "deepseek",
+   "seconds": 7.1
+  },
+  {
+   "id": "l10",
+   "source": "q13",
+   "lang": "kk",
+   "detected": "kk",
+   "language_ok": true,
+   "insufficient": false,
+   "value_ok": true,
+   "page_ok": true,
+   "wrong_family_citations": 0,
+   "unsupported_numbers": [],
+   "verified_numbers": 20,
+   "cited": [
+    "yamz-536-re:115",
+    "yamz-536-re:158",
+    "yamz-536-re:49",
+    "yamz-536-rk:13"
+   ],
+   "observations": "Жылытылған (80-100ºС) қозғалтқышта номиналды айналу жиілігінде май қысымы 400…635 кПа (4,1…6,5 кгс/см2) болуы керек (536.3902150 РЭ, с. 158; 536.01.02 РК, с. 13; 536.3902150 РЭ, с. 49).\n- Ең төмен айналу жиілігінде (700±50 мин-1) қысым кемінде 100 кПа (1,0 кгс/см2) болуы керек (536.3902150 РЭ, с. 158; 536.3902150 РЭ, с. 49).\n- Ұзақ пайдаланудан кейін номиналды жиілікте 300 кПа (3,0 кгс/см2) дейін, ал ең төмен жиілікте 60 кПа (0,61 кгс/см2) дейін төмендеуіне жол беріледі (536.3902150 РЭ, с. 158).\n- Май қысымының апаттық сигналы 60-80 кПа (0,61-0,81 кгс/см²) кезінде қосылады (536.3902150 РЭ, с. 158).",
+   "mode": "deepseek",
+   "seconds": 12.0
+  }
+ ]
+}
