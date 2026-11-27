@@ -118,10 +118,7 @@ function connectProcessor(
   return processor
 }
 
-async function startGraph(stream: MediaStream): Promise<Microphone> {
-  const Context = audioContextClass()
-  if (Context === null) throw new MicrophoneError("failed")
-  const context = new Context()
+async function startGraph(context: AudioContext, stream: MediaStream): Promise<Microphone> {
   const source = context.createMediaStreamSource(stream)
   let node: AudioNode | null = null
   const input: Microphone = {
@@ -150,20 +147,26 @@ async function startGraph(stream: MediaStream): Promise<Microphone> {
 }
 
 export async function openMicrophone(): Promise<Microphone> {
+  const Context = audioContextClass()
+  if (Context === null) throw new MicrophoneError("failed")
+  const context = new Context()
+  void context.resume().catch(() => undefined)
   let stream: MediaStream
   try {
     stream = await navigator.mediaDevices.getUserMedia(CONSTRAINTS)
   } catch (error) {
+    await context.close().catch(() => undefined)
     throw microphoneError(error)
   }
   try {
-    const microphone = await startGraph(stream)
+    const microphone = await startGraph(context, stream)
     for (const track of stream.getAudioTracks()) {
       track.addEventListener("ended", () => microphone.onEnded?.())
     }
     return microphone
   } catch (error) {
     for (const track of stream.getTracks()) track.stop()
+    await context.close().catch(() => undefined)
     throw microphoneError(error)
   }
 }
