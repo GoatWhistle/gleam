@@ -2,7 +2,7 @@ import asyncio
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
-from app.domain.errors import ModelFailure
+from app.domain.errors import ModelFailure, ModelTimeout
 from app.domain.manual import normalize, shows_figure
 from app.usecase.dto import FigureRecord, ManualSource, ManualSourcePage
 from app.usecase.interface import FigureCache, FigureVision, ManualLibrary, ManualPdf
@@ -105,7 +105,7 @@ class DescribeFigures:
         async with self._limit:
             try:
                 image = await self._pdf.image(task.source, task.page.pdf_page)
-                answer = await self._vision.describe(image, instruction_for(task))
+                answer = await self._ask(image, task)
             except ModelFailure:
                 return None
         text = normalize(answer)
@@ -115,6 +115,17 @@ class DescribeFigures:
             model=self._model,
             description="" if NO_FIGURE in text.upper() or not text else text,
         )
+
+    async def _ask(self, image: bytes, task: FigureTask) -> str:
+        try:
+            return await self._vision.describe(image, instruction_for(task))
+        except ModelTimeout:
+            raise
+        except ModelFailure:
+            if not (task.before or task.after):
+                raise
+        bare = FigureTask(source=task.source, page=task.page, before="", after="")
+        return await self._vision.describe(image, instruction_for(bare))
 
 
 def instruction_for(task: FigureTask) -> str:

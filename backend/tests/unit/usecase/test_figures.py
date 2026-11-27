@@ -156,3 +156,21 @@ def test_citations_merge_text_and_figure_of_one_page() -> None:
 
     assert citation.figure
     assert citation.quote == "Момент 90 Н·м"
+
+
+class LongContextVision(FakeVision):
+    async def describe(self, image: bytes, instruction: str) -> str:
+        self.prompts.append(instruction)
+        if "Конец предыдущей страницы" in instruction:
+            raise ModelFailure("ran out of tokens")
+        return "Разрез крышки."
+
+
+def test_a_drawing_is_retried_without_neighbour_pages() -> None:
+    vision = LongContextVision()
+    cache = MemoryFigures()
+
+    report = asyncio.run(describe(vision, cache)())
+
+    assert report.failed == 0
+    assert figures_by_page(cache.figures, "vision-1")[("zmz-409", 2)] == "Разрез крышки."
