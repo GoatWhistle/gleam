@@ -51,13 +51,25 @@
   grid-area: tools;
   display: flex;
   align-items: center;
-  gap: var(--space-4);
   min-inline-size: 0;
+}
+
+@media (max-width: 47.99rem) {
+  .form[data-voice="true"] {
+    grid-template-areas: "tools tools send";
+  }
+
+  .form[data-voice="true"] .input {
+    display: none;
+  }
+}
+
+.action {
+  grid-area: send;
 }
 
 .send {
   composes: iconButton from "../../../shared/styles/compose.module.css";
-  grid-area: send;
 }
 
 @media (min-width: 48rem) {

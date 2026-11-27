@@ -25,6 +25,7 @@ export interface VoiceRecorder {
   readonly supported: boolean
   readonly startedAt: number | null
   readonly error: RecorderError | null
+  readonly level: () => number
   readonly start: () => void
   readonly stop: () => void
   readonly cancel: () => void
@@ -104,5 +105,6 @@ export function useVoiceRecorder({
     if (recording !== null) finish(recording, "manual")
   }, [finish])
   const dismiss = useCallback(() => setError(null), [])
-  return { supported, startedAt, error, start, stop, cancel, dismiss }
+  const level = useCallback(() => active.current?.level ?? 0, [])
+  return { supported, startedAt, error, level, start, stop, cancel, dismiss }
 }

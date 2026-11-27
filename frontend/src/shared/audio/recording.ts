@@ -1,9 +1,12 @@
 import type { Microphone } from "./microphone"
 import { Resampler } from "./resampler"
-import { VoiceActivity } from "./voice-activity"
+import { frameLevelDb, VoiceActivity } from "./voice-activity"
 import { encodeWav, WAV_SAMPLE_RATE } from "./wav"
 
 export type RecordingEnd = "manual" | "silence" | "limit"
+
+const QUIET_DB = -60
+const LOUD_DB = -18
 
 export interface RecordingOptions {
   readonly silenceSeconds: number
@@ -19,6 +22,7 @@ export class Recording {
   private readonly activity = new VoiceActivity(WAV_SAMPLE_RATE)
   private readonly chunks: Float32Array[] = []
   private length = 0
+  private loudness = 0
   private closed = false
 
   constructor(microphone: Microphone, options: RecordingOptions) {
@@ -32,12 +36,18 @@ export class Recording {
     return this.activity.heard
   }
 
+  get level(): number {
+    return this.loudness
+  }
+
   set onEnded(listener: (() => void) | null) {
     this.microphone.onEnded = listener
   }
 
   accept(raw: Float32Array): void {
     if (this.closed) return
+    const decibels = frameLevelDb(raw)
+    this.loudness = Math.min(1, Math.max(0, (decibels - QUIET_DB) / (LOUD_DB - QUIET_DB)))
     const samples = this.resampler.push(raw)
     this.chunks.push(samples)
     this.length += samples.length

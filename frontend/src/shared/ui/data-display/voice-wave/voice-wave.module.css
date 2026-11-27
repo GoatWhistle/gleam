@@ -1,0 +1,31 @@
+.wave {
+  display: flex;
+  justify-content: end;
+  align-items: center;
+  min-inline-size: 0;
+  block-size: var(--space-24);
+  overflow: hidden;
+  color: var(--ether);
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.wave[data-active="false"] {
+  opacity: 0.4;
+}
+
+.track {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  block-size: 100%;
+  will-change: transform;
+}
+
+.bar {
+  inline-size: calc(var(--space-2) + var(--hairline));
+  block-size: 100%;
+  border-radius: var(--radius-pill);
+  background-color: currentColor;
+  transform: scaleY(0.14);
+}

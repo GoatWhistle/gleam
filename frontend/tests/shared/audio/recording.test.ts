@@ -58,6 +58,18 @@ describe("Recording", () => {
     expect(ends[0]).toBe("limit")
   })
 
+  it("reports the loudness of the latest audio between zero and one", () => {
+    const { mic, recording } = record()
+    expect(recording.level).toBe(0)
+
+    feed(mic, tone(0.2, 0.3, MIC_RATE))
+    expect(recording.level).toBeGreaterThan(0.5)
+    expect(recording.level).toBeLessThanOrEqual(1)
+
+    feed(mic, quiet(0.2, MIC_RATE))
+    expect(recording.level).toBe(0)
+  })
+
   it("closes the microphone once and ignores later audio", async () => {
     const { mic, ends, recording } = record()
     await recording.close()

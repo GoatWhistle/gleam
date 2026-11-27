@@ -1,8 +1,10 @@
+import { clsx } from "clsx"
+import { useCallback, useEffect, useRef } from "react"
 import type { Dictation, DictationError } from "@/entities/speech"
 import { useElapsedSeconds } from "@/shared/hooks"
 import { type MessageKey, useFormatters, useTranslation } from "@/shared/i18n"
-import { useLatched, usePresence } from "@/shared/motion"
-import { Button, Icon, MenuSelect } from "@/shared/ui"
+import { Swap, useLatched, usePresence } from "@/shared/motion"
+import { Button, Icon, MenuSelect, VoiceWave } from "@/shared/ui"
 import {
   DICTATION_LANGUAGES,
   DICTATION_NAME,
@@ -49,23 +51,35 @@ function RecordingClock({ since }: { readonly since: number }) {
   )
 }
 
-function RecordingFeedback({ startedAt }: { readonly startedAt: number | null }) {
-  const presence = usePresence(startedAt !== null)
-  const since = useLatched(startedAt, startedAt !== null)
-  if (!presence.mounted || since === null) return null
+function refocus(button: HTMLButtonElement | null) {
+  const lost = document.activeElement === null || document.activeElement === document.body
+  if (button !== null && lost) button.focus({ preventScroll: true })
+}
+
+function VoiceStrip({ voice }: { readonly voice: Dictation }) {
+  const { t } = useTranslation()
+  const listening = voice.startedAt !== null
+  const since = useLatched(voice.startedAt, listening)
   return (
-    <span
-      className={styles.feedback}
-      data-state={presence.state}
-      onAnimationEnd={presence.onAnimationEnd}
-    >
-      <span className={styles.indicator} aria-hidden="true" />
-      <RecordingClock since={since} />
+    <span className={styles.strip}>
+      <Swap swapKey={listening ? "clock" : "note"}>
+        {listening && since !== null ? (
+          <span className={styles.feedback}>
+            <span className={styles.indicator} aria-hidden="true" />
+            <RecordingClock since={since} />
+          </span>
+        ) : (
+          <span className={styles.note} role="status">
+            {t("workspace:voice.transcribing")}
+          </span>
+        )}
+      </Swap>
+      <VoiceWave level={voice.level} active={listening} className={styles.wave} />
     </span>
   )
 }
 
-interface VoiceButtonProps {
+interface VoiceToolsProps {
   readonly voice: Dictation
   readonly disabled: boolean
   readonly language: DictationLanguage
@@ -73,39 +87,69 @@ interface VoiceButtonProps {
   readonly onStart: () => void
 }
 
-export function VoiceButton({ voice, disabled, language, onLanguage, onStart }: VoiceButtonProps) {
+export function VoiceTools({ voice, disabled, language, onLanguage, onStart }: VoiceToolsProps) {
   const { t } = useTranslation()
+  const busy = voice.startedAt !== null || voice.transcribing
+  const wasBusy = useRef(false)
+  useEffect(() => {
+    if (busy) wasBusy.current = true
+  }, [busy])
+  const returnFocus = useCallback((button: HTMLButtonElement | null) => {
+    if (wasBusy.current) refocus(button)
+  }, [])
   if (!voice.supported) return null
+  return (
+    <Swap swapKey={busy ? "voice" : "idle"} as="div" className={styles.slot}>
+      {busy ? (
+        <VoiceStrip voice={voice} />
+      ) : (
+        <div className={styles.tools}>
+          <MenuSelect
+            label={t("workspace:voice.language.label")}
+            value={language}
+            onChange={onLanguage}
+            options={DICTATION_LANGUAGES.map((value) => ({
+              value,
+              label: t(DICTATION_NAME[value]),
+              short: t(DICTATION_SHORT[value]),
+            }))}
+          />
+          <Button
+            ref={returnFocus}
+            variant="ghost"
+            className={styles.button}
+            aria-label={t("workspace:voice.start")}
+            title={t("workspace:voice.start")}
+            disabled={disabled}
+            onClick={onStart}
+          >
+            <Icon name="voice" size="sm" />
+          </Button>
+        </div>
+      )}
+    </Swap>
+  )
+}
+
+interface StopButtonProps {
+  readonly voice: Dictation
+  readonly className?: string | undefined
+}
+
+export function StopButton({ voice, className }: StopButtonProps) {
+  const { t } = useTranslation()
   const listening = voice.startedAt !== null
   return (
-    <>
-      <RecordingFeedback startedAt={voice.startedAt} />
-      {listening || voice.transcribing ? null : (
-        <MenuSelect
-          label={t("workspace:voice.language.label")}
-          value={language}
-          onChange={onLanguage}
-          options={DICTATION_LANGUAGES.map((value) => ({
-            value,
-            label: t(DICTATION_NAME[value]),
-            short: t(DICTATION_SHORT[value]),
-          }))}
-        />
-      )}
-      <Button
-        variant="ghost"
-        className={styles.button}
-        data-recording={listening}
-        aria-pressed={listening}
-        aria-label={t("workspace:voice.start")}
-        title={t(TITLE[stateOf(voice)])}
-        disabled={disabled && !listening}
-        pending={voice.transcribing}
-        onClick={listening ? voice.stop : onStart}
-      >
-        <Icon name={listening ? "stop" : "voice"} size="sm" />
-      </Button>
-    </>
+    <Button
+      ref={refocus}
+      className={clsx(className, styles.stop)}
+      aria-label={t("workspace:voice.stop")}
+      title={t(TITLE[stateOf(voice)])}
+      pending={voice.transcribing}
+      onClick={listening ? voice.stop : undefined}
+    >
+      <Icon name="stop" size="sm" />
+    </Button>
   )
 }
 

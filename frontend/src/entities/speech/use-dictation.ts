@@ -19,6 +19,7 @@ export interface Dictation {
   readonly startedAt: number | null
   readonly transcribing: boolean
   readonly error: DictationError | null
+  readonly level: () => number
   readonly start: () => void
   readonly stop: () => void
   readonly cancel: () => void
@@ -90,6 +91,7 @@ export function useDictation({ language, onText }: DictationOptions): Dictation 
     startedAt: recorder.startedAt,
     transcribing,
     error: recorder.error ?? failure,
+    level: recorder.level,
     start,
     stop: recorder.stop,
     cancel,

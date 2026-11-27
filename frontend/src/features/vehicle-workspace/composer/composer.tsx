@@ -2,6 +2,7 @@ import { useRef, useState } from "react"
 import { type DictationEnd, useDictation } from "@/entities/speech"
 import { useStoredChoice } from "@/shared/hooks"
 import { dataPhrase, type MessageKey, useTranslation } from "@/shared/i18n"
+import { Swap } from "@/shared/motion"
 import { Button, Chip, Icon, ScrollArea } from "@/shared/ui"
 import type { ChatActions } from "../use-chat-actions"
 import {
@@ -9,7 +10,7 @@ import {
   DICTATION_LANGUAGES,
   DICTATION_STORAGE_KEY,
 } from "../voice-input/dictation-languages"
-import { VoiceButton, VoiceError } from "../voice-input/voice-input"
+import { StopButton, VoiceError, VoiceTools } from "../voice-input/voice-input"
 import styles from "./composer.module.css"
 
 const QUICK_QUESTIONS: readonly {
@@ -84,6 +85,7 @@ export function Composer({ sessionId, actions, quick }: ComposerProps) {
       <form
         className={styles.form}
         data-recording={recording}
+        data-voice={busy}
         onSubmit={(event) => {
           event.preventDefault()
           if (canSend) send(text.trim(), true)
@@ -109,7 +111,7 @@ export function Composer({ sessionId, actions, quick }: ComposerProps) {
           }}
         />
         <div className={styles.tools}>
-          <VoiceButton
+          <VoiceTools
             voice={voice}
             disabled={sending}
             language={language}
@@ -117,16 +119,22 @@ export function Composer({ sessionId, actions, quick }: ComposerProps) {
             onStart={dictate}
           />
         </div>
-        <Button
-          type="submit"
-          className={styles.send}
-          disabled={!canSend && !sending}
-          pending={sending}
-          aria-label={t("vehicle:chat.send")}
-          title={t("vehicle:chat.send")}
-        >
-          <Icon name="send" size="sm" />
-        </Button>
+        <Swap swapKey={busy ? "stop" : "send"} className={styles.action}>
+          {busy ? (
+            <StopButton voice={voice} className={styles.send} />
+          ) : (
+            <Button
+              type="submit"
+              className={styles.send}
+              disabled={!canSend && !sending}
+              pending={sending}
+              aria-label={t("vehicle:chat.send")}
+              title={t("vehicle:chat.send")}
+            >
+              <Icon name="send" size="sm" />
+            </Button>
+          )}
+        </Swap>
       </form>
       <VoiceError error={voice.error} />
     </div>

@@ -21,6 +21,7 @@ export {
   type StatusSize,
   type StatusTone,
 } from "./data-display/status-badge/status-badge"
+export { VoiceWave, type VoiceWaveProps } from "./data-display/voice-wave/voice-wave"
 export { Checkbox, type CheckboxProps } from "./forms/checkbox/checkbox"
 export {
   type RadioCardOption,

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { type Dictation, useDictation } from "@/entities/speech"
 import { useTranslation } from "@/shared/i18n"
-import { Button, Icon } from "@/shared/ui"
+import { Button, Icon, VoiceWave } from "@/shared/ui"
 import styles from "./garage-search.module.css"
 
 interface GarageSearchProps {
@@ -67,6 +67,9 @@ export function GarageSearch({ value, hint, tools, onChange, onSubmit }: GarageS
             onChange(event.target.value)
           }}
         />
+        {voice.startedAt === null ? null : (
+          <VoiceWave level={voice.level} active className={styles.wave} />
+        )}
         <span className={styles.tools}>
           {tools}
           {voice.supported ? <MicButton voice={voice} /> : null}

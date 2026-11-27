@@ -41,6 +41,15 @@
   font-size: var(--font-size-body-lg);
 }
 
+.search[data-recording] .input {
+  display: none;
+}
+
+.wave {
+  padding-inline: var(--space-8);
+  animation: var(--motion-fade-in);
+}
+
 .input::-webkit-search-cancel-button {
   appearance: none;
 }

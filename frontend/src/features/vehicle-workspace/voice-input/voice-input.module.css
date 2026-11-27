@@ -1,21 +1,37 @@
+.slot {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-inline-size: 0;
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-8) var(--space-4);
+}
+
 .feedback {
   composes: labelText from "../../../shared/styles/compose.module.css";
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);
-  min-block-size: var(--target-min);
-  padding-inline: var(--space-4);
   color: var(--text-danger);
   font-variant-numeric: var(--font-numeric);
   white-space: nowrap;
 }
 
-.feedback[data-state="open"] {
-  animation: var(--motion-scale-in);
-}
-
-.feedback[data-state="closed"] {
-  animation: var(--motion-scale-out);
+.note {
+  composes: labelText from "../../../shared/styles/compose.module.css";
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .indicator {
@@ -26,15 +42,16 @@
   animation: var(--motion-pulse);
 }
 
-.button {
-  composes: iconButton from "../../../shared/styles/compose.module.css";
+.wave {
+  flex: 1 1 auto;
 }
 
-.button[data-recording="false"] {
+.button {
+  composes: iconButton from "../../../shared/styles/compose.module.css";
   --button-text: var(--text-secondary);
 }
 
-.button[data-recording="true"] {
+.stop {
   --button-surface: var(--status-danger);
   --button-surface-hover: var(--status-danger);
   --button-surface-press: var(--status-danger);
