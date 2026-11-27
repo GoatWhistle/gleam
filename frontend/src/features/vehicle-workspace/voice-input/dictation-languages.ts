@@ -1,3 +1,4 @@
+import type { SpeechLanguage } from "@/entities/speech"
 import type { MessageKey } from "@/shared/i18n"
 
 export const DICTATION_LANGUAGES = ["ru-RU", "uz-UZ", "kk-KZ", "ky-KG", "hi-IN"] as const
@@ -20,4 +21,12 @@ export const DICTATION_SHORT: Readonly<Record<DictationLanguage, MessageKey>> = 
   "kk-KZ": "workspace:voice.short.kk",
   "ky-KG": "workspace:voice.short.ky",
   "hi-IN": "workspace:voice.short.hi",
+}
+
+export const DICTATION_CODE: Readonly<Record<DictationLanguage, SpeechLanguage>> = {
+  "ru-RU": "ru",
+  "uz-UZ": "uz",
+  "kk-KZ": "kk",
+  "ky-KG": "ky",
+  "hi-IN": "hi",
 }

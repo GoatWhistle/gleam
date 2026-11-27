@@ -1,5 +1,10 @@
 export { useElapsedSeconds } from "./use-elapsed-seconds"
 export { useMediaQuery } from "./use-media-query"
-export { type SpeechInput, type SpeechInputError, useSpeechInput } from "./use-speech-input"
 export { pickVoice, type SpeechOutput, useSpeechOutput } from "./use-speech-output"
 export { useStoredChoice } from "./use-stored-choice"
+export {
+  type RecorderError,
+  useVoiceRecorder,
+  type VoiceClip,
+  type VoiceRecorder,
+} from "./use-voice-recorder"

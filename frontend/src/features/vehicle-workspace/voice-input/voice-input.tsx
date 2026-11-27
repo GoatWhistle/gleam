@@ -1,4 +1,3 @@
-import type { SpeechInput, SpeechInputError } from "@/shared/hooks"
 import { useElapsedSeconds } from "@/shared/hooks"
 import { type MessageKey, useFormatters, useTranslation } from "@/shared/i18n"
 import { useLatched, usePresence } from "@/shared/motion"
@@ -9,14 +8,29 @@ import {
   DICTATION_SHORT,
   type DictationLanguage,
 } from "./dictation-languages"
+import type { Dictation, DictationError } from "./use-dictation"
 import styles from "./voice-input.module.css"
 
 const MINUTE_SECONDS = 60
 
-const ERROR_TEXT: Readonly<Record<SpeechInputError, MessageKey>> = {
+type VoiceState = "idle" | "listening" | "transcribing"
+
+const TITLE: Readonly<Record<VoiceState, MessageKey>> = {
+  idle: "workspace:voice.start",
+  listening: "workspace:voice.stop",
+  transcribing: "workspace:voice.transcribing",
+}
+
+function stateOf(voice: Dictation): VoiceState {
+  if (voice.transcribing) return "transcribing"
+  return voice.startedAt === null ? "idle" : "listening"
+}
+
+const ERROR_TEXT: Readonly<Record<DictationError, MessageKey>> = {
   denied: "workspace:voice.error.denied",
   silence: "workspace:voice.error.silence",
   network: "workspace:voice.error.network",
+  unavailable: "workspace:voice.error.unavailable",
   microphone: "workspace:voice.error.microphone",
   failed: "workspace:voice.error.failed",
 }
@@ -52,7 +66,7 @@ function RecordingFeedback({ startedAt }: { readonly startedAt: number | null })
 }
 
 interface VoiceButtonProps {
-  readonly voice: SpeechInput
+  readonly voice: Dictation
   readonly disabled: boolean
   readonly language: DictationLanguage
   readonly onLanguage: (language: DictationLanguage) => void
@@ -66,7 +80,7 @@ export function VoiceButton({ voice, disabled, language, onLanguage, onStart }: 
   return (
     <>
       <RecordingFeedback startedAt={voice.startedAt} />
-      {listening ? null : (
+      {listening || voice.transcribing ? null : (
         <MenuSelect
           label={t("workspace:voice.language.label")}
           value={language}
@@ -84,8 +98,9 @@ export function VoiceButton({ voice, disabled, language, onLanguage, onStart }: 
         data-recording={listening}
         aria-pressed={listening}
         aria-label={t("workspace:voice.start")}
-        title={t(listening ? "workspace:voice.stop" : "workspace:voice.start")}
+        title={t(TITLE[stateOf(voice)])}
         disabled={disabled && !listening}
+        pending={voice.transcribing}
         onClick={listening ? voice.stop : onStart}
       >
         <Icon name={listening ? "stop" : "voice"} size="sm" />
@@ -94,7 +109,7 @@ export function VoiceButton({ voice, disabled, language, onLanguage, onStart }: 
   )
 }
 
-export function VoiceError({ error }: { readonly error: SpeechInputError | null }) {
+export function VoiceError({ error }: { readonly error: DictationError | null }) {
   const { t } = useTranslation()
   const presence = usePresence(error !== null)
   const shown = useLatched(error, error !== null)

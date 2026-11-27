@@ -1,9 +1,14 @@
 import { useRef, useState } from "react"
-import { useSpeechInput, useStoredChoice } from "@/shared/hooks"
+import { useStoredChoice } from "@/shared/hooks"
 import { dataPhrase, type MessageKey, useTranslation } from "@/shared/i18n"
 import { Button, Icon, ScrollArea } from "@/shared/ui"
 import type { ChatActions } from "../use-chat-actions"
-import { DICTATION_LANGUAGES, DICTATION_STORAGE_KEY } from "../voice-input/dictation-languages"
+import {
+  DICTATION_CODE,
+  DICTATION_LANGUAGES,
+  DICTATION_STORAGE_KEY,
+} from "../voice-input/dictation-languages"
+import { type DictationEnd, useDictation } from "../voice-input/use-dictation"
 import { VoiceButton, VoiceError } from "../voice-input/voice-input"
 import styles from "./composer.module.css"
 
@@ -39,12 +44,15 @@ export function Composer({ sessionId, actions, quick }: ComposerProps) {
     DICTATION_LANGUAGES,
     "ru-RU",
   )
-  const voice = useSpeechInput({
-    lang: language,
-    onText: (heard) => setText(withDictation(draft.current, heard)),
-  })
-  const listening = voice.startedAt !== null
   const sending = actions.progress.question?.status === "pending"
+  function dictated(heard: string, end: DictationEnd) {
+    const question = withDictation(draft.current, heard)
+    if (end === "silence" && !sending) send(question.trim(), true)
+    else setText(question)
+  }
+  const voice = useDictation({ language: DICTATION_CODE[language], onText: dictated })
+  const recording = voice.startedAt !== null
+  const busy = recording || voice.transcribing
   const canSend = text.trim() !== "" && !sending
   function send(question: string, restore: boolean) {
     if (sending) return
@@ -82,7 +90,7 @@ export function Composer({ sessionId, actions, quick }: ComposerProps) {
       ) : null}
       <form
         className={styles.form}
-        data-recording={listening}
+        data-recording={recording}
         onSubmit={(event) => {
           event.preventDefault()
           if (canSend) send(text.trim(), true)
@@ -94,7 +102,7 @@ export function Composer({ sessionId, actions, quick }: ComposerProps) {
           maxLength={MAX_QUESTION}
           className={styles.input}
           value={text}
-          readOnly={listening}
+          readOnly={busy}
           aria-label={t("vehicle:chat.note")}
           placeholder={t("vehicle:chat.placeholder")}
           onChange={(event) => {
