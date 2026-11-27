@@ -4,8 +4,7 @@
     "open": "Filters",
     "active": "Filters: {{count}} selected",
     "status": "Status",
-    "body": "Vehicle type",
-    "reset": "Clear filters"
+    "body": "Vehicle type"
   },
   "unavailable": {
     "title": "Vehicle list unavailable"

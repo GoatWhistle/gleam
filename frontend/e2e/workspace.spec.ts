@@ -26,7 +26,9 @@ test("the garage groups the fleet by status and finds a vehicle by a spoken plat
   await page.getByRole("button", { name: home.filter.open }).click()
   await page.getByRole("checkbox", { name: new RegExp(`^${vehicle.fleet.status.normal}`) }).check()
   await expect(page.locator("#main li a")).toHaveCount(25)
-  await page.getByRole("button", { name: home.filter.reset }).click()
+  await page
+    .getByRole("checkbox", { name: new RegExp(`^${vehicle.fleet.status.normal}`) })
+    .uncheck()
   await page.keyboard.press("Escape")
   await expect(page.locator("#main li a")).toHaveCount(50)
   await page

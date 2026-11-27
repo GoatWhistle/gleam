@@ -12,7 +12,6 @@ import {
   type GarageSelection,
   matchesBodies,
   matchesStatuses,
-  NO_SELECTION,
   selectionSize,
   toggled,
 } from "../garage-filter"
@@ -95,16 +94,6 @@ export function FilterMenu({ vehicles, selection, onChange }: FilterMenuProps) {
           ))}
         </fieldset>
       </div>
-      {size === 0 ? null : (
-        <Button
-          variant="secondary"
-          size="compact"
-          icon="reset"
-          onClick={() => onChange(NO_SELECTION)}
-        >
-          {t("home:filter.reset")}
-        </Button>
-      )}
     </Popover>
   )
 }
