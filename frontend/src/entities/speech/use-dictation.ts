@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { type SpeechLanguage, useSpeechStatus, useTranscription } from "@/entities/speech"
 import { isApiError } from "@/shared/api"
 import { type RecorderError, useVoiceRecorder, type VoiceClip } from "@/shared/hooks"
+import { type SpeechLanguage, useSpeechStatus, useTranscription } from "./speech.queries"
 
 export type DictationError = RecorderError | "unavailable" | "network"
 export type DictationEnd = VoiceClip["end"]

@@ -1,7 +1,11 @@
 import { act, renderHook } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { type SpeechTranscript, useSpeechStatus, useTranscription } from "@/entities/speech"
-import { useDictation } from "@/features/vehicle-workspace/voice-input/use-dictation"
+import {
+  type SpeechTranscript,
+  useSpeechStatus,
+  useTranscription,
+} from "@/entities/speech/speech.queries"
+import { useDictation } from "@/entities/speech/use-dictation"
 import { ApiError } from "@/shared/api"
 import { type Microphone, openMicrophone } from "@/shared/audio/microphone"
 import { joined, quiet, RATE, tone } from "../../shared/audio/signal"
@@ -12,7 +16,7 @@ vi.mock(import("@/shared/audio/microphone"), async (original) => ({
   openMicrophone: vi.fn(),
 }))
 
-vi.mock(import("@/entities/speech"), async (original) => ({
+vi.mock(import("@/entities/speech/speech.queries"), async (original) => ({
   ...(await original()),
   useSpeechStatus: vi.fn(),
   useTranscription: vi.fn(),

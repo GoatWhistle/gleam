@@ -1,3 +1,4 @@
+import type { Dictation, DictationError } from "@/entities/speech"
 import { useElapsedSeconds } from "@/shared/hooks"
 import { type MessageKey, useFormatters, useTranslation } from "@/shared/i18n"
 import { useLatched, usePresence } from "@/shared/motion"
@@ -8,7 +9,6 @@ import {
   DICTATION_SHORT,
   type DictationLanguage,
 } from "./dictation-languages"
-import type { Dictation, DictationError } from "./use-dictation"
 import styles from "./voice-input.module.css"
 
 const MINUTE_SECONDS = 60
