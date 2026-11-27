@@ -1,6 +1,8 @@
 import type { ReactNode } from "react"
-import { useFormatters, useTranslation } from "@/shared/i18n"
+import { textLanguage, useFormatters, useTranslation } from "@/shared/i18n"
+import { SpeakButton } from "@/shared/ui"
 import { BrandMark } from "@/shared/ui/brand/brand-mark"
+import { useSpeechLanguage } from "../voice-input/speech-language"
 import styles from "./message-shell.module.css"
 
 export type MessageAuthor = "gleam" | "technician"
@@ -11,7 +13,13 @@ interface MessageShellProps {
   readonly status?: ReactNode
   readonly fresh?: boolean
   readonly anchor?: string | undefined
+  readonly speech?: string | undefined
   readonly children: ReactNode
+}
+
+function Speech({ text }: { readonly text: string }) {
+  const language = useSpeechLanguage()
+  return <SpeakButton text={text} lang={language} fallback={textLanguage(text)} />
 }
 
 function Clock({ time }: { readonly time: string }) {
@@ -29,19 +37,26 @@ export function MessageShell({
   status,
   fresh = true,
   anchor,
+  speech,
   children,
 }: MessageShellProps) {
   const { t } = useTranslation()
   const agent = author === "gleam"
+  const spoken = agent && speech !== undefined && speech.trim() !== ""
   const footer = agent ? (
-    status
+    <>
+      {status}
+      {spoken ? <Speech text={speech} /> : null}
+    </>
   ) : (
     <>
       {status}
       {time === undefined ? null : <Clock time={time} />}
     </>
   )
-  const hasFooter = agent ? status !== undefined : status !== undefined || time !== undefined
+  const hasFooter = agent
+    ? status !== undefined || spoken
+    : status !== undefined || time !== undefined
   return (
     <li
       className={styles.message}

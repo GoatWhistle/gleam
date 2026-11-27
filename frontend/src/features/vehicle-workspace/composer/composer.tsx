@@ -1,15 +1,10 @@
 import { type ReactNode, useRef, useState } from "react"
 import { type DictationEnd, useDictation } from "@/entities/speech"
-import { useStoredChoice } from "@/shared/hooks"
 import { dataPhrase, type MessageKey, useTranslation } from "@/shared/i18n"
 import { Swap } from "@/shared/motion"
 import { Button, Chip, Icon, ScrollArea } from "@/shared/ui"
 import type { ChatActions } from "../use-chat-actions"
-import {
-  DICTATION_CODE,
-  DICTATION_LANGUAGES,
-  DICTATION_STORAGE_KEY,
-} from "../voice-input/dictation-languages"
+import { DICTATION_CODE, type DictationLanguage } from "../voice-input/dictation-languages"
 import { StopButton, VoiceError, VoiceTools } from "../voice-input/voice-input"
 import styles from "./composer.module.css"
 
@@ -33,18 +28,22 @@ interface ComposerProps {
   readonly actions: ChatActions
   readonly quick: boolean
   readonly starters?: ReactNode
+  readonly language: DictationLanguage
+  readonly onLanguage: (language: DictationLanguage) => void
 }
 
-export function Composer({ sessionId, actions, quick, starters }: ComposerProps) {
+export function Composer({
+  sessionId,
+  actions,
+  quick,
+  starters,
+  language,
+  onLanguage,
+}: ComposerProps) {
   const { t } = useTranslation()
   const [text, setText] = useState("")
   const field = useRef<HTMLTextAreaElement>(null)
   const draft = useRef("")
-  const [language, setLanguage] = useStoredChoice(
-    DICTATION_STORAGE_KEY,
-    DICTATION_LANGUAGES,
-    "ru-RU",
-  )
   const sending = actions.progress.question?.status === "pending"
   function dictated(heard: string, end: DictationEnd) {
     const question = withDictation(draft.current, heard)
@@ -120,7 +119,7 @@ export function Composer({ sessionId, actions, quick, starters }: ComposerProps)
             voice={voice}
             disabled={sending}
             language={language}
-            onLanguage={setLanguage}
+            onLanguage={onLanguage}
             onStart={dictate}
           />
         </div>

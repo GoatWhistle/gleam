@@ -77,7 +77,12 @@ export function MessageItem(props: MessageItemProps) {
   if (message.answer !== null)
     return <AgentAnswer message={message} vehicle={vehicle} fresh={fresh} compact={compact} />
   return (
-    <MessageShell author={message.role} time={message.created_at} fresh={fresh}>
+    <MessageShell
+      author={message.role}
+      time={message.created_at}
+      fresh={fresh}
+      speech={message.text}
+    >
       <DataText as="p" className={styles.text}>
         {message.text}
       </DataText>

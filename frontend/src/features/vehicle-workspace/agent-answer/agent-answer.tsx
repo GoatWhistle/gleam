@@ -8,8 +8,8 @@ import {
   refusalText,
   type VehicleDetail,
 } from "@/entities/vehicle"
-import { dataPhrase, textLanguage, useTranslation } from "@/shared/i18n"
-import { Banner, ButtonLink, CopyButton, DataText, SpeakButton } from "@/shared/ui"
+import { dataPhrase, useTranslation } from "@/shared/i18n"
+import { Banner, ButtonLink, CopyButton, DataText } from "@/shared/ui"
 import { AnswerSections } from "../answer-sections/answer-sections"
 import { leadSentence, plainText } from "../answer-text/answer-lead"
 import { AnswerTrust } from "../answer-trust/answer-trust"
@@ -70,38 +70,32 @@ function figuresOf(citations: readonly Citation[]): SourceRef[] {
     .map((item) => ({ manual: item.manual, slug: item.slug, page: item.pdf_page, figure: true }))
 }
 
-function useSpoken(answer: Answer | null, citations: readonly Citation[]): string {
+function useSpoken(answer: Answer | null, citations: readonly Citation[], focus: boolean): string {
   return useMemo(() => {
     if (answer === null) return ""
+    const manuals = citations.map((item) => item.manual)
+    const page = dataPhrase("manual:pageWord")
+    if (focus) return plainText(answer.checks, manuals, page)
     const lead = answer.observations.trim() !== ""
-    const text = plainText(
-      lead ? answer.observations : answer.limitations,
-      citations.map((item) => item.manual),
-      dataPhrase("manual:pageWord"),
-    )
+    const text = plainText(lead ? answer.observations : answer.limitations, manuals, page)
     return lead ? leadSentence(text) : text
-  }, [answer, citations])
+  }, [answer, citations, focus])
 }
 
 export function AgentAnswer({ message, vehicle, fresh, compact = false }: AgentAnswerProps) {
   const { t } = useTranslation()
   const [source, setSource] = useState<SourceRef | null>(null)
-  const spoken = useSpoken(message.answer, message.citations)
   const answer = message.answer
+  const focus = !compact && answer !== null && answer.checks.trim() !== ""
+  const spoken = useSpoken(answer, message.citations, focus)
   if (answer === null) return null
-  const focus = !compact && answer.checks.trim() !== ""
   const ban = answer.unsupported_ban ? (
     <Banner tone="warning" icon="alert">
       {t("workspace:answer.ban")}
     </Banner>
   ) : null
   return (
-    <MessageShell
-      author="gleam"
-      time={message.created_at}
-      fresh={fresh}
-      status={<SpeakButton text={spoken} lang={textLanguage(spoken)} />}
-    >
+    <MessageShell author="gleam" time={message.created_at} fresh={fresh} speech={spoken}>
       <ToolTrace tools={message.tools} mode={message.mode} />
       {answer.no_instruction ? (
         <NoInstruction text={answer.limitations} engine={vehicle.engine_model} />

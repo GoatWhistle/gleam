@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { useSelectedCheck, type VehicleDetail, verdictMessage } from "@/entities/vehicle"
+import { useStoredChoice } from "@/shared/hooks"
 import { useTranslation } from "@/shared/i18n"
 import { Banner, Chip, ScrollArea } from "@/shared/ui"
 import { Composer } from "../composer/composer"
@@ -7,6 +8,12 @@ import { Conversation, type ConversationInsert, type Reveal } from "../conversat
 import { CHART_ANCHOR, DeviationMessage } from "../deviation-message/deviation-message"
 import { useChatActions } from "../use-chat-actions"
 import { verdictAnchor } from "../verdict-message/verdict-message"
+import {
+  DICTATION_CODE,
+  DICTATION_LANGUAGES,
+  DICTATION_STORAGE_KEY,
+} from "../voice-input/dictation-languages"
+import { SpeechLanguageContext } from "../voice-input/speech-language"
 import styles from "./chat-panel.module.css"
 
 interface ChatPanelProps {
@@ -22,6 +29,11 @@ export function ChatPanel({ vehicle, history }: ChatPanelProps) {
   const verdict = verdictMessage(vehicle.messages, session)
   const diagnosing = actions.progress.diagnosis?.status === "pending"
   const [reveal, setReveal] = useState<Reveal>()
+  const [language, setLanguage] = useStoredChoice(
+    DICTATION_STORAGE_KEY,
+    DICTATION_LANGUAGES,
+    "ru-RU",
+  )
   const show = (target: string) => setReveal((last) => ({ target, key: (last?.key ?? 0) + 1 }))
   const request = () => {
     if (session === undefined || diagnosing) return
@@ -46,48 +58,52 @@ export function ChatPanel({ vehicle, history }: ChatPanelProps) {
     show(CHART_ANCHOR)
   }
   return (
-    <div className={styles.panel}>
-      {selected === undefined ? (
-        <Banner tone="info" icon="info">
-          {t("workspace:picker.none")}
-        </Banner>
-      ) : null}
-      <ScrollArea className={styles.feed}>
-        <Conversation
-          vehicle={vehicle}
-          actions={actions}
-          insert={insert}
-          checkedAt={selected?.checked_at}
-          reveal={reveal}
-        />
-      </ScrollArea>
-      <div className={styles.dock}>
-        <Composer
-          sessionId={session ?? null}
-          actions={actions}
-          quick={verdict !== undefined}
-          starters={
-            canDiagnose || canChart ? (
-              <>
-                {canDiagnose ? (
-                  <li>
-                    <Chip icon="diagnosis" onClick={request}>
-                      {t("workspace:diagnose")}
-                    </Chip>
-                  </li>
-                ) : null}
-                {canChart ? (
-                  <li>
-                    <Chip icon="chart" onClick={showChart}>
-                      {t("workspace:deviation.show")}
-                    </Chip>
-                  </li>
-                ) : null}
-              </>
-            ) : undefined
-          }
-        />
+    <SpeechLanguageContext value={DICTATION_CODE[language]}>
+      <div className={styles.panel}>
+        {selected === undefined ? (
+          <Banner tone="info" icon="info">
+            {t("workspace:picker.none")}
+          </Banner>
+        ) : null}
+        <ScrollArea className={styles.feed}>
+          <Conversation
+            vehicle={vehicle}
+            actions={actions}
+            insert={insert}
+            checkedAt={selected?.checked_at}
+            reveal={reveal}
+          />
+        </ScrollArea>
+        <div className={styles.dock}>
+          <Composer
+            sessionId={session ?? null}
+            actions={actions}
+            quick={verdict !== undefined}
+            language={language}
+            onLanguage={setLanguage}
+            starters={
+              canDiagnose || canChart ? (
+                <>
+                  {canDiagnose ? (
+                    <li>
+                      <Chip icon="diagnosis" onClick={request}>
+                        {t("workspace:diagnose")}
+                      </Chip>
+                    </li>
+                  ) : null}
+                  {canChart ? (
+                    <li>
+                      <Chip icon="chart" onClick={showChart}>
+                        {t("workspace:deviation.show")}
+                      </Chip>
+                    </li>
+                  ) : null}
+                </>
+              ) : undefined
+            }
+          />
+        </div>
       </div>
-    </div>
+    </SpeechLanguageContext>
   )
 }

@@ -9,6 +9,7 @@ import {
 import { type MessageKey, useFormatters, useTranslation } from "@/shared/i18n"
 import { BarChart, type BarTone, Card, StatusBadge } from "@/shared/ui"
 import { MessageShell } from "../message-shell/message-shell"
+import { spokenText } from "../message-shell/spoken-text"
 import styles from "./deviation-message.module.css"
 
 const TREND_TEXT: Readonly<Record<Trend, MessageKey>> = {
@@ -35,30 +36,36 @@ interface DeviationMessageProps {
   readonly checks: readonly CheckSummary[]
 }
 
-function Change({ checks }: DeviationMessageProps) {
+function useChangeText(checks: readonly CheckSummary[]): string | null {
   const { t } = useTranslation()
   const format = useFormatters()
   const window = trendChecks(checks)
   const first = window[0]
   const last = window.at(-1)
   if (window.length < 2 || first === undefined || last === undefined) return null
-  return (
-    <p className={styles.change}>
-      {t("workspace:deviation.change", {
-        day: format.day(first.checked_at),
-        from: format.percent(first.anomaly_score ?? 0),
-        to: format.percent(last.anomaly_score ?? 0),
-      })}
-    </p>
-  )
+  return t("workspace:deviation.change", {
+    day: format.day(first.checked_at),
+    from: format.percent(first.anomaly_score ?? 0),
+    to: format.percent(last.anomaly_score ?? 0),
+  })
+}
+
+function Change({ checks }: DeviationMessageProps) {
+  const text = useChangeText(checks)
+  return text === null ? null : <p className={styles.change}>{text}</p>
 }
 
 export function DeviationMessage({ checks }: DeviationMessageProps) {
   const { t } = useTranslation()
   const format = useFormatters()
   const trend = scoreTrend(checks)
+  const change = useChangeText(checks)
   return (
-    <MessageShell author="gleam" anchor={CHART_ANCHOR}>
+    <MessageShell
+      author="gleam"
+      anchor={CHART_ANCHOR}
+      speech={spokenText([t("workspace:deviation.title"), t(TREND_TEXT[trend]), change])}
+    >
       <Card
         as="article"
         className={styles.card}
