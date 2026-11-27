@@ -3,17 +3,14 @@ import {
   type Diagnosis,
   FaultCode,
   OUTCOME_ADVICE,
-  OUTCOME_ICON,
   OUTCOME_KIND,
-  OUTCOME_LABEL,
-  OUTCOME_TONE,
   RECHECK_CONFIDENCE,
   verdictAction,
   WARNING_ICON,
   WARNING_TEXT,
 } from "@/entities/vehicle"
 import { useFormatters, useTranslation } from "@/shared/i18n"
-import { Banner, DataText, Icon, StatusBadge } from "@/shared/ui"
+import { Banner, Icon } from "@/shared/ui"
 import { MessageShell } from "../message-shell/message-shell"
 import { spokenText } from "../message-shell/spoken-text"
 import { VerdictBasis } from "../verdict-basis/verdict-basis"
@@ -47,7 +44,7 @@ export function VerdictMessage({ diagnosis, time, fresh, actions }: VerdictMessa
   const finding = kind === "finding" && unit !== null
   const speech = spokenText([
     t(action.label),
-    finding ? `${t(OUTCOME_LABEL[outcome])}: ${unit}` : t(OUTCOME_LABEL[outcome]),
+    finding ? `${t("vehicle:engine.fault")}: ${unit}` : null,
     showsAdvice(diagnosis) ? t(OUTCOME_ADVICE[outcome]) : null,
     diagnosis.heard.trim() === "" ? null : `${t("workspace:verdict.heard")}: ${diagnosis.heard}`,
   ])
@@ -67,12 +64,6 @@ export function VerdictMessage({ diagnosis, time, fresh, actions }: VerdictMessa
           <Icon name={action.icon} />
           <span>{t(action.label)}</span>
         </p>
-        <p className={styles.subject}>
-          <StatusBadge tone={OUTCOME_TONE[outcome]} icon={OUTCOME_ICON[outcome]}>
-            {t(OUTCOME_LABEL[outcome])}
-          </StatusBadge>
-          {finding ? <DataText tagged={false}>{unit}</DataText> : null}
-        </p>
         {showsAdvice(diagnosis) ? <p>{t(OUTCOME_ADVICE[outcome])}</p> : null}
         {kind === "model_error" ? (
           <p className={styles.reported}>
@@ -80,7 +71,7 @@ export function VerdictMessage({ diagnosis, time, fresh, actions }: VerdictMessa
             <FaultCode code={diagnosis.anomaly_type} title={diagnosis.anomaly_title} />
           </p>
         ) : null}
-        <VerdictFacts diagnosis={diagnosis} />
+        <VerdictFacts diagnosis={diagnosis} unit={finding ? unit : null} />
         {warnings.length > 0 ? (
           <Banner tone="warning" icon="alert" title={t("workspace:verdict.warnings")}>
             <ul className={styles.warnings}>

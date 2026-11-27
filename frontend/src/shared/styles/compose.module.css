@@ -145,13 +145,6 @@
   padding: 0;
 }
 
-.leadText {
-  font-size: var(--font-size-body-lg);
-  font-weight: var(--weight-medium);
-  line-height: var(--line-height-body-lg);
-  text-wrap: pretty;
-}
-
 .overlaySurface {
   border: var(--hairline) solid var(--border-strong);
   background-color: var(--surface-overlay);
@@ -180,4 +173,11 @@
   z-index: var(--layer-popover);
   border-radius: var(--radius-lg);
   overscroll-behavior: contain;
+}
+
+.messageLabel {
+  color: var(--text-primary);
+  font-size: var(--font-size-body);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-height-body);
 }

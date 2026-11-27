@@ -1,26 +1,19 @@
 .card {
   display: grid;
-  gap: var(--space-12);
+  gap: var(--space-16);
   min-inline-size: 0;
-  padding: var(--space-16) var(--space-20) var(--space-12);
-  border: var(--hairline) solid var(--border-subtle);
-  border-radius: var(--radius-xl);
-  background-color: var(--surface-raised);
-  box-shadow: var(--shadow-raised);
 }
 
 .check {
-  composes: secondaryText from "../../../shared/styles/compose.module.css";
+  color: var(--text-secondary);
   font-variant-numeric: var(--font-numeric);
 }
 
 .action {
-  composes: subheadingText from "../../../shared/styles/compose.module.css";
+  composes: messageLabel from "../../../shared/styles/compose.module.css";
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  color: var(--text-primary);
-  font-weight: var(--weight-semibold);
 }
 
 .action[data-tone="danger"] {
@@ -33,13 +26,6 @@
 
 .action[data-tone="success"] {
   color: var(--text-success);
-}
-
-.subject {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-8) var(--space-12);
 }
 
 .reported {

@@ -26,10 +26,7 @@
 }
 
 .label {
-  color: var(--text-primary);
-  font-size: var(--font-size-body);
-  font-weight: var(--weight-semibold);
-  line-height: var(--line-height-body);
+  composes: messageLabel from "../../../shared/styles/compose.module.css";
 }
 
 .section[data-kind="hypotheses"] .label {
@@ -57,5 +54,5 @@
 }
 
 .lead {
-  composes: leadText from "../../../shared/styles/compose.module.css";
+  min-inline-size: 0;
 }

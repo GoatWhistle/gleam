@@ -2,6 +2,10 @@
   min-inline-size: 0;
 }
 
+.heading {
+  composes: messageLabel from "../../../shared/styles/compose.module.css";
+}
+
 .summary {
   display: flex;
   flex-wrap: wrap;
@@ -10,7 +14,6 @@
 }
 
 .change {
-  composes: secondaryText from "../../../shared/styles/compose.module.css";
   font-variant-numeric: var(--font-numeric);
 }
 

@@ -32,7 +32,12 @@ function Confidence({ value }: { readonly value: number }) {
   )
 }
 
-export function VerdictFacts({ diagnosis }: { readonly diagnosis: Diagnosis }) {
+interface VerdictFactsProps {
+  readonly diagnosis: Diagnosis
+  readonly unit?: string | null
+}
+
+export function VerdictFacts({ diagnosis, unit = null }: VerdictFactsProps) {
   const { t } = useTranslation()
   if (OUTCOME_KIND[diagnosis.verdict.outcome] === "no_data") return null
   const heard = diagnosis.heard.trim()
@@ -42,6 +47,14 @@ export function VerdictFacts({ diagnosis }: { readonly diagnosis: Diagnosis }) {
   })
   return (
     <div className={styles.facts}>
+      {unit === null ? null : (
+        <div className={styles.fact}>
+          <p className={styles.term}>{t("vehicle:engine.fault")}</p>
+          <DataText as="p" tagged={false}>
+            {unit}
+          </DataText>
+        </div>
+      )}
       {heard === "" ? null : (
         <div className={styles.fact}>
           <p className={styles.term}>{t("workspace:verdict.heard")}</p>

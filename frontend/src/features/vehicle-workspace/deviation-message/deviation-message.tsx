@@ -68,12 +68,13 @@ export function DeviationMessage({ checks }: DeviationMessageProps) {
     >
       <Card
         as="article"
+        variant="plain"
         className={styles.card}
-        title={t("workspace:deviation.title")}
-        description={t("workspace:deviation.lead")}
+        title={<span className={styles.heading}>{t("workspace:deviation.title")}</span>}
       >
+        <p>{t("workspace:deviation.lead")}</p>
         <div className={styles.summary}>
-          <StatusBadge tone={TREND_TONE[trend]} icon={TREND_ICON[trend]} size="large">
+          <StatusBadge tone={TREND_TONE[trend]} icon={TREND_ICON[trend]}>
             {t(TREND_TEXT[trend])}
           </StatusBadge>
           <Change checks={checks} />
