@@ -48,6 +48,7 @@ class DiagnosisOut(CheckSummary):
     status: Status
     signal_quality: Quality
     description: str
+    instruction_in_data: bool
     model_version: str
     verdict: Verdict
 
@@ -75,6 +76,7 @@ class Answer(BaseModel):
     limitations: str
     unsupported_numbers: list[str]
     unsupported_ban: bool
+    verified_numbers: int
     conflicts: str = ""
 
 

@@ -8,6 +8,7 @@ from app.controller.vehicles.schemas import (
     VehicleDetail,
     VehicleSummary,
 )
+from app.domain.data_instructions import instruction_in_data
 from app.domain.fault_terms import applies_to_fuel
 from app.usecase.dto import (
     CheckView,
@@ -33,6 +34,7 @@ def message_out(message: MessageRecord, checked_at: datetime | None = None) -> M
             "confidence": record.confidence,
             "signal_quality": record.signal_quality,
             "description": record.description,
+            "instruction_in_data": instruction_in_data(record.description),
             "model_version": record.model_version,
             "verdict": {
                 "outcome": message.verdict.outcome,
@@ -61,6 +63,7 @@ def message_out(message: MessageRecord, checked_at: datetime | None = None) -> M
                 "limitations": message.answer.limitations,
                 "unsupported_numbers": list(message.answer.unsupported_numbers),
                 "unsupported_ban": message.answer.unsupported_ban,
+                "verified_numbers": message.answer.verified_numbers,
                 "conflicts": message.answer.conflicts,
             },
             "citations": [

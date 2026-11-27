@@ -17,7 +17,9 @@ from app.adapter.llm.deepseek import DeepSeekModel
 from app.adapter.llm.ollama import OllamaChatModel
 from app.adapter.log.stdlib import StdlibLogger
 from app.adapter.maintenance.neurodvs_http import NeurodvsMaintenance
+from app.adapter.pdf.pdfium import PdfiumPages
 from app.controller.errors import ErrorHandlers
+from app.controller.manuals.router import ManualUseCases
 from app.controller.router import api_router_v1
 from app.controller.vehicles.router import VehicleUseCases
 from app.repository.files import ManualLibraryFile
@@ -35,8 +37,9 @@ from app.usecase.interface import (
     LanguageModel,
     Logger,
     MaintenanceSystem,
+    ManualPdf,
 )
-from app.usecase.manual_pages import GetManualPage
+from app.usecase.manual_pages import GetManualPage, GetPageImage, LocateQuote
 from app.usecase.manuals import SearchManual
 from app.usecase.tickets import DraftTicket, SubmitTicket
 
@@ -50,9 +53,11 @@ class Providers:
     diagnostics: DiagnosticsService
     embeddings: Embeddings
     maintenance: MaintenanceSystem
+    pdf: ManualPdf
 
     async def aclose(self) -> None:
         await self.decision.aclose()
+        await self.pdf.aclose()
         await self.diagnostics.aclose()
         await self.embeddings.aclose()
         await self.maintenance.aclose()
@@ -122,6 +127,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     diagnostics = NeurodvsDiagnostics(config.mock_ml_url, config.mock_ml_timeout_s)
     embeddings = OllamaEmbeddings(config.ollama_url, config.embedding_model)
     maintenance = NeurodvsMaintenance(config.mock_toir_url)
+    library = ManualLibraryFile(Path(config.manuals_dir))
+    pdf = PdfiumPages(Path(config.manuals_dir), config.page_image_cache)
 
     def uow() -> PostgresUnitOfWork:
         return PostgresUnitOfWork(pool)
@@ -137,6 +144,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             diagnostics=diagnostics,
             embeddings=embeddings,
             maintenance=maintenance,
+            pdf=pdf,
         )
         app.state.providers = providers
         try:
@@ -158,7 +166,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         draft_ticket=drafts,
         submit_ticket=SubmitTicket(uow, maintenance, _now, _new_id),
     )
-    app.state.manual_pages = GetManualPage(ManualLibraryFile(Path(config.manuals_dir)))
+    app.state.manuals = ManualUseCases(
+        get_page=GetManualPage(library),
+        get_image=GetPageImage(library, pdf),
+        locate_quote=LocateQuote(library, pdf),
+    )
     ErrorHandlers(logger).register(app)
     app.include_router(api_router_v1)
     return app

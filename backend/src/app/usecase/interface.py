@@ -5,6 +5,7 @@ from app.domain.decision import Decision, DecisionRequest
 from app.domain.diagnosis import Diagnosis
 from app.domain.inference import Completion, StructuredRequest, Vector
 from app.domain.manual import SearchMode
+from app.domain.page_marks import PageLayout
 from app.usecase.dto import (
     CheckRecord,
     CheckView,
@@ -146,6 +147,14 @@ class ManualLibrary(Protocol):
     async def manuals(self) -> list[ManualSource]: ...
 
     async def pages(self, slug: str) -> list[ManualSourcePage]: ...
+
+
+class ManualPdf(Protocol):
+    async def image(self, source: ManualSource, pdf_page: int) -> bytes: ...
+
+    async def layout(self, source: ManualSource, pdf_page: int) -> PageLayout: ...
+
+    async def aclose(self) -> None: ...
 
 
 class MaintenanceSystem(Protocol):

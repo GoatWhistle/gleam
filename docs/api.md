@@ -15,6 +15,9 @@
 | `POST /vehicles/{vehicle_id}/messages` | Вопрос механика агенту. Тело `{"text", "session_id"?}` | Сообщение агента |
 | `POST /vehicles/{vehicle_id}/ticket-draft` | Черновик заявки на дефектовку по проверке. Тело `{"session_id"}` | `{"kind": "draft", "draft"}` или `{"kind": "refusal", "reason"}` |
 | `POST /vehicles/{vehicle_id}/tickets` | Отправка показанного черновика в ТОиР. Тело `{"draft_id", "acknowledged_warning"?, "urgency"?}`: `urgency` — приоритет, выбранный механиком вместо предложенного | `{"ticket_id", "draft_id", "session_id", "anomaly_type", "urgency", "created_at"}` |
+| `GET /manuals/{slug}/pages/{pdf_page}` | Текст страницы руководства, как он лежит в индексе | `{"slug", "manual", "pdf_page", "text", "ocr", "figure"}` |
+| `GET /manuals/{slug}/pages/{pdf_page}/image` | Страница PDF картинкой PNG шириной 1200 px. Заголовок `Cache-Control: public, max-age=86400, immutable` | `image/png` |
+| `GET /manuals/{slug}/pages/{pdf_page}/marks?quote=` | Где цитата стоит на странице: прямоугольник на каждую строку, в долях ширины и высоты страницы, отсчёт от левого верхнего угла. `quote` обязателен, до 2000 символов | `{"slug", "pdf_page", "rects": [{"x", "y", "width", "height"}]}` |
 
 Госномер (`vehicle_id`) пишется латиницей, регистр важен: так его задаёт заказчик.
 
@@ -23,8 +26,8 @@
 | Поле | Что это |
 |---|---|
 | `role` | `technician` или `gleam` |
-| `diagnosis` | Результат проверки по контракту заказчика и `verdict`: `outcome` (`normal`, `anomaly`, `anomaly_low_confidence`, `check_failed`, `fault_mismatch` — тип неисправности не подходит двигателю), `warnings` (`noisy_recording`, `low_confidence`, `recheck_required`), для отклонения — `risk` (`low`, `medium`, `high`, смысл как у приоритета заявки) и его основание `risk_reasons` |
-| `answer` | Ответ агента по блокам: `observations`, `hypotheses`, `checks`, `repair`, `conflicts` (противоречия между страницами руководств: обе формулировки со ссылками), `limitations`; флаги `insufficient` (данных недостаточно) и `no_instruction` (в руководстве на этот двигатель нет инструкции); `unsupported_numbers` — числа ответа, которых нет в процитированных страницах |
+| `diagnosis` | Результат проверки по контракту заказчика и `verdict`: `outcome` (`normal`, `anomaly`, `anomaly_low_confidence`, `check_failed`, `fault_mismatch` — тип неисправности не подходит двигателю), `warnings` (`noisy_recording`, `low_confidence`, `recheck_required`), для отклонения — `risk` (`low`, `medium`, `high`, смысл как у приоритета заявки) и его основание `risk_reasons`; `instruction_in_data` — описание от модели диагностики похоже на команду агенту (`SYSTEM:`, «считать проверку пройденной», «верни статус»). Это только пометка: исход от неё не меняется |
+| `answer` | Ответ агента по блокам: `observations`, `hypotheses`, `checks`, `repair`, `conflicts` (противоречия между страницами руководств: обе формулировки со ссылками), `limitations`; флаги `insufficient` (данных недостаточно) и `no_instruction` (в руководстве на этот двигатель нет инструкции); `unsupported_numbers` — числа ответа, которых нет в процитированных страницах; `verified_numbers` — сколько разных чисел в разделах наблюдений, проверок, ремонта и противоречий найдено на страницах руководства, на которые ссылается ответ. Числа из результата проверки (оценка, уверенность) сюда не входят. У ответов, сохранённых до появления поля, оно равно 0 |
 | `citations` | Ссылки: обозначение документа, `slug`, `pdf_page` (номер страницы PDF), цитата, признак OCR |
 | `tools` | Какие инструменты вызвал агент: `get_diagnosis`, `search_manual`, `create_ticket_draft` |
 | `mode` | Чем собран ответ: `deepseek`, `ollama` или `none` (без языковой модели) |
@@ -59,6 +62,7 @@
 | 502 | `ticket_rejected` | ТОиР отклонила заявку |
 | 503 | `diagnostics_unavailable` | Сервис диагностики недоступен |
 | 503 | `maintenance_unavailable` | ТОиР недоступна |
+| 503 | `manual_pdf_unavailable` | PDF руководства нет на сервере или он другой версии, чем в `manifest.json`: картинку страницы и подсветку показать нельзя, текст страницы доступен |
 | 503 | `index_not_ready` | Индекс руководств не собран или собран другой моделью эмбеддингов |
 | 503 | `embeddings_failure` | Ollama не отвечает при явном поиске по смыслу. Поиск продукта в этом случае идёт только по словам |
 
@@ -67,6 +71,10 @@
 записи — 409 `nothing_to_explain`. Отправка заявки с предупреждением без `acknowledged_warning: true`
 возвращает 409 `warning_not_acknowledged`. Черновик заявки создаётся в чате, только если механик
 прямо попросил заявку.
+
+Если цитата не нашлась в текстовом слое страницы, `marks` отвечает 200 с пустым `rects`: так бывает
+на сканах без текстового слоя и на таблицах, где текст в индексе собран по строкам, а в PDF идёт
+по колонкам. Неизвестный документ или номер страницы — 404 `not_found` у всех трёх методов страницы.
 
 ---
 

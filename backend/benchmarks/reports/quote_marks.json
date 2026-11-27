@@ -1,0 +1,40 @@
+{
+ "measured_at": "2026-11-27T00:28:53+00:00",
+ "method": "first QUOTE_CHARS characters of every indexed passage, as in citations",
+ "quotes": 3175,
+ "counts": {
+  "located": 2921,
+  "text_layer_miss": 241,
+  "no_text_layer": 13
+ },
+ "by_manual": {
+  "yamz-236m2-re": {
+   "located": 374,
+   "text_layer_miss": 25
+  },
+  "yamz-236m2-rk": {
+   "text_layer_miss": 77,
+   "located": 338,
+   "no_text_layer": 11
+  },
+  "yamz-536-re": {
+   "no_text_layer": 1,
+   "located": 509,
+   "text_layer_miss": 65
+  },
+  "yamz-536-rk": {
+   "no_text_layer": 1,
+   "located": 781,
+   "text_layer_miss": 44
+  },
+  "zmz-5234-rk": {
+   "located": 411,
+   "text_layer_miss": 10
+  },
+  "zmz-40904-40905-rk": {
+   "located": 508,
+   "text_layer_miss": 20
+  }
+ },
+ "seconds": 62.6
+}

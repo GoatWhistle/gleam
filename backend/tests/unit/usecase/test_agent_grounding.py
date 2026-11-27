@@ -79,3 +79,42 @@ def test_refusal_turns_fragment_markers_into_pages() -> None:
     assert "[" not in result.limitations
     assert "(236.01.01 РК, с. 41; 236.01.01 РК, с. 41)" in result.limitations
     assert cited == []
+
+
+def test_numbers_found_on_the_cited_pages_are_counted_once() -> None:
+    raw = {**RAW, "checks": "Проверить момент 421 Н*м [1].", "citations": [1]}
+
+    result, _ = grounded_answer(raw, [PAGE], "")
+
+    assert result.verified_numbers == 2
+
+
+def test_numbers_from_the_check_data_or_removed_are_not_counted_as_verified() -> None:
+    raw = {
+        **RAW,
+        "observations": "Оценка отклонения 0,93 [1].",
+        "checks": "Зазор 0,45 мм [1].",
+        "repair": "Затянуть болты моментом 421-461 Н*м [1].",
+    }
+
+    result, _ = grounded_answer(raw, [PAGE], "оценка отклонения 0,93")
+
+    assert result.observations.startswith("Оценка отклонения 0,93")
+    assert result.unsupported_numbers == ("0,45",)
+    assert result.verified_numbers == 2
+
+
+def test_number_found_on_another_found_page_is_verified() -> None:
+    other = replace(PAGE, pdf_page=43, text="Зазор между коромыслом и клапаном 0,25-0,30 мм")
+    raw = {**RAW, "checks": "Зазор 0,25-0,30 мм [1].", "repair": "", "citations": [1]}
+
+    result, cited = grounded_answer(raw, [PAGE, other], "")
+
+    assert result.verified_numbers == 2
+    assert other in cited
+
+
+def test_insufficient_answer_has_no_verified_numbers() -> None:
+    result, _ = grounded_answer({**RAW, "insufficient": True}, [PAGE], "")
+
+    assert result.verified_numbers == 0

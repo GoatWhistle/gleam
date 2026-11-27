@@ -1,28 +1,34 @@
+from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Request
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, Path, Query, Request, Response
 
 from app.controller.errors import ErrorResponse
-from app.usecase.manual_pages import GetManualPage
+from app.controller.manuals.schemas import ManualPage, QuoteMarks, QuoteRect
+from app.usecase.manual_pages import GetManualPage, GetPageImage, LocateQuote
 
 router = APIRouter(tags=["manuals"])
+MAX_QUOTE = 2000
+IMAGE_CACHE = "public, max-age=86400, immutable"
+PNG = "image/png"
+PageNumber = Annotated[int, Path(ge=1)]
 
 
-class ManualPage(BaseModel):
-    slug: str
-    manual: str
-    pdf_page: int
-    text: str
-    ocr: bool
-    figure: bool
+@dataclass(frozen=True, slots=True)
+class ManualUseCases:
+    get_page: GetManualPage
+    get_image: GetPageImage
+    locate_quote: LocateQuote
 
 
-def manual_pages(request: Request) -> GetManualPage:
-    use_case = request.app.state.manual_pages
-    if not isinstance(use_case, GetManualPage):
-        raise TypeError("Manual page use case is not configured")
-    return use_case
+def manual_use_cases(request: Request) -> ManualUseCases:
+    use_cases = request.app.state.manuals
+    if not isinstance(use_cases, ManualUseCases):
+        raise TypeError("Manual use cases are not configured")
+    return use_cases
+
+
+UseCases = Annotated[ManualUseCases, Depends(manual_use_cases)]
 
 
 @router.get(
@@ -30,12 +36,8 @@ def manual_pages(request: Request) -> GetManualPage:
     response_model=ManualPage,
     responses={404: {"model": ErrorResponse}},
 )
-async def get_manual_page(
-    slug: str,
-    pdf_page: Annotated[int, Path(ge=1)],
-    use_case: Annotated[GetManualPage, Depends(manual_pages)],
-) -> ManualPage:
-    page = await use_case(slug, pdf_page)
+async def get_manual_page(slug: str, pdf_page: PageNumber, use_cases: UseCases) -> ManualPage:
+    page = await use_cases.get_page(slug, pdf_page)
     return ManualPage(
         slug=page.slug,
         manual=page.manual,
@@ -43,4 +45,40 @@ async def get_manual_page(
         text=page.text,
         ocr=page.ocr,
         figure=page.figure,
+    )
+
+
+@router.get(
+    "/manuals/{slug}/pages/{pdf_page}/image",
+    response_class=Response,
+    responses={
+        200: {
+            "content": {PNG: {"schema": {"type": "string", "format": "binary"}}},
+            "description": "The PDF page rendered about 1200 px wide",
+        },
+        404: {"model": ErrorResponse},
+        503: {"model": ErrorResponse},
+    },
+)
+async def get_page_image(slug: str, pdf_page: PageNumber, use_cases: UseCases) -> Response:
+    png = await use_cases.get_image(slug, pdf_page)
+    return Response(content=png, media_type=PNG, headers={"Cache-Control": IMAGE_CACHE})
+
+
+@router.get(
+    "/manuals/{slug}/pages/{pdf_page}/marks",
+    response_model=QuoteMarks,
+    responses={404: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
+)
+async def get_quote_marks(
+    slug: str,
+    pdf_page: PageNumber,
+    quote: Annotated[str, Query(min_length=1, max_length=MAX_QUOTE)],
+    use_cases: UseCases,
+) -> QuoteMarks:
+    marks = await use_cases.locate_quote(slug, pdf_page, quote)
+    return QuoteMarks(
+        slug=marks.slug,
+        pdf_page=marks.pdf_page,
+        rects=[QuoteRect(x=r.x, y=r.y, width=r.width, height=r.height) for r in marks.rects],
     )

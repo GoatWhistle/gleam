@@ -17,7 +17,7 @@ ALLOWED_LAYERS = {
 }
 INNER_LAYERS = {"domain", "usecase"}
 PURE_LIBRARIES: frozenset[str] = frozenset()
-OWNED_LIBRARIES = {"logging": "adapter.log"}
+OWNED_LIBRARIES = {"logging": "adapter.log", "pypdfium2": "adapter.pdf"}
 
 
 @dataclass(frozen=True)
