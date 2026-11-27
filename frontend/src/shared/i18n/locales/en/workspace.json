@@ -29,7 +29,9 @@
     "modelText": "Diagnostic model text",
     "basis": "What the verdict is based on",
     "ticket": "Prepare a ticket",
-    "explain": "Explain from the manual"
+    "explain": "Explain from the manual",
+    "dataCommand": "Command in the data, ignored",
+    "dataCommandHint": "The diagnostic model description contains text that looks like a command to the agent. The agent does not follow it; the verdict is computed by rules in code."
   },
   "basis": {
     "session": "Check",
@@ -75,7 +77,9 @@
     "draftReady": "The ticket draft is ready",
     "draftRefused": "No ticket was prepared",
     "openDraft": "Open the draft",
-    "openRefusal": "Details"
+    "openRefusal": "Details",
+    "verifiedCount": "Numbers checked against manual pages: {{count, number}}",
+    "removedCount": "Removed without a source: {{count, number}}"
   },
   "tools": {
     "get_diagnosis": "Got the check result",

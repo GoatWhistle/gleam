@@ -1,0 +1,21 @@
+.trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-16);
+}
+
+.line {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-variant-numeric: var(--font-numeric);
+}
+
+.checked {
+  color: var(--text-success);
+}
+
+.sample {
+  composes: unverifiedMark from "../../../shared/styles/compose.module.css";
+}

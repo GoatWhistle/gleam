@@ -1,6 +1,6 @@
 import { type Diagnosis, OUTCOME_KIND, QUALITY_LABEL, RECHECK_CONFIDENCE } from "@/entities/vehicle"
 import { useFormatters, useTranslation } from "@/shared/i18n"
-import { DataText, Disclosure, NoValue } from "@/shared/ui"
+import { DataText, Disclosure, NoValue, StatusBadge } from "@/shared/ui"
 import styles from "./verdict-basis.module.css"
 
 interface VerdictBasisProps {
@@ -19,7 +19,17 @@ export function VerdictBasis({ diagnosis }: VerdictBasisProps) {
           <blockquote>
             <DataText as="p">{diagnosis.description}</DataText>
           </blockquote>
-          <figcaption className={styles.caption}>{t("workspace:verdict.modelText")}</figcaption>
+          <figcaption className={styles.caption}>
+            {t("workspace:verdict.modelText")}
+            {diagnosis.instruction_in_data ? (
+              <span title={t("workspace:verdict.dataCommandHint")}>
+                <StatusBadge tone="warning" icon="alert">
+                  {t("workspace:verdict.dataCommand")}
+                </StatusBadge>
+                <span className="visually-hidden">{t("workspace:verdict.dataCommandHint")}</span>
+              </span>
+            ) : null}
+          </figcaption>
         </figure>
       )}
       <Disclosure summary={t("workspace:verdict.basis")} icon="info">

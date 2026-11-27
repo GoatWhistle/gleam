@@ -12,6 +12,7 @@ import { dataPhrase, textLanguage, useTranslation } from "@/shared/i18n"
 import { Banner, ButtonLink, CopyButton, DataText, SpeakButton } from "@/shared/ui"
 import { AnswerSections } from "../answer-sections/answer-sections"
 import { leadSentence, plainText } from "../answer-text/spoken-text"
+import { AnswerTrust } from "../answer-trust/answer-trust"
 import { MessageShell } from "../message-shell/message-shell"
 import { ToolTrace } from "../tool-trace/tool-trace"
 import styles from "./agent-answer.module.css"
@@ -99,12 +100,7 @@ export function AgentAnswer({ message, vehicle, fresh }: AgentAnswerProps) {
             </Banner>
           ) : null}
           <AnswerSections answer={answer} citations={message.citations} onOpen={setSource} />
-          {answer.unsupported_numbers.length > 0 ? (
-            <p className={styles.legend}>
-              <mark className={styles.sample}>{answer.unsupported_numbers[0]}</mark>
-              {t("workspace:answer.unverified")}
-            </p>
-          ) : null}
+          <AnswerTrust answer={answer} />
         </>
       )}
       <TicketNote message={message} vehicle={vehicle} />
