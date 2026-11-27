@@ -17,6 +17,7 @@ DEEPSEEK_MODEL = "deepseek-flash"
 OLLAMA_CHAT_MODEL = "qwen2.5:7b-instruct"
 VISION_MODEL = "qwen3.8-27b"
 RERANK_MODEL = "bge-reranker-v2-m3"
+SPEECH_MODEL = "openai/whisper-large-v3"
 
 
 class DecisionProvider(StrEnum):
@@ -87,6 +88,10 @@ class Settings:
     rerank_ca_file: str | None = None
     rerank_timeout_s: float = 10.0
     rerank_candidates: int = 30
+    speech_url: str | None = None
+    speech_model: str = SPEECH_MODEL
+    speech_api_key: str | None = None
+    speech_timeout_s: float = 20.0
     log_level: LogLevel = LogLevel.INFO
 
 
@@ -133,6 +138,10 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         rerank_ca_file=env.get("RERANK_CA_FILE") or None,
         rerank_timeout_s=_positive(env, "RERANK_TIMEOUT_S", 10.0),
         rerank_candidates=int(_positive(env, "RERANK_CANDIDATES", 30)),
+        speech_url=env.get("SPEECH_URL") or None,
+        speech_model=env.get("SPEECH_MODEL") or SPEECH_MODEL,
+        speech_api_key=env.get("SPEECH_API_KEY") or None,
+        speech_timeout_s=_positive(env, "SPEECH_TIMEOUT_S", 20.0),
         log_level=_choice(env, "LOG_LEVEL", LogLevel, LogLevel.INFO),
     )
 

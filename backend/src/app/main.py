@@ -18,8 +18,9 @@ from app.adapter.pdf.pdfium import PdfiumPages
 from app.controller.errors import ErrorHandlers
 from app.controller.manuals.router import ManualUseCases
 from app.controller.router import api_router_v1
+from app.controller.speech.router import SpeechUseCases
 from app.controller.vehicles.router import VehicleUseCases
-from app.providers import build_decision_model, build_embeddings, build_reranker
+from app.providers import build_decision_model, build_embeddings, build_reranker, build_speech
 from app.repository.files import ManualLibraryFile
 from app.repository.postgres.uow import PostgresUnitOfWork
 from app.settings import ConfigError, LanguageProvider, Settings, load_settings
@@ -38,9 +39,11 @@ from app.usecase.interface import (
     MaintenanceSystem,
     ManualPdf,
     Reranker,
+    SpeechRecognizer,
 )
 from app.usecase.manual_pages import GetManualPage, GetPageImage, LocateQuote
 from app.usecase.manuals import SearchManual
+from app.usecase.speech import TranscribeSpeech
 from app.usecase.tickets import DraftTicket, SubmitTicket
 
 
@@ -55,10 +58,13 @@ class Providers:
     maintenance: MaintenanceSystem
     pdf: ManualPdf
     reranker: Reranker | None = None
+    speech: SpeechRecognizer | None = None
 
     async def aclose(self) -> None:
         if self.reranker is not None:
             await self.reranker.aclose()
+        if self.speech is not None:
+            await self.speech.aclose()
         await self.decision.aclose()
         await self.pdf.aclose()
         await self.diagnostics.aclose()
@@ -121,6 +127,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     library = ManualLibraryFile(Path(config.manuals_dir))
     pdf = PdfiumPages(Path(config.manuals_dir), config.page_image_cache)
     reranker = build_reranker(config)
+    speech = build_speech(config)
 
     def uow() -> PostgresUnitOfWork:
         return PostgresUnitOfWork(pool)
@@ -138,6 +145,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             maintenance=maintenance,
             pdf=pdf,
             reranker=reranker,
+            speech=speech,
         )
         app.state.providers = providers
         try:
@@ -168,6 +176,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         get_image=GetPageImage(library, pdf),
         locate_quote=LocateQuote(library, pdf),
     )
+    app.state.speech = SpeechUseCases(transcribe=TranscribeSpeech(speech))
     ErrorHandlers(logger).register(app)
     app.include_router(api_router_v1)
     return app

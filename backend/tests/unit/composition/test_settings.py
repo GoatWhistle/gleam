@@ -50,3 +50,18 @@ def test_blank_values_fall_back_to_defaults() -> None:
 def test_invalid_value_names_the_variable(env: dict[str, str], message: str) -> None:
     with pytest.raises(ConfigError, match=message.replace("(", r"\(")):
         load_settings(env)
+
+
+def test_speech_provider_comes_from_environment() -> None:
+    settings = load_settings(
+        {
+            "SPEECH_URL": "https://stt.example/v1",
+            "SPEECH_API_KEY": "secret",
+            "SPEECH_MODEL": "whisper-1",
+            "SPEECH_TIMEOUT_S": "7",
+        }
+    )
+
+    assert (settings.speech_url, settings.speech_api_key) == ("https://stt.example/v1", "secret")
+    assert (settings.speech_model, settings.speech_timeout_s) == ("whisper-1", 7.0)
+    assert Settings().speech_url is None

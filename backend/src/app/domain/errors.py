@@ -91,3 +91,18 @@ class CacheReadOnly(DomainError):
 class NothingToExplain(DomainError):
     code = "nothing_to_explain"
     message = "Only a received anomaly can be explained"
+
+
+class InvalidAudio(DomainError):
+    code = "invalid_audio"
+    message = "Audio must be a 16 kHz mono 16-bit PCM WAV with speech"
+
+
+class AudioTooLarge(InvalidAudio):
+    code = "audio_too_large"
+    message = "Audio is longer than the dictation limit"
+
+
+class SpeechUnavailable(ServiceUnavailable):
+    code = "speech_unavailable"
+    message = "Speech recognition unavailable"

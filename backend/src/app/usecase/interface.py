@@ -6,6 +6,7 @@ from app.domain.diagnosis import Diagnosis
 from app.domain.inference import Completion, StructuredRequest, Vector
 from app.domain.manual import SearchMode
 from app.domain.page_marks import PageLayout
+from app.domain.speech import DictationLanguage
 from app.usecase.dto import (
     CheckRecord,
     CheckView,
@@ -184,5 +185,11 @@ class FigureCache(Protocol):
 
 class Reranker(Protocol):
     async def rerank(self, query: str, texts: Sequence[str]) -> list[float]: ...
+
+    async def aclose(self) -> None: ...
+
+
+class SpeechRecognizer(Protocol):
+    async def transcribe(self, wav: bytes, language: DictationLanguage) -> str: ...
 
     async def aclose(self) -> None: ...
