@@ -23,11 +23,7 @@ const LIST_ORIGIN: readonly (readonly [string, VehicleOrigin])[] = [
   ["/fleet", "fleet"],
 ]
 
-const VEHICLE_ROUTES = [
-  "/vehicles/:vehicleId",
-  "/vehicles/:vehicleId/checks",
-  "/vehicles/:vehicleId/order",
-]
+const VEHICLE_ROUTES = ["/vehicles/:vehicleId", "/vehicles/:vehicleId/order"]
 
 function matches(patterns: readonly string[], pathname: string): boolean {
   return patterns.some((pattern) => matchPath(pattern, pathname) !== null)

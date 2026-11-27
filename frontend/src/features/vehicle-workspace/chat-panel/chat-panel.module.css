@@ -6,8 +6,8 @@
   min-block-size: calc(
     100dvh -
     var(--header-height) -
-    2 *
     var(--space-80) -
+    var(--space-12) -
     var(--space-page-wide)
   );
   max-inline-size: var(--prose-measure);

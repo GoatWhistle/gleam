@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router"
+import { createBrowserRouter, redirect } from "react-router"
 import { lazyPage } from "./lazy-page"
 import { RootError } from "./root-error/root-error"
 import { RootLayout } from "./root-layout/root-layout"
@@ -17,7 +17,13 @@ export const router = createBrowserRouter([
         lazy: lazyPage(() => import("@/pages/vehicle/vehicle-page"), "VehiclePage"),
         children: [
           { index: true, element: null },
-          { path: "checks", element: null },
+          {
+            path: "checks",
+            loader: ({ request }) => {
+              const url = new URL(request.url)
+              return redirect(`${url.pathname.replace(/\/checks$/, "")}${url.search}`)
+            },
+          },
           { path: "order", element: null },
         ],
       },

@@ -7,13 +7,10 @@ import { ButtonLink, EmptyState, ErrorState, Skeleton } from "@/shared/ui"
 import { ChatPanel } from "./chat-panel/chat-panel"
 import { VehicleIdentity } from "./vehicle-identity/vehicle-identity"
 import styles from "./vehicle-workspace.module.css"
-import { type WorkspacePanel, WorkspaceTabs } from "./workspace-tabs/workspace-tabs"
 
 interface VehicleWorkspaceProps {
   readonly id: string
   readonly origin: VehicleOrigin
-  readonly panel: WorkspacePanel
-  readonly history: ReactNode
   readonly layer?: ReactNode
 }
 
@@ -33,7 +30,7 @@ function Missing({ origin }: { readonly origin: VehicleOrigin }) {
   )
 }
 
-export function VehicleWorkspace({ id, origin, panel, history, layer }: VehicleWorkspaceProps) {
+export function VehicleWorkspace({ id, origin, layer }: VehicleWorkspaceProps) {
   const { t } = useTranslation()
   const errorText = useErrorText()
   const query = useVehicle(id)
@@ -77,8 +74,7 @@ export function VehicleWorkspace({ id, origin, panel, history, layer }: VehicleW
             <VehicleIdentity vehicle={vehicle} />
           </aside>
           <div className={styles.main}>
-            <WorkspaceTabs vehicleId={vehicle.vehicle_id} active={panel} />
-            {panel === "chat" ? <ChatPanel vehicle={vehicle} /> : history}
+            <ChatPanel vehicle={vehicle} history={origin === "fleet"} />
           </div>
           {layer}
         </div>

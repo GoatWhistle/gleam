@@ -106,7 +106,7 @@ export function Fleet() {
             row={(vehicle) => (
               <VehicleRow
                 vehicle={vehicle}
-                to={`${vehicleHref(vehicle.vehicle_id)}/checks`}
+                to={vehicleHref(vehicle.vehicle_id)}
                 status={<FleetStatusBadge status={vehicle.fleet_status} />}
                 details={<FleetReasonList vehicle={vehicle} />}
               />

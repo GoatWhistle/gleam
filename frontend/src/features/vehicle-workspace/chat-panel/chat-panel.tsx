@@ -10,9 +10,10 @@ import styles from "./chat-panel.module.css"
 
 interface ChatPanelProps {
   readonly vehicle: VehicleDetail
+  readonly history: boolean
 }
 
-export function ChatPanel({ vehicle }: ChatPanelProps) {
+export function ChatPanel({ vehicle, history }: ChatPanelProps) {
   const { t } = useTranslation()
   const { selected } = useSelectedCheck(vehicle.checks)
   const actions = useChatActions(vehicle.vehicle_id)
@@ -22,13 +23,19 @@ export function ChatPanel({ vehicle }: ChatPanelProps) {
   const request = () => {
     if (session !== undefined) actions.requestDiagnosis(session)
   }
-  const [chart, setChart] = useState<{ readonly vehicle: string; readonly after: number }>()
+  const [chart, setChart] = useState<
+    { readonly vehicle: string; readonly after: number } | undefined
+  >(() =>
+    history && vehicle.checks.length > 0
+      ? { vehicle: vehicle.vehicle_id, after: vehicle.messages.length }
+      : undefined,
+  )
   const insert: ConversationInsert | undefined =
     chart?.vehicle === vehicle.vehicle_id
       ? { after: chart.after, node: <DeviationMessage checks={vehicle.checks} /> }
       : undefined
   const canDiagnose = verdict === undefined && session !== undefined && !diagnosing
-  const canChart = verdict === undefined && insert === undefined && vehicle.checks.length > 0
+  const canChart = insert === undefined && vehicle.checks.length > 0
   const showChart = () => setChart({ vehicle: vehicle.vehicle_id, after: vehicle.messages.length })
   return (
     <div className={styles.panel}>

@@ -1,7 +1,6 @@
 import { expect, type Page, test } from "@playwright/test"
 import common from "../src/shared/i18n/locales/en/common.json" with { type: "json" }
 import fleet from "../src/shared/i18n/locales/en/fleet.json" with { type: "json" }
-import history from "../src/shared/i18n/locales/en/history.json" with { type: "json" }
 import home from "../src/shared/i18n/locales/en/home.json" with { type: "json" }
 import vehicle from "../src/shared/i18n/locales/en/vehicle.json" with { type: "json" }
 import workspace from "../src/shared/i18n/locales/en/workspace.json" with { type: "json" }
@@ -39,7 +38,7 @@ test("the garage groups the fleet by status and finds a vehicle by a spoken plat
   await expect(page).toHaveURL(/\/vehicles\/A001MC178/)
 })
 
-test("the fleet mode shows quarantine first and opens the priority vehicle history", async ({
+test("the fleet mode shows quarantine first and opens the priority vehicle with its history", async ({
   page,
 }) => {
   await page.goto("/")
@@ -56,10 +55,10 @@ test("the fleet mode shows quarantine first and opens the priority vehicle histo
   await expect(list.getByRole("listitem")).toHaveCount(17)
   const first = list.getByRole("listitem").first().getByRole("link")
   const href = (await first.getAttribute("href")) ?? ""
-  expect(href).toMatch(/^\/vehicles\/[^/]+\/checks$/)
+  expect(href).toMatch(/^\/vehicles\/[^/]+$/)
   await first.click()
   await expect(page).toHaveURL(new RegExp(`${href}$`))
-  await expect(page.getByText(history.chart.title, { exact: true }).first()).toBeVisible()
+  await expect(page.getByText(workspace.deviation.title, { exact: true }).first()).toBeVisible()
   await expect(page.locator("#main header").first()).toContainText(vehicle.fleet.status.quarantine)
   await page.goBack()
   await expect(page).toHaveURL(/\/fleet$/)
@@ -96,15 +95,14 @@ test("a failed recording asks to record again and offers no ticket", async ({ pa
   await expect(verdict.getByRole("link", { name: workspace.verdict.ticket })).toHaveCount(0)
 })
 
-test("history shows the score chart, checks and tickets", async ({ page }) => {
-  await page.goto("/vehicles/O710HH78")
-  await page.getByRole("link", { name: workspace.tabs.checks }).click()
-  await expect(page).toHaveURL(/\/vehicles\/O710HH78\/checks/)
-  await expect(page.getByText(history.chart.title, { exact: true }).first()).toBeVisible()
-  await expect(page.locator("figure").getByText(history.chart.gap, { exact: true })).toBeVisible()
-  await expect(page.getByText(history.tickets.title)).toBeVisible()
-  await page.getByRole("link", { name: /S-0015/ }).click()
+test("the check history lives in the chat and the old history link opens the chat", async ({
+  page,
+}) => {
+  await page.goto("/vehicles/O710HH78/checks?check=S-0015")
   await expect(page).toHaveURL(/\/vehicles\/O710HH78\?check=S-0015$/)
+  await expect(page.locator(`a[href$="/checks"]`)).toHaveCount(0)
+  await page.getByRole("button", { name: workspace.deviation.show }).click()
+  await expect(page.getByText(workspace.deviation.title, { exact: true }).first()).toBeVisible()
 })
 
 test("an unknown vehicle shows the missing state with a way back", async ({ page }) => {

@@ -1,26 +1,8 @@
 {
-  "chart": {
-    "title": "Anomaly score by check",
-    "description": "The model treats a check as an anomaly from a score of 0.50.",
-    "threshold": "Threshold {{value}}",
-    "gap": "failed",
-    "choose": "Choose a check on the chart",
-    "descriptionGap": "The model treats a check as an anomaly from a score of 0.50. A dotted line passes over a failed check that has no score."
-  },
   "trend": {
     "rising": "Score rising",
     "stable": "Score stable",
     "falling": "Score falling",
     "unknown": "Too few checks for a trend"
-  },
-  "timeline": {
-    "title": "Checks",
-    "open": "Open in the chat"
-  },
-  "tickets": {
-    "title": "Vehicle tickets",
-    "empty": "No tickets for this vehicle",
-    "emptyHint": "Tickets sent to the maintenance system appear here with their number.",
-    "check": "Check <id>{{session}}</id>"
   }
 }

@@ -1,11 +1,7 @@
 {
   "conversation": "Conversation about the vehicle",
+  "page": "Check",
   "diagnose": "Get the diagnostic result",
-  "tabs": {
-    "label": "Vehicle sections",
-    "chat": "Check",
-    "checks": "History"
-  },
   "missing": {
     "title": "Vehicle not found",
     "description": "The fleet has no vehicle with this registration plate."
