@@ -60,5 +60,8 @@
   "elapsed": {
     "seconds": "{{seconds}} s so far",
     "minutes": "{{minutes}} min {{seconds}} s so far"
+  },
+  "menu": {
+    "current": "{{label}}: {{value}}"
   }
 }

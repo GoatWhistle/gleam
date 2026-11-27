@@ -43,6 +43,11 @@ export { type TabLink, TabLinks, type TabLinksProps } from "./layout/tab-links/t
 export { CloseButton, type CloseButtonProps } from "./overlays/close-button/close-button"
 export { Dialog, type DialogLayout, type DialogProps } from "./overlays/dialog/dialog"
 export {
+  type MenuOption,
+  MenuSelect,
+  type MenuSelectProps,
+} from "./overlays/menu-select/menu-select"
+export {
   Button,
   type ButtonProps,
   type ButtonSize,

@@ -1,14 +1,11 @@
 .dialog {
+  composes: overlaySurface from "../../../styles/compose.module.css";
   inline-size: min(100% - var(--space-32), var(--dialog-width));
   max-inline-size: 100%;
   max-block-size: calc(100dvh - var(--space-48));
   margin: auto;
   padding: 0;
-  border: var(--hairline) solid var(--border-strong);
   border-radius: var(--radius-2xl);
-  background-color: var(--surface-overlay);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-float);
   overflow: hidden;
 }
 

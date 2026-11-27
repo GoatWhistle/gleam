@@ -60,5 +60,8 @@
   "elapsed": {
     "seconds": "Идёт {{seconds}} с",
     "minutes": "Идёт {{minutes}} мин {{seconds}} с"
+  },
+  "menu": {
+    "current": "{{label}}: {{value}}"
   }
 }

@@ -1,0 +1,110 @@
+.trigger {
+  --button-padding: var(--space-8);
+}
+
+.short {
+  font-variant-numeric: var(--font-numeric);
+}
+
+.chevron {
+  color: var(--text-secondary);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.trigger[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+.menu {
+  composes: overlaySurface from "../../../styles/compose.module.css";
+  position: fixed;
+  z-index: var(--layer-popover);
+  display: grid;
+  min-inline-size: 13rem;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  overscroll-behavior: contain;
+}
+
+.menu[data-side="bottom"] {
+  --shift-anchor: calc(var(--space-4) * -1);
+
+  inset-block-start: calc(var(--menu-top) + var(--space-4));
+}
+
+.menu[data-side="top"] {
+  inset-block-end: calc(var(--menu-bottom) + var(--space-4));
+}
+
+.menu[data-align="start"] {
+  inset-inline-start: var(--menu-left);
+}
+
+.menu[data-align="end"] {
+  inset-inline-end: var(--menu-right);
+}
+
+.menu[data-side="top"][data-align="end"] {
+  transform-origin: bottom right;
+}
+
+.menu[data-side="top"][data-align="start"] {
+  transform-origin: bottom left;
+}
+
+.menu[data-side="bottom"][data-align="end"] {
+  transform-origin: top right;
+}
+
+.menu[data-side="bottom"][data-align="start"] {
+  transform-origin: top left;
+}
+
+.menu[data-state="open"] {
+  animation: var(--motion-scale-in);
+}
+
+.menu[data-state="closed"] {
+  animation: var(--motion-scale-out);
+}
+
+.item {
+  composes: controlText pressable from "../../../styles/compose.module.css";
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto var(--space-16);
+  align-items: center;
+  gap: var(--space-12);
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-12);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  text-align: start;
+}
+
+.item:focus-visible {
+  background-color: var(--action-ghost-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item:hover {
+    background-color: var(--action-ghost-hover);
+  }
+}
+
+.code {
+  color: var(--text-secondary);
+  font-variant-numeric: var(--font-numeric);
+}
+
+.check {
+  opacity: 0;
+  transform: scale(var(--enter-scale));
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.item[aria-checked="true"] .check {
+  opacity: 1;
+  transform: none;
+}
