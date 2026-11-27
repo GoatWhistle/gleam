@@ -14,15 +14,9 @@ export function AnswerTrust({ answer }: { readonly answer: Answer }) {
   const { t } = useTranslation()
   const removed = answer.unsupported_numbers.length
   const marked = visibleNumbers(answer)
-  if (answer.verified_numbers === 0 && removed === 0) return null
+  if (removed === 0) return null
   return (
     <div className={styles.trust}>
-      {answer.verified_numbers > 0 ? (
-        <p className={styles.line}>
-          <Icon name="success" size="sm" className={styles.checked} />
-          {t("workspace:answer.verifiedCount", { count: answer.verified_numbers })}
-        </p>
-      ) : null}
       {removed > 0 ? (
         <p className={styles.line}>
           <Icon name="mismatch" size="sm" />

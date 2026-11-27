@@ -12,10 +12,6 @@
   font-variant-numeric: var(--font-numeric);
 }
 
-.checked {
-  color: var(--text-success);
-}
-
 .sample {
   composes: unverifiedMark from "../../../shared/styles/compose.module.css";
 }

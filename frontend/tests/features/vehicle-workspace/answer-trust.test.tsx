@@ -36,11 +36,9 @@ describe("AnswerTrust", () => {
     expect(container.textContent).toBe("")
   })
 
-  it("counts numbers checked against the pages", () => {
-    show(answer({ verified_numbers: 3 }))
-    expect(
-      screen.getByText(workspace.answer.verifiedCount.replace("{{count, number}}", "3")),
-    ).toBeTruthy()
+  it("stays silent about numbers that match the pages", () => {
+    const { container } = show(answer({ verified_numbers: 3 }))
+    expect(container.textContent).toBe("")
   })
 
   it("counts removed numbers and explains only marks still in the text", () => {
