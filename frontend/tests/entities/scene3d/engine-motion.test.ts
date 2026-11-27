@@ -1,16 +1,11 @@
 import { describe, expect, it } from "vitest"
-import { explodeAt, glowAt } from "@/entities/scene3d/engine-scene/engine-motion"
-
-const TIMING = { rest: 1, travel: 2, hold: 3 }
+import { easeInOut, glowAt } from "@/entities/scene3d/engine-scene/engine-motion"
 
 describe("engine motion", () => {
-  it("rests, explodes, holds and assembles again in a loop", () => {
-    expect(explodeAt(0.5, TIMING)).toBe(0)
-    expect(explodeAt(2, TIMING)).toBeCloseTo(0.5)
-    expect(explodeAt(4.5, TIMING)).toBe(1)
-    expect(explodeAt(7, TIMING)).toBeCloseTo(0.5)
-    expect(explodeAt(8.5, TIMING)).toBe(0)
-    expect(explodeAt(9 + 4.5, TIMING)).toBe(1)
+  it("eases from rest to the end and through the middle", () => {
+    expect(easeInOut(0)).toBe(0)
+    expect(easeInOut(0.5)).toBeCloseTo(0.5)
+    expect(easeInOut(1)).toBe(1)
   })
 
   it("keeps the glow between zero and one", () => {

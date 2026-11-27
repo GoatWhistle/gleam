@@ -15,7 +15,7 @@ interface BayProps {
 export function EngineBay({ at, scale, broken, still }: BayProps) {
   return (
     <group position={[...at]} scale={scale}>
-      <Stage broken={broken} still={still} assembled>
+      <Stage broken={broken} still={still}>
         <group position={[-0.5, 0, 0]}>
           <EngineCore />
           <EngineDrive />
