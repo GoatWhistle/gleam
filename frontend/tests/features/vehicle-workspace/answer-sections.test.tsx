@@ -26,6 +26,7 @@ function answer(fields: Partial<Answer>): Answer {
     limitations: "L1",
     unsupported_numbers: [],
     unsupported_ban: false,
+    verified_numbers: 0,
     ...fields,
   }
 }

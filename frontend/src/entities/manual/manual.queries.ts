@@ -22,3 +22,23 @@ export function useManualPage(source: SourceRef | null) {
     staleTime: Number.POSITIVE_INFINITY,
   })
 }
+
+export function useQuoteMarks(source: SourceRef) {
+  const quote = source.quote?.trim() ?? ""
+  return useQuery({
+    queryKey: ["manual-marks", source.slug, source.page, quote],
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET("/api/v1/manuals/{slug}/pages/{pdf_page}/marks", {
+          params: { path: { slug: source.slug, pdf_page: source.page }, query: { quote } },
+          signal,
+        }),
+      ),
+    enabled: quote !== "",
+    staleTime: Number.POSITIVE_INFINITY,
+  })
+}
+
+export function pageImageUrl(source: SourceRef): string {
+  return `/api/v1/manuals/${encodeURIComponent(source.slug)}/pages/${source.page.toString()}/image`
+}

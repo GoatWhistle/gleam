@@ -157,6 +157,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manuals/{slug}/pages/{pdf_page}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Page Image */
+        get: operations["get_page_image_api_v1_manuals__slug__pages__pdf_page__image_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manuals/{slug}/pages/{pdf_page}/marks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Quote Marks */
+        get: operations["get_quote_marks_api_v1_manuals__slug__pages__pdf_page__marks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -181,6 +215,8 @@ export interface components {
             unsupported_numbers: string[];
             /** Unsupported Ban */
             unsupported_ban: boolean;
+            /** Verified Numbers */
+            verified_numbers: number;
             /**
              * Conflicts
              * @default
@@ -251,6 +287,8 @@ export interface components {
             fault_mismatch: boolean;
             /** Description */
             description: string;
+            /** Instruction In Data */
+            instruction_in_data: boolean;
             /** Model Version */
             model_version: string;
             verdict: components["schemas"]["Verdict"];
@@ -347,6 +385,26 @@ export interface components {
         Outcome: "normal" | "anomaly" | "anomaly_low_confidence" | "check_failed" | "fault_mismatch";
         /** @enum {string} */
         Quality: "good" | "warning" | "bad";
+        /** QuoteMarks */
+        QuoteMarks: {
+            /** Slug */
+            slug: string;
+            /** Pdf Page */
+            pdf_page: number;
+            /** Rects */
+            rects: components["schemas"]["QuoteRect"][];
+        };
+        /** QuoteRect */
+        QuoteRect: {
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+        };
         /** Reference */
         Reference: {
             /** Manual */
@@ -478,6 +536,8 @@ export interface components {
             fleet_status: "normal" | "attention" | "quarantine";
             /** Fleet Reasons */
             fleet_reasons: string[];
+            /** Recent Scores */
+            recent_scores: number[];
             /** Checks */
             checks: components["schemas"]["CheckSummary"][];
             /** Messages */
@@ -510,6 +570,8 @@ export interface components {
             fleet_status: "normal" | "attention" | "quarantine";
             /** Fleet Reasons */
             fleet_reasons: string[];
+            /** Recent Scores */
+            recent_scores: number[];
         };
         /** Verdict */
         Verdict: {
@@ -938,6 +1000,108 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_page_image_api_v1_manuals__slug__pages__pdf_page__image_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                pdf_page: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF page rendered about 1200 px wide */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_quote_marks_api_v1_manuals__slug__pages__pdf_page__marks_get: {
+        parameters: {
+            query: {
+                quote: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+                pdf_page: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuoteMarks"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

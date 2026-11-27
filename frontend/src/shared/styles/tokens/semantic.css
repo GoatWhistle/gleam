@@ -14,6 +14,8 @@
   --surface-inverse: var(--ink);
   --surface-spotlight: var(--accent-100);
   --surface-quote: var(--accent-100);
+  --page-paper: var(--neutral-0);
+  --page-mark: var(--accent-200);
   --surface-indicator: var(--neutral-0);
   --surface-skeleton: color-mix(in oklab, var(--neutral-0), var(--neutral-900) 8%);
 
@@ -102,6 +104,8 @@
   --surface-inverse: var(--neutral-0);
   --surface-spotlight: var(--accent-900);
   --surface-quote: var(--accent-800);
+  --page-paper: var(--neutral-0);
+  --page-mark: var(--accent-200);
   --surface-indicator: var(--neutral-825);
   --surface-skeleton: color-mix(in oklab, var(--neutral-900), var(--neutral-0) 9%);
 

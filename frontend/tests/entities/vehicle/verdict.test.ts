@@ -27,6 +27,7 @@ function diagnosis(outcome: Outcome, warnings: VerdictWarning[] = []): Diagnosis
     confidence: 0.73,
     signal_quality: "good",
     fault_mismatch: false,
+    instruction_in_data: false,
     description: "",
     model_version: "v1",
     verdict: { outcome, warnings, risk: null, risk_reasons: [] },
@@ -60,6 +61,7 @@ const answer = {
   limitations: "",
   unsupported_numbers: [],
   unsupported_ban: false,
+  verified_numbers: 0,
   conflicts: "",
 }
 

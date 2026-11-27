@@ -39,6 +39,7 @@ function vehicle(
     latest_check: latest,
     fleet_status: fleetStatus,
     fleet_reasons: reasons,
+    recent_scores: [],
   }
 }
 

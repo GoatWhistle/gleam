@@ -1,0 +1,71 @@
+.view {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.note {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+}
+
+.scroller {
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-ring);
+  background-color: var(--page-paper);
+}
+
+.sheet {
+  position: relative;
+  inline-size: 100%;
+}
+
+.sheet[data-state="loading"] {
+  aspect-ratio: 1 / 1.414;
+}
+
+.sheet[data-zoom="in"] {
+  inline-size: 200%;
+  animation: var(--motion-swap-in);
+}
+
+.sheet[data-zoom="out"] {
+  animation: var(--motion-fade-in);
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+}
+
+.image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  opacity: 0;
+  transition: var(--transition-fade);
+}
+
+.sheet[data-state="ready"] .image {
+  opacity: 1;
+}
+
+.mark {
+  position: absolute;
+  inset-inline-start: calc(var(--mark-x) * 100%);
+  inset-block-start: calc(var(--mark-y) * 100%);
+  inline-size: calc(var(--mark-width) * 100%);
+  block-size: calc(var(--mark-height) * 100%);
+  border-radius: var(--radius-xs);
+  background-color: var(--page-mark);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.failed {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-12);
+}

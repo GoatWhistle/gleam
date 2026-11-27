@@ -15,5 +15,16 @@
   "kind": {
     "re": "OM",
     "rk": "RM"
-  }
+  },
+  "view": {
+    "label": "Page view",
+    "image": "Page",
+    "text": "Text"
+  },
+  "imageUnavailable": "The page image did not load",
+  "imageAlt": "PDF page {{page}}, {{manual}}",
+  "markMissing": "The quote could not be found on the image.",
+  "showText": "Show text",
+  "zoomIn": "Larger",
+  "zoomOut": "Smaller"
 }
