@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useSelectedCheck, type VehicleDetail, verdictMessage } from "@/entities/vehicle"
 import { useStoredChoice } from "@/shared/hooks"
 import { useLocale, useTranslation } from "@/shared/i18n"
@@ -16,6 +16,7 @@ import {
 } from "../voice-input/dictation-languages"
 import { SpeechLanguageContext } from "../voice-input/speech-language"
 import styles from "./chat-panel.module.css"
+import { useStickToBottom } from "./use-stick-to-bottom"
 
 interface ChatPanelProps {
   readonly vehicle: VehicleDetail
@@ -30,6 +31,9 @@ export function ChatPanel({ vehicle, history }: ChatPanelProps) {
   const verdict = verdictMessage(vehicle.messages, session)
   const diagnosing = actions.progress.diagnosis?.status === "pending"
   const [reveal, setReveal] = useState<Reveal>()
+  const feed = useRef<HTMLDivElement>(null)
+  const feedBody = useRef<HTMLDivElement>(null)
+  useStickToBottom(feed, feedBody)
   const { locale, setLocale } = useLocale()
   const [stored, setStored] = useStoredChoice(DICTATION_STORAGE_KEY, DICTATION_LANGUAGES, "ru-RU")
   const language = DICTATION_LANGUAGES.find((item) => DICTATION_CODE[item] === locale) ?? stored
@@ -68,14 +72,16 @@ export function ChatPanel({ vehicle, history }: ChatPanelProps) {
             {t("workspace:picker.none")}
           </Banner>
         ) : null}
-        <ScrollArea className={styles.feed}>
-          <Conversation
-            vehicle={vehicle}
-            actions={actions}
-            insert={insert}
-            checkedAt={selected?.checked_at}
-            reveal={reveal}
-          />
+        <ScrollArea ref={feed} className={styles.feed}>
+          <div ref={feedBody}>
+            <Conversation
+              vehicle={vehicle}
+              actions={actions}
+              insert={insert}
+              checkedAt={selected?.checked_at}
+              reveal={reveal}
+            />
+          </div>
         </ScrollArea>
         <div className={styles.dock}>
           <Composer
