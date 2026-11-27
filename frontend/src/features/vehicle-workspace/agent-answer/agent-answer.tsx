@@ -13,7 +13,7 @@ import { Banner, ButtonLink, CopyButton, DataText } from "@/shared/ui"
 import { AnswerSections } from "../answer-sections/answer-sections"
 import { leadSentence, plainText } from "../answer-text/answer-lead"
 import { AnswerTrust } from "../answer-trust/answer-trust"
-import { MessageShell } from "../message-shell/message-shell"
+import { MessageShell, MessageSpeech } from "../message-shell/message-shell"
 import { ToolTrace } from "../tool-trace/tool-trace"
 import styles from "./agent-answer.module.css"
 
@@ -95,7 +95,12 @@ export function AgentAnswer({ message, vehicle, fresh, compact = false }: AgentA
     </Banner>
   ) : null
   return (
-    <MessageShell author="gleam" time={message.created_at} fresh={fresh} speech={spoken}>
+    <MessageShell
+      author="gleam"
+      time={message.created_at}
+      fresh={fresh}
+      speech={answer.no_instruction ? spoken : undefined}
+    >
       <ToolTrace tools={message.tools} mode={message.mode} />
       {answer.no_instruction ? (
         <NoInstruction text={answer.limitations} engine={vehicle.engine_model} />
@@ -108,6 +113,7 @@ export function AgentAnswer({ message, vehicle, fresh, compact = false }: AgentA
             compact={compact}
             focus={focus}
             preface={focus ? ban : null}
+            trailing={spoken.trim() === "" ? undefined : <MessageSpeech text={spoken} />}
             onOpen={setSource}
           />
           {answer.insufficient ? null : (

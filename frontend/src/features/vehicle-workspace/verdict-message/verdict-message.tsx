@@ -11,7 +11,7 @@ import {
 } from "@/entities/vehicle"
 import { useFormatters, useTranslation } from "@/shared/i18n"
 import { Banner, Icon } from "@/shared/ui"
-import { MessageShell } from "../message-shell/message-shell"
+import { MessageShell, MessageSpeech } from "../message-shell/message-shell"
 import { spokenText } from "../message-shell/spoken-text"
 import { VerdictBasis } from "../verdict-basis/verdict-basis"
 import { VerdictFacts } from "../verdict-facts/verdict-facts"
@@ -54,7 +54,6 @@ export function VerdictMessage({ diagnosis, time, fresh, actions }: VerdictMessa
       time={time}
       fresh={fresh}
       anchor={verdictAnchor(diagnosis.session_id)}
-      speech={speech}
     >
       <article className={styles.card}>
         <p className={styles.check}>
@@ -85,7 +84,7 @@ export function VerdictMessage({ diagnosis, time, fresh, actions }: VerdictMessa
           </Banner>
         ) : null}
         {actions === undefined ? null : <div className={styles.actions}>{actions}</div>}
-        <VerdictBasis diagnosis={diagnosis} />
+        <VerdictBasis diagnosis={diagnosis} trailing={<MessageSpeech text={speech} />} />
       </article>
     </MessageShell>
   )

@@ -9,6 +9,7 @@ export interface DisclosureProps {
   readonly icon?: IconName | undefined
   readonly defaultOpen?: boolean
   readonly className?: string | undefined
+  readonly trailing?: ReactNode
   readonly children: ReactNode
 }
 
@@ -17,27 +18,38 @@ export function Disclosure({
   icon,
   defaultOpen = false,
   className,
+  trailing,
   children,
 }: DisclosureProps) {
   const [open, setOpen] = useState(defaultOpen)
   const modality = useInputModality()
   const presence = usePresence(open, "--dur-exit", modality.instant)
   const contentId = useId()
+  const trigger = (
+    <button
+      type="button"
+      className={styles.trigger}
+      aria-expanded={open}
+      aria-controls={contentId}
+      onClick={() => setOpen((value) => !value)}
+      onKeyDown={modality.onKeyDown}
+      onPointerDown={modality.onPointerDown}
+    >
+      {icon === undefined ? null : <Icon name={icon} size="sm" />}
+      <span className={styles.summary}>{summary}</span>
+      <Icon name="expand" size="sm" className={styles.chevron} />
+    </button>
+  )
   return (
     <div className={clsx(styles.disclosure, className)}>
-      <button
-        type="button"
-        className={styles.trigger}
-        aria-expanded={open}
-        aria-controls={contentId}
-        onClick={() => setOpen((value) => !value)}
-        onKeyDown={modality.onKeyDown}
-        onPointerDown={modality.onPointerDown}
-      >
-        {icon === undefined ? null : <Icon name={icon} size="sm" />}
-        <span className={styles.summary}>{summary}</span>
-        <Icon name="expand" size="sm" className={styles.chevron} />
-      </button>
+      {trailing === undefined ? (
+        trigger
+      ) : (
+        <div className={styles.bar}>
+          {trigger}
+          {trailing}
+        </div>
+      )}
       <div
         id={contentId}
         className={styles.content}
