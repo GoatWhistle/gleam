@@ -73,6 +73,7 @@ def message_out(message: MessageRecord, checked_at: datetime | None = None) -> M
                     "pdf_page": c.pdf_page,
                     "quote": c.quote,
                     "ocr": c.ocr,
+                    "figure": c.figure,
                 }
                 for c in message.citations
             ],

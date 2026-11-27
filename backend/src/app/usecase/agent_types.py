@@ -1,5 +1,5 @@
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 
 from app.domain.diagnosis import Diagnosis
@@ -79,19 +79,25 @@ def cited_indices(fields: Mapping[str, object]) -> list[object]:
 
 
 def citations_for(passages: Sequence[PassageHit]) -> tuple[CitationRecord, ...]:
-    seen: set[tuple[str, int]] = set()
-    result = []
+    pages: dict[tuple[str, int], CitationRecord] = {}
     for hit in passages:
-        if (hit.slug, hit.pdf_page) in seen:
-            continue
-        seen.add((hit.slug, hit.pdf_page))
-        result.append(
-            CitationRecord(
+        key = (hit.slug, hit.pdf_page)
+        known = pages.get(key)
+        quote = "" if hit.figure else hit.text[:QUOTE_CHARS]
+        if known is None:
+            pages[key] = CitationRecord(
                 manual=hit.designation,
                 slug=hit.slug,
                 pdf_page=hit.pdf_page,
-                quote=hit.text[:QUOTE_CHARS],
+                quote=quote,
                 ocr=hit.ocr,
+                figure=hit.figure,
             )
-        )
-    return tuple(result)
+        else:
+            pages[key] = replace(
+                known,
+                quote=known.quote or quote,
+                ocr=known.ocr or hit.ocr,
+                figure=known.figure or hit.figure,
+            )
+    return tuple(pages.values())

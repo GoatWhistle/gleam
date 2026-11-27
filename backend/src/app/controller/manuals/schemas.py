@@ -8,6 +8,7 @@ class ManualPage(BaseModel):
     text: str
     ocr: bool
     figure: bool
+    pages: int
 
 
 class QuoteRect(BaseModel):

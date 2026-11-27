@@ -11,6 +11,7 @@ from app.domain.errors import CacheReadOnly
 from app.usecase.dto import (
     CheckRecord,
     FaultTypeRecord,
+    FigureRecord,
     FleetSnapshot,
     ManualSource,
     ManualSourcePage,
@@ -157,3 +158,37 @@ class EmbeddingCacheFile:
         ):
             stream.write(json.dumps(header).encode("utf-8") + b"\n")
             stream.write(struct.pack(f"<{len(flat)}e", *flat))
+
+
+class FigureCacheFile:
+    def __init__(self, path: Path) -> None:
+        self._path = path
+
+    async def load(self) -> list[FigureRecord]:
+        return await asyncio.to_thread(self._read)
+
+    async def save(self, figures: Sequence[FigureRecord]) -> None:
+        try:
+            await asyncio.to_thread(self._write, list(figures))
+        except OSError as exc:
+            raise CacheReadOnly(f"Cannot write {self._path}: {exc.strerror}") from exc
+
+    def _read(self) -> list[FigureRecord]:
+        if not self._path.is_file():
+            return []
+        payload = json.loads(self._path.read_text(encoding="utf-8"))
+        return [FigureRecord(**item) for item in payload["figures"]]
+
+    def _write(self, figures: list[FigureRecord]) -> None:
+        rows = [
+            {
+                "slug": f.slug,
+                "pdf_page": f.pdf_page,
+                "model": f.model,
+                "description": f.description,
+            }
+            for f in figures
+        ]
+        self._path.parent.mkdir(parents=True, exist_ok=True)
+        text = json.dumps({"figures": rows}, ensure_ascii=False, indent=1)
+        self._path.write_text(text + "\n", encoding="utf-8")

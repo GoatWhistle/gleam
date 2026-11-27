@@ -15,6 +15,7 @@ EMBEDDING_MODEL = "bge-m3"
 DEEPSEEK_URL = "https://api.deepseek.com"
 DEEPSEEK_MODEL = "deepseek-flash"
 OLLAMA_CHAT_MODEL = "qwen2.5:7b-instruct"
+VISION_MODEL = "qwen3.8-27b"
 
 
 class DecisionProvider(StrEnum):
@@ -65,6 +66,10 @@ class Settings:
     ollama_chat_model: str = OLLAMA_CHAT_MODEL
     ollama_context_tokens: int = 12288
     page_image_cache: int = 64
+    vision_url: str | None = None
+    vision_model: str = VISION_MODEL
+    vision_api_key: str | None = None
+    vision_ca_file: str | None = None
     log_level: LogLevel = LogLevel.INFO
 
 
@@ -94,6 +99,10 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         ollama_chat_model=env.get("OLLAMA_CHAT_MODEL") or OLLAMA_CHAT_MODEL,
         ollama_context_tokens=int(_positive(env, "OLLAMA_NUM_CTX", 12288)),
         page_image_cache=int(_positive(env, "PAGE_IMAGE_CACHE", 64)),
+        vision_url=env.get("VISION_URL") or None,
+        vision_model=env.get("VISION_MODEL") or VISION_MODEL,
+        vision_api_key=env.get("VISION_API_KEY") or None,
+        vision_ca_file=env.get("VISION_CA_FILE") or None,
         log_level=_choice(env, "LOG_LEVEL", LogLevel, LogLevel.INFO),
     )
 

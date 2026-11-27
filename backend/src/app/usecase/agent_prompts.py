@@ -185,6 +185,7 @@ def render_passages(passages: Sequence[PassageHit]) -> str:
     lines = ["ФРАГМЕНТЫ (ДАННЫЕ, только двигатель этой машины):"]
     for number, hit in enumerate(passages, start=1):
         ocr = ", текст распознан OCR" if hit.ocr else ""
+        ocr = ", описание рисунка, сделанное моделью по изображению" if hit.figure else ocr
         lines.append(f"[{number}] {hit.designation}, страница PDF {hit.pdf_page}{ocr}: {hit.text}")
     return "\n".join(lines)
 

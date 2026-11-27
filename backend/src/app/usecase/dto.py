@@ -81,6 +81,7 @@ class CitationRecord:
     pdf_page: int
     quote: str
     ocr: bool
+    figure: bool = False
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -169,6 +170,7 @@ class PassageRecord:
     text: str
     ocr: bool
     embedding: tuple[float, ...]
+    figure: bool = False
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -188,6 +190,7 @@ class PassageHit:
     text: str
     ocr: bool
     score: float
+    figure: bool = False
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -222,3 +225,11 @@ class TicketRecord:
     anomaly_type: str
     urgency: str
     created_at: datetime
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class FigureRecord:
+    slug: str
+    pdf_page: int
+    model: str
+    description: str

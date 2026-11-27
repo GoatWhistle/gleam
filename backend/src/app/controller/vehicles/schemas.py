@@ -59,6 +59,7 @@ class Citation(BaseModel):
     pdf_page: int
     quote: str
     ocr: bool
+    figure: bool = False
 
 
 class ToolCall(BaseModel):

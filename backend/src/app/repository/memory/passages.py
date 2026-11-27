@@ -51,6 +51,7 @@ class MemoryPassageIndex:
             pdf_page=passage.pdf_page,
             text=passage.text,
             ocr=passage.ocr,
+            figure=passage.figure,
             score=score,
         )
 

@@ -36,6 +36,7 @@ def test_page_text_is_served_with_its_document() -> None:
     assert response.status_code == 200
     body = response.json()
     assert (body["manual"], body["pdf_page"], body["figure"]) == ("236.01.01 РК", 110, False)
+    assert body["pages"] > 0
     assert "238-1006015" in body["text"]
 
 

@@ -14,6 +14,7 @@ class ManualPageView:
     text: str
     ocr: bool
     figure: bool
+    pages: int
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -39,6 +40,7 @@ class GetManualPage:
             text=page.text,
             ocr=page.ocr,
             figure=page.figure,
+            pages=source.pages,
         )
 
 

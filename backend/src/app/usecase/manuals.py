@@ -1,10 +1,17 @@
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
 from app.domain.errors import CacheReadOnly, EmbeddingsFailure, IndexNotReady, UnknownEngine
 from app.domain.fleet import EngineFamily, engine_family
-from app.domain.manual import ManualPage, Passage, SearchMode, passages_for, text_key
+from app.domain.manual import (
+    ManualPage,
+    Passage,
+    SearchMode,
+    figure_passage,
+    passages_for,
+    text_key,
+)
 from app.usecase.dto import (
     IndexMetaRecord,
     ManualRecord,
@@ -30,6 +37,7 @@ class IndexReport:
     dimensions: int
     reused: int
     cache_saved: bool
+    figures: int = 0
 
 
 class BuildIndex:
@@ -43,8 +51,10 @@ class BuildIndex:
         batch_size: int = 32,
         progress: Callable[[int, int], None] | None = None,
         cache: EmbeddingCache | None = None,
+        figures: Mapping[tuple[str, int], str] | None = None,
     ) -> None:
         self._uow = uow
+        self._figures = figures or {}
         self._library = library
         self._embeddings = embeddings
         self._model = embedding_model
@@ -63,11 +73,18 @@ class BuildIndex:
             family = manual_family(source)
             manuals.append(_manual_record(source, family))
             for page in await self._library.pages(source.slug):
-                if page.figure:
+                described = self._figures.get((page.slug, page.pdf_page), "")
+                text: list[Passage] = []
+                if not page.figure:
+                    manual_page = ManualPage(page.slug, page.pdf_page, page.text, page.ocr)
+                    text = passages_for(manual_page, family)
+                elif not described:
                     skipped += 1
-                    continue
-                manual_page = ManualPage(page.slug, page.pdf_page, page.text, page.ocr)
-                passages.extend(passages_for(manual_page, family))
+                passages.extend(text)
+                if described:
+                    passages.append(
+                        figure_passage(page.slug, family, page.pdf_page, len(text), described)
+                    )
         vectors = await self._embed([p.text for p in passages])
         dimensions = len(vectors[0]) if vectors else 0
         records = [
@@ -79,6 +96,7 @@ class BuildIndex:
                 text=p.text,
                 ocr=p.ocr,
                 embedding=tuple(vector),
+                figure=p.figure,
             )
             for p, vector in zip(passages, vectors, strict=True)
         ]
@@ -98,6 +116,7 @@ class BuildIndex:
             dimensions=dimensions,
             reused=self._reused,
             cache_saved=self._cache_saved,
+            figures=sum(1 for p in passages if p.figure),
         )
 
     async def _embed(self, texts: Sequence[str]) -> list[Sequence[float]]:

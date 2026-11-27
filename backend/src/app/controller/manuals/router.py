@@ -45,6 +45,7 @@ async def get_manual_page(slug: str, pdf_page: PageNumber, use_cases: UseCases) 
         text=page.text,
         ocr=page.ocr,
         figure=page.figure,
+        pages=page.pages,
     )
 
 

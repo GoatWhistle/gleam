@@ -51,7 +51,7 @@ class _Grounding:
                 return False
             extra.append(hit)
         self.cited.extend(hit for hit in dict.fromkeys(extra) if hit not in self.cited)
-        pages = normalized([p.text for p in self.cited])
+        pages = normalized([p.text for p in self.cited if not p.figure])
         for number in numbers:
             value = number.replace(",", ".")
             if supported(value, pages) and value not in self.verified:

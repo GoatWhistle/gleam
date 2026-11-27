@@ -8,9 +8,17 @@ from psycopg_pool import AsyncConnectionPool
 
 from app.adapter.diagnostics.neurodvs_http import NeurodvsDiagnostics
 from app.adapter.embeddings.ollama import OllamaEmbeddings
-from app.repository.files import EmbeddingCacheFile, FleetRegistryFile, ManualLibraryFile
+from app.adapter.pdf.pdfium import PdfiumPages
+from app.adapter.vision.openai_vision import OpenAIVision
+from app.repository.files import (
+    EmbeddingCacheFile,
+    FigureCacheFile,
+    FleetRegistryFile,
+    ManualLibraryFile,
+)
 from app.repository.postgres.uow import PostgresUnitOfWork
-from app.settings import Settings, load_settings
+from app.settings import ConfigError, Settings, load_settings
+from app.usecase.figures import DescribeFigures, FigureReport, figures_by_page
 from app.usecase.fleet import SeedFleet, SeedReport
 from app.usecase.manuals import BuildIndex, ExportEmbeddings, IndexReport
 
@@ -43,6 +51,7 @@ async def build_index(config: Settings) -> IndexReport:
             lambda: datetime.now(UTC),
             progress=_progress,
             cache=_cache(config),
+            figures=figures_by_page(await _figures(config).load(), config.vision_model),
         )
         return await build()
     finally:
@@ -62,6 +71,39 @@ async def export_embeddings(config: Settings) -> int:
         await pool.close()
 
 
+async def describe_figures(config: Settings) -> FigureReport:
+    if config.vision_url is None or config.vision_api_key is None:
+        raise ConfigError("describe-figures needs VISION_URL and VISION_API_KEY")
+    vision = OpenAIVision(
+        config.vision_url,
+        config.vision_api_key,
+        config.vision_model,
+        ca_file=config.vision_ca_file,
+    )
+    pdf = PdfiumPages(Path(config.manuals_dir))
+    try:
+        describe = DescribeFigures(
+            ManualLibraryFile(Path(config.manuals_dir)),
+            pdf,
+            vision,
+            _figures(config),
+            config.vision_model,
+            progress=_figure_progress,
+        )
+        return await describe()
+    finally:
+        await vision.aclose()
+        await pdf.aclose()
+
+
+def _figures(config: Settings) -> FigureCacheFile:
+    return FigureCacheFile(Path(config.manuals_dir) / "figures" / "descriptions.json")
+
+
+def _figure_progress(done: int, total: int) -> None:
+    print(f"describe-figures: {done}/{total}", flush=True)
+
+
 def _cache(config: Settings) -> EmbeddingCacheFile:
     return EmbeddingCacheFile(Path(config.manuals_dir) / "embeddings")
 
@@ -77,6 +119,7 @@ def main(argv: list[str] | None = None) -> None:
     commands.add_parser("seed-fleet", help="load the customer fleet and its diagnoses")
     commands.add_parser("build-index", help="embed the manual text and store the search index")
     commands.add_parser("export-embeddings", help="save index vectors to the embedding cache")
+    commands.add_parser("describe-figures", help="describe manual drawings with a vision model")
     args = parser.parse_args(argv)
     config = load_settings(os.environ)
     if args.command == "seed-fleet":
@@ -89,8 +132,16 @@ def main(argv: list[str] | None = None) -> None:
         index = asyncio.run(build_index(config))
         print(
             f"build-index: {index.manuals} manuals, {index.passages} passages, "
+            f"{index.figures} figure descriptions, "
             f"{index.skipped_pages} drawing pages skipped, {index.dimensions} dimensions, "
             f"{index.reused} vectors from cache, cache saved: {index.cache_saved}"
+        )
+    if args.command == "describe-figures":
+        figures = asyncio.run(describe_figures(config))
+        print(
+            f"describe-figures: {figures.candidates} candidate pages, {figures.described} "
+            f"described, {figures.without_figure} without a figure, {figures.reused} reused, "
+            f"{figures.failed} failed"
         )
     if args.command == "export-embeddings":
         print(f"export-embeddings: {asyncio.run(export_embeddings(config))} vectors")

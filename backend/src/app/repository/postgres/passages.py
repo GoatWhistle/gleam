@@ -19,9 +19,9 @@ VALUES (%(slug)s, %(designation)s, %(title)s, %(engine_family)s, %(pdf)s, %(sha2
 """
 
 SAVE_PASSAGE = """
-INSERT INTO passages (slug, engine_family, pdf_page, ord, text, ocr, embedding)
+INSERT INTO passages (slug, engine_family, pdf_page, ord, text, ocr, figure, embedding)
 VALUES (
-    %(slug)s, %(engine_family)s, %(pdf_page)s, %(ord)s, %(text)s, %(ocr)s,
+    %(slug)s, %(engine_family)s, %(pdf_page)s, %(ord)s, %(text)s, %(ocr)s, %(figure)s,
     %(embedding)s::vector
 )
 """
@@ -64,7 +64,7 @@ EMPTY = "SELECT NULL::bigint AS id, NULL::bigint AS rank WHERE false"
 
 FUSED = """
 WITH lexical AS ({lexical}), semantic AS ({semantic})
-SELECT p.slug, m.designation, p.engine_family, p.pdf_page, p.text, p.ocr,
+SELECT p.slug, m.designation, p.engine_family, p.pdf_page, p.text, p.ocr, p.figure,
     COALESCE(1.0 / (60 + lexical.rank), 0) + COALESCE(1.0 / (60 + semantic.rank), 0) AS score
 FROM passages p
 JOIN manuals m ON m.slug = p.slug
@@ -170,4 +170,5 @@ def _hit(row: Mapping[str, object]) -> PassageHit:
         text=str(row["text"]),
         ocr=bool(row["ocr"]),
         score=float(str(row["score"])),
+        figure=bool(row["figure"]),
     )

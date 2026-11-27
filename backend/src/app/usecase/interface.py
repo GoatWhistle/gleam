@@ -11,6 +11,7 @@ from app.usecase.dto import (
     CheckView,
     DiagnosisRecord,
     FaultTypeRecord,
+    FigureRecord,
     FleetSnapshot,
     IndexMetaRecord,
     ManualRecord,
@@ -167,3 +168,15 @@ class EmbeddingCache(Protocol):
     async def load(self, model: str) -> dict[str, tuple[float, ...]]: ...
 
     async def save(self, model: str, vectors: Mapping[str, Sequence[float]]) -> None: ...
+
+
+class FigureVision(Protocol):
+    async def describe(self, image: bytes, instruction: str) -> str: ...
+
+    async def aclose(self) -> None: ...
+
+
+class FigureCache(Protocol):
+    async def load(self) -> list[FigureRecord]: ...
+
+    async def save(self, figures: Sequence[FigureRecord]) -> None: ...

@@ -7,6 +7,8 @@ from app.domain.fleet import EngineFamily
 
 CHUNK_SIZE = 900
 CHUNK_OVERLAP = 150
+FIGURE_MENTION = re.compile(r"(?<![\w])[Рр]ис(?:\.|унок|унке|унка)\s*\d")
+FIGURE_LABEL = "Рисунок на странице PDF {page}, описание по изображению: "
 
 
 class SearchMode(StrEnum):
@@ -31,6 +33,7 @@ class Passage:
     ord: int
     text: str
     ocr: bool
+    figure: bool = False
 
 
 def normalize(text: str) -> str:
@@ -60,6 +63,17 @@ def passages_for(page: ManualPage, family: EngineFamily) -> list[Passage]:
         Passage(page.slug, family, page.pdf_page, index, chunk, page.ocr)
         for index, chunk in enumerate(chunk_page(page.text))
     ]
+
+
+def shows_figure(text: str) -> bool:
+    return FIGURE_MENTION.search(text) is not None
+
+
+def figure_passage(
+    slug: str, family: EngineFamily, pdf_page: int, ord: int, description: str
+) -> Passage:
+    text = FIGURE_LABEL.format(page=pdf_page) + normalize(description)
+    return Passage(slug, family, pdf_page, ord, text, ocr=False, figure=True)
 
 
 def _cut(body: str, lowest: int, end: int) -> int:
