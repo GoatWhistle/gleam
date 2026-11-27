@@ -6,6 +6,7 @@ export type EnginePart =
   | "block"
   | "head"
   | "intake"
+  | "exhaust"
   | "fuel"
   | "pan"
   | "compressor"
