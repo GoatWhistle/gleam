@@ -44,14 +44,19 @@ export function MessageShell({
   const agent = author === "gleam"
   const spoken = agent && speech !== undefined && speech.trim() !== ""
   const footer = agent ? (
-    <>{status}</>
+    <>
+      {status}
+      {spoken ? <Speech text={speech} /> : null}
+    </>
   ) : (
     <>
       {status}
       {time === undefined ? null : <Clock time={time} />}
     </>
   )
-  const hasFooter = agent ? status !== undefined : status !== undefined || time !== undefined
+  const hasFooter = agent
+    ? status !== undefined || spoken
+    : status !== undefined || time !== undefined
   return (
     <li
       className={styles.message}
@@ -65,7 +70,6 @@ export function MessageShell({
           <BrandMark />
           <span className={styles.name}>{t("common:app.name")}</span>
           {time === undefined ? null : <Clock time={time} />}
-          {spoken ? <Speech text={speech} /> : null}
         </p>
       ) : (
         <span className="visually-hidden">{t("vehicle:chat.technician")}</span>

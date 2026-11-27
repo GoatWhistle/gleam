@@ -181,3 +181,13 @@
   font-weight: var(--weight-semibold);
   line-height: var(--line-height-body);
 }
+
+.iconButton {
+  composes: pressable;
+  display: grid;
+  place-items: center;
+  inline-size: var(--target-min);
+  block-size: var(--target-min);
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+}

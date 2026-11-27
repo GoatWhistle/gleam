@@ -55,6 +55,6 @@ describe("SpeakButton", () => {
     installSynthesis("en-US")
     show("uz")
     fireEvent.click(screen.getByRole("button", { name: common.action.speak }))
-    expect(await screen.findByRole("button", { name: common.action.noVoice })).toBeTruthy()
+    expect(await screen.findByText(common.action.noVoice)).toBeTruthy()
   })
 })

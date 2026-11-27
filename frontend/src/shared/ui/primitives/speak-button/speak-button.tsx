@@ -1,8 +1,8 @@
 import { useState } from "react"
 import { useSpeechOutput } from "../../../hooks/use-speech-output"
 import { useTranslation } from "../../../i18n"
-import { Swap } from "../../../motion"
-import { Button } from "../button/button"
+import { Icon } from "../icon/icon"
+import styles from "./speak-button.module.css"
 
 export interface SpeakButtonProps {
   readonly text: string
@@ -15,29 +15,27 @@ export function SpeakButton({ text, lang, fallback = null }: SpeakButtonProps) {
   const speech = useSpeechOutput(text, lang, fallback)
   const [noVoice, setNoVoice] = useState(false)
   if (!speech.available) return null
-  const state = noVoice ? "missing" : speech.speaking ? "speaking" : "idle"
+  const name = t(speech.speaking ? "common:action.stopSpeaking" : "common:action.speak")
   return (
-    <Button
-      variant="ghost"
-      size="compact"
-      icon={noVoice ? "alert" : speech.speaking ? "stop" : "speak"}
-      aria-pressed={speech.speaking}
-      onClick={() => {
-        if (speech.missing) setNoVoice(true)
-        else speech.toggle()
-      }}
-    >
-      <Swap swapKey={state}>
-        <span aria-live="polite">
-          {t(
-            noVoice
-              ? "common:action.noVoice"
-              : speech.speaking
-                ? "common:action.stopSpeaking"
-                : "common:action.speak",
-          )}
+    <span className={styles.speech}>
+      <button
+        type="button"
+        className={styles.speak}
+        aria-label={name}
+        title={name}
+        aria-pressed={speech.speaking}
+        onClick={() => {
+          if (speech.missing) setNoVoice(true)
+          else speech.toggle()
+        }}
+      >
+        <Icon name={speech.speaking ? "stop" : "speak"} />
+      </button>
+      {noVoice ? (
+        <span className={styles.notice} role="status">
+          {t("common:action.noVoice")}
         </span>
-      </Swap>
-    </Button>
+      ) : null}
+    </span>
   )
 }

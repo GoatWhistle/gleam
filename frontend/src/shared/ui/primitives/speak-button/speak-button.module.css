@@ -1,0 +1,29 @@
+.speech {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.speak {
+  composes: iconButton from "../../../styles/compose.module.css";
+  margin-inline-start: calc(-1 * var(--space-12));
+}
+
+.speak:active {
+  scale: var(--press-scale);
+}
+
+.speak[aria-pressed="true"] {
+  color: var(--text-accent);
+}
+
+.notice {
+  composes: captionText from "../../../styles/compose.module.css";
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .speak:hover {
+    background-color: var(--action-ghost-hover);
+    color: var(--text-primary);
+  }
+}
