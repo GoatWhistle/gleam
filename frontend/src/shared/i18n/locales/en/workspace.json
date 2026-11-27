@@ -28,7 +28,7 @@
     "riskBasis": "Why this risk",
     "modelText": "Diagnostic model text",
     "basis": "What the verdict is based on",
-    "ticket": "Prepare a ticket",
+    "ticket": "Create a ticket",
     "explain": "Explain from the manual",
     "dataCommand": "Command in the data, ignored",
     "dataCommandHint": "The diagnostic model description contains text that looks like a command to the agent. The agent does not follow it; the verdict is computed by rules in code."

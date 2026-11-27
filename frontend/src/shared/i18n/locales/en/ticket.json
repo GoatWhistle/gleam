@@ -28,5 +28,5 @@
   "refusal": "No ticket was prepared",
   "recommendation": "Defect inspection recommendation text",
   "earlier": "Tickets already sent for this check: {{tickets}}. Sending again creates another one.",
-  "newDraft": "Prepare a new draft"
+  "newDraft": "Create another ticket"
 }
