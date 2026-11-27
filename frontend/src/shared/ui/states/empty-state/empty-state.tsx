@@ -10,11 +10,6 @@ const SIZE_CLASS: Readonly<Record<EmptyStateSize, string | undefined>> = {
   compact: styles.compact,
 }
 
-const ICON_SIZE: Readonly<Record<EmptyStateSize, "lg" | "xl">> = {
-  regular: "xl",
-  compact: "lg",
-}
-
 export interface EmptyStateProps {
   readonly title: string
   readonly description?: string | undefined
@@ -34,7 +29,7 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div className={clsx(styles.empty, SIZE_CLASS[size], className)} data-motion="fade">
-      <Icon name={icon} size={ICON_SIZE[size]} className={styles.icon} />
+      <Icon name={icon} size="xl" className={styles.icon} />
       <p className={styles.title}>{title}</p>
       {description === undefined ? null : <p className={styles.description}>{description}</p>}
       {action === undefined ? null : <div className={styles.action}>{action}</div>}
