@@ -13,14 +13,24 @@ const KAZAKH = letterClass([
 ])
 const KYRGYZ = letterClass([0x04a3, 0x04a2, 0x04e9, 0x04e8, 0x04af, 0x04ae])
 
+function countLetters(text: string, script: RegExp): number {
+  let total = 0
+  for (const char of text) if (script.test(char)) total += 1
+  return total
+}
+
+function cyrillicLanguage(text: string): string {
+  if (UZBEK_CYRILLIC.test(text)) return "uz"
+  if (KAZAKH.test(text)) return "kk"
+  if (KYRGYZ.test(text)) return "ky"
+  return "ru"
+}
+
 export function textLanguage(text: string): string | null {
   if (DEVANAGARI.test(text)) return "hi"
-  if (CYRILLIC.test(text)) {
-    if (UZBEK_CYRILLIC.test(text)) return "uz"
-    if (KAZAKH.test(text)) return "kk"
-    if (KYRGYZ.test(text)) return "ky"
-    return "ru"
-  }
-  if (LATIN.test(text)) return UZBEK_LATIN.test(text) ? "uz" : "en"
-  return null
+  const cyrillic = countLetters(text, CYRILLIC)
+  const latin = countLetters(text, LATIN)
+  if (cyrillic === 0 && latin === 0) return null
+  if (cyrillic >= latin) return cyrillicLanguage(text)
+  return UZBEK_LATIN.test(text) ? "uz" : "en"
 }

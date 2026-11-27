@@ -23,6 +23,12 @@ describe("textLanguage", () => {
     ["Shatun gaykalarini qanday tortish kerak", "uz"],
     [letters(DEVANAGARI_LETTER), "hi"],
     ["Tightening torque", "en"],
+    [
+      `Shatun gaykalarini 66,6 ${letters(0x041d)} ${letters(0x043a, 0x0433, 0x0441)} bilan tortish kerak`,
+      "uz",
+    ],
+    [`Torque 50 ${letters(0x041d)} ${letters(0x043a, 0x0433, 0x0441)}`, "en"],
+    [`${letters(RUSSIAN_LETTER, RUSSIAN_LETTER, RUSSIAN_LETTER)} F02 RK`, "ru"],
     ["50 60", null],
   ])("detects %s as %s", (text, lang) => {
     expect(textLanguage(text)).toBe(lang)
