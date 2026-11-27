@@ -51,9 +51,10 @@ describe("SpeakButton", () => {
     expect(button.getAttribute("aria-pressed")).toBe("false")
   })
 
-  it("is absent without a voice for the answer language", () => {
+  it("says so when the browser has no voice for the language", async () => {
     installSynthesis("en-US")
-    const { container } = show("uz")
-    expect(container.textContent).toBe("")
+    show("uz")
+    fireEvent.click(screen.getByRole("button", { name: common.action.speak }))
+    expect(await screen.findByRole("button", { name: common.action.noVoice })).toBeTruthy()
   })
 })

@@ -49,10 +49,12 @@ describe("useSpeechOutput", () => {
     vi.unstubAllGlobals()
   })
 
-  it("is unavailable without a voice for the language", () => {
-    installSynthesis([voice("en-US")])
+  it("reports a missing voice and stays silent", () => {
+    const { engine } = installSynthesis([voice("en-US")])
     const { result } = renderHook(() => useSpeechOutput("text", "ru"))
-    expect(result.current.available).toBe(false)
+    expect(result.current).toMatchObject({ available: true, missing: true })
+    act(() => result.current.toggle())
+    expect(engine.speak).not.toHaveBeenCalled()
   })
 
   it("speaks with the matching voice and stops on the second press", () => {

@@ -51,6 +51,7 @@ export function speechChunks(text: string): string[] {
 
 export interface SpeechOutput {
   readonly available: boolean
+  readonly missing: boolean
   readonly speaking: boolean
   readonly toggle: () => void
 }
@@ -74,9 +75,10 @@ export function useSpeechOutput(
     },
     [],
   )
+  const missing = voice === undefined && (voices.length > 0 || spokenLang === null)
   const toggle = useCallback(() => {
     const engine = synthesis()
-    if (engine === undefined) return
+    if (engine === undefined || missing) return
     const wasSpeaking = current.current !== null
     current.current = null
     engine.cancel()
@@ -102,10 +104,10 @@ export function useSpeechOutput(
       engine.speak(utterance)
     })
     engine.resume()
-  }, [text, voice, spokenLang])
-  const heard = voice !== undefined || (voices.length === 0 && spokenLang !== null)
+  }, [text, voice, spokenLang, missing])
   return {
-    available: synthesis() !== undefined && heard && text.trim() !== "",
+    available: synthesis() !== undefined && text.trim() !== "",
+    missing,
     speaking,
     toggle,
   }

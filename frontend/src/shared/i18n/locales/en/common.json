@@ -24,7 +24,8 @@
     "copyFailed": "Could not copy",
     "home": "Go to the start page",
     "speak": "Read aloud",
-    "stopSpeaking": "Stop reading"
+    "stopSpeaking": "Stop reading",
+    "noVoice": "This browser has no voice for this language"
   },
   "state": {
     "loading": "Loading"

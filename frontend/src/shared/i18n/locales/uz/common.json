@@ -24,7 +24,8 @@
     "copyFailed": "Nusxalab boʻlmadi",
     "home": "Bosh sahifaga",
     "speak": "Ovozda oʻqish",
-    "stopSpeaking": "Oʻqishni toʻxtatish"
+    "stopSpeaking": "Oʻqishni toʻxtatish",
+    "noVoice": "Brauzerda bu til uchun ovoz yoʻq"
   },
   "state": {
     "loading": "Yuklanmoqda"
