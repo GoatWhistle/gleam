@@ -47,3 +47,10 @@ def test_timeout_is_reported() -> None:
 
     with pytest.raises(ModelTimeout):
         describe(httpx.MockTransport(handle))
+
+
+def test_empty_answer_reports_the_finish_reason() -> None:
+    body = {"choices": [{"message": {"content": None}, "finish_reason": "length"}]}
+    transport = httpx.MockTransport(lambda _: httpx.Response(200, json=body))
+    with pytest.raises(ModelFailure, match="length"):
+        describe(transport)

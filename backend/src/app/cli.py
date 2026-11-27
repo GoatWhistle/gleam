@@ -71,7 +71,7 @@ async def export_embeddings(config: Settings) -> int:
         await pool.close()
 
 
-async def describe_figures(config: Settings) -> FigureReport:
+async def describe_figures(config: Settings, concurrency: int = 4) -> FigureReport:
     if config.vision_url is None or config.vision_api_key is None:
         raise ConfigError("describe-figures needs VISION_URL and VISION_API_KEY")
     vision = OpenAIVision(
@@ -88,6 +88,7 @@ async def describe_figures(config: Settings) -> FigureReport:
             vision,
             _figures(config),
             config.vision_model,
+            concurrency=concurrency,
             progress=_figure_progress,
         )
         return await describe()
@@ -119,7 +120,10 @@ def main(argv: list[str] | None = None) -> None:
     commands.add_parser("seed-fleet", help="load the customer fleet and its diagnoses")
     commands.add_parser("build-index", help="embed the manual text and store the search index")
     commands.add_parser("export-embeddings", help="save index vectors to the embedding cache")
-    commands.add_parser("describe-figures", help="describe manual drawings with a vision model")
+    describe = commands.add_parser(
+        "describe-figures", help="describe manual drawings with a vision model"
+    )
+    describe.add_argument("--concurrency", type=int, default=4)
     args = parser.parse_args(argv)
     config = load_settings(os.environ)
     if args.command == "seed-fleet":
@@ -137,7 +141,7 @@ def main(argv: list[str] | None = None) -> None:
             f"{index.reused} vectors from cache, cache saved: {index.cache_saved}"
         )
     if args.command == "describe-figures":
-        figures = asyncio.run(describe_figures(config))
+        figures = asyncio.run(describe_figures(config, args.concurrency))
         print(
             f"describe-figures: {figures.candidates} candidate pages, {figures.described} "
             f"described, {figures.without_figure} without a figure, {figures.reused} reused, "

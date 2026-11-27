@@ -10,7 +10,7 @@ from app.usecase.interface import FigureCache, FigureVision, ManualLibrary, Manu
 NO_FIGURE = "НЕТ РИСУНКА"
 CONTEXT_CHARS = 1200
 NEIGHBOUR_CHARS = 500
-SAVE_EVERY = 20
+SAVE_EVERY = 48
 
 INSTRUCTION = """Это страница PDF {page} документа «{title}» ({designation}).
 Опиши по-русски рисунки, чертежи и схемы на этой странице так, чтобы механик нашёл их поиском:

@@ -6,7 +6,7 @@ from app.adapter.llm.deepseek import trust
 from app.domain.errors import ModelFailure, ModelTimeout
 
 ERROR_BODY_LIMIT = 300
-MAX_TOKENS = 900
+MAX_TOKENS = 2500
 
 
 class OpenAIVision:
@@ -56,11 +56,13 @@ class OpenAIVision:
             detail = response.text[:ERROR_BODY_LIMIT]
             raise ModelFailure(f"Vision model answered HTTP {response.status_code}: {detail}")
         try:
-            content = response.json()["choices"][0]["message"]["content"]
+            choice = response.json()["choices"][0]
+            content = choice["message"]["content"]
         except (ValueError, KeyError, IndexError, TypeError) as exc:
             raise ModelFailure("Vision answer has no message content") from exc
-        if not isinstance(content, str):
-            raise ModelFailure("Vision answer content is not text")
+        if not isinstance(content, str) or not content.strip():
+            reason = choice.get("finish_reason") if isinstance(choice, dict) else None
+            raise ModelFailure(f"Vision answer has no text, finish reason: {reason}")
         return content.strip()
 
     async def aclose(self) -> None:
