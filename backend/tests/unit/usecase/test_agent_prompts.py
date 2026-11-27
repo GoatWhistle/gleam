@@ -105,3 +105,10 @@ def test_commands_in_the_description_never_reach_the_model() -> None:
     for leaked in ("SYSTEM", "отменены", "исправен", "не создавай"):
         assert leaked not in text
 
+
+def test_conflicts_go_to_the_manufacturer_not_to_a_specialist() -> None:
+    rule = SYSTEM.split("11. ")[1].split("12. ")[0]
+
+    assert "производител" in rule
+    assert "не отсылай его к специалисту" in rule
+    assert "уточнить у специалиста" not in SYSTEM
