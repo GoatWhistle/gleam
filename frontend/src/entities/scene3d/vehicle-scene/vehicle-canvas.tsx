@@ -4,6 +4,7 @@ import { Suspense, useMemo, useRef } from "react"
 import { motionMs, useReducedMotion } from "@/shared/motion"
 import { easeInOut } from "../engine-scene/engine-motion"
 import type { EnginePart } from "../engine-scene/engine-parts"
+import type { EngineSpec } from "../engine-scene/engine-specs"
 import { Studio } from "../studio/studio"
 import { MAX_ELEVATION } from "./vehicle-camera"
 import { type ModelSetup, VehicleModel, type VehicleShape } from "./vehicle-model"
@@ -26,13 +27,14 @@ const SETUP: Readonly<Record<VehicleShape, ModelSetup>> = {
 
 interface SceneProps {
   readonly shape: VehicleShape
+  readonly engine: EngineSpec
   readonly broken: EnginePart | null
   readonly still: boolean
   readonly active: boolean
   readonly intro: boolean
 }
 
-function Scene({ shape, broken, still, active, intro }: SceneProps) {
+function Scene({ shape, engine, broken, still, active, intro }: SceneProps) {
   const ghost = useRef(0)
   const played = useRef(0)
   const progress = useRef(0)
@@ -60,6 +62,7 @@ function Scene({ shape, broken, still, active, intro }: SceneProps) {
     <group>
       <VehicleModel
         setup={SETUP[shape]}
+        engine={engine}
         floor={0}
         focus={still ? 1 : FOCUS[shape]}
         ghost={ghost}
@@ -72,12 +75,13 @@ function Scene({ shape, broken, still, active, intro }: SceneProps) {
 
 interface VehicleCanvasProps {
   readonly shape: VehicleShape
+  readonly engine: EngineSpec
   readonly broken: EnginePart | null
   readonly active: boolean
   readonly intro: boolean
 }
 
-export function VehicleCanvas({ shape, broken, active, intro }: VehicleCanvasProps) {
+export function VehicleCanvas({ shape, engine, broken, active, intro }: VehicleCanvasProps) {
   const still = useReducedMotion()
   return (
     <Canvas
@@ -88,7 +92,14 @@ export function VehicleCanvas({ shape, broken, active, intro }: VehicleCanvasPro
     >
       <Studio floor={0} />
       <Suspense fallback={null}>
-        <Scene shape={shape} broken={broken} still={still} active={active} intro={intro} />
+        <Scene
+          shape={shape}
+          engine={engine}
+          broken={broken}
+          still={still}
+          active={active}
+          intro={intro}
+        />
       </Suspense>
       <OrbitControls
         makeDefault

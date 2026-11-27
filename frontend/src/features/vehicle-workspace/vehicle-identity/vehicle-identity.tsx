@@ -54,6 +54,7 @@ export function VehicleIdentity({ vehicle }: VehicleIdentityProps) {
     <header className={styles.identity}>
       <VehicleScene
         shape={body}
+        engineModel={vehicle.engine_model}
         label={t("vehicle:scene.vehicle", { name })}
         faultCode={anomaly ? (selected?.anomaly_type ?? null) : null}
         highlight={pointing}

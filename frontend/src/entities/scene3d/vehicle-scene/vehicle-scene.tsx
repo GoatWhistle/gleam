@@ -1,7 +1,8 @@
-import { type ReactNode, useState } from "react"
+import { type ReactNode, useMemo, useState } from "react"
 import { useMediaQuery } from "@/shared/hooks"
 import { useReducedMotion } from "@/shared/motion"
 import { faultPart } from "../engine-scene/engine-parts"
+import { engineSpec } from "../engine-scene/engine-specs"
 import { SceneCard } from "../scene-card/scene-card"
 import { SceneStage } from "../scene-stage/scene-stage"
 import { VehicleCanvas } from "./vehicle-canvas"
@@ -11,6 +12,7 @@ const WIDE = "(min-width: 64rem)"
 
 interface VehicleSceneProps {
   readonly shape: VehicleShape | null
+  readonly engineModel: string
   readonly label: string
   readonly header: ReactNode
   readonly footer: ReactNode
@@ -21,6 +23,7 @@ interface VehicleSceneProps {
 
 export function VehicleScene({
   shape,
+  engineModel,
   label,
   header,
   footer,
@@ -30,6 +33,7 @@ export function VehicleScene({
 }: VehicleSceneProps) {
   const wide = useMediaQuery(WIDE)
   const still = useReducedMotion()
+  const engine = useMemo(() => engineSpec(engineModel), [engineModel])
   const [hovered, setHovered] = useState(false)
   const [pinned, setPinned] = useState(false)
   const live = wide && shape !== null
@@ -45,6 +49,7 @@ export function VehicleScene({
         >
           <VehicleCanvas
             shape={shape}
+            engine={engine}
             broken={faultPart(faultCode)}
             active={active}
             intro={!still && faultCode !== null}

@@ -1,3 +1,4 @@
+import type { EngineIgnition, EngineSpec } from "./engine-specs"
 import { Part, Plate, Shape } from "./engine-stage"
 
 const CYLINDERS = [-0.78, -0.26, 0.26, 0.78]
@@ -22,7 +23,27 @@ function Block() {
   )
 }
 
-function Head() {
+function Igniter({ ignition }: { readonly ignition: EngineIgnition }) {
+  if (ignition === "compression") {
+    return (
+      <Shape kind="steel" position={[0, -0.02, 0]}>
+        <cylinderGeometry args={[0.035, 0.035, 0.3, 12]} />
+      </Shape>
+    )
+  }
+  return (
+    <>
+      <Shape kind="rubber">
+        <cylinderGeometry args={[0.07, 0.07, 0.24, 20]} />
+      </Shape>
+      <Shape kind="steel" position={[0, 0.14, 0]}>
+        <cylinderGeometry args={[0.045, 0.045, 0.05, 16]} />
+      </Shape>
+    </>
+  )
+}
+
+function Head({ ignition }: { readonly ignition: EngineIgnition }) {
   return (
     <Part name="head">
       <Shape kind="alloy" position={[0, 0.77, 0]}>
@@ -31,12 +52,7 @@ function Head() {
       <Plate kind="alloy" size={[2.1, 0.26, 0.78]} radius={0.08} position={[0, 1.07, 0]} />
       {CYLINDERS.map((x) => (
         <group key={x} position={[x, 1.3, 0]}>
-          <Shape kind="rubber">
-            <cylinderGeometry args={[0.07, 0.07, 0.24, 20]} />
-          </Shape>
-          <Shape kind="steel" position={[0, 0.14, 0]}>
-            <cylinderGeometry args={[0.045, 0.045, 0.05, 16]} />
-          </Shape>
+          <Igniter ignition={ignition} />
         </group>
       ))}
     </Part>
@@ -105,11 +121,11 @@ function Timing() {
   )
 }
 
-export function EngineCore() {
+export function EngineCore({ engine }: { readonly engine: EngineSpec }) {
   return (
     <>
       <Block />
-      <Head />
+      <Head ignition={engine.ignition} />
       <Intake />
       <Turbo />
       <Pan />
