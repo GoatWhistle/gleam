@@ -3,7 +3,7 @@ import { ORIGIN_LABEL, ORIGIN_PATH, useVehicle, type VehicleOrigin } from "@/ent
 import { isApiError } from "@/shared/api"
 import { useErrorText, useTranslation } from "@/shared/i18n"
 import { useLoadingIndicator } from "@/shared/motion"
-import { ButtonLink, EmptyState, ErrorState, Skeleton } from "@/shared/ui"
+import { ButtonLink, EmptyState, ErrorState, ScrollArea, Skeleton } from "@/shared/ui"
 import { ChatPanel } from "./chat-panel/chat-panel"
 import { VehicleIdentity } from "./vehicle-identity/vehicle-identity"
 import styles from "./vehicle-workspace.module.css"
@@ -71,7 +71,9 @@ export function VehicleWorkspace({ id, origin, layer }: VehicleWorkspaceProps) {
       {vehicle === undefined ? null : (
         <div className={styles.layout}>
           <aside className={styles.aside}>
-            <VehicleIdentity vehicle={vehicle} />
+            <ScrollArea className={styles.scroller}>
+              <VehicleIdentity vehicle={vehicle} />
+            </ScrollArea>
           </aside>
           <div className={styles.main}>
             <ChatPanel vehicle={vehicle} history={origin === "fleet"} />
