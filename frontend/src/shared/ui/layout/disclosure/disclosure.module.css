@@ -21,6 +21,8 @@
 
 .summary {
   min-inline-size: 0;
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
 }
 
 .chevron {
@@ -32,8 +34,9 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .trigger:hover {
-    color: var(--text-primary);
+  .trigger:hover,
+  .trigger:hover .summary {
+    color: var(--text-accent);
   }
 }
 
