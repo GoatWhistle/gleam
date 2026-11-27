@@ -26,8 +26,10 @@
 }
 
 .label {
-  composes: secondaryText from "../../../shared/styles/compose.module.css";
-  font-weight: var(--weight-medium);
+  color: var(--text-primary);
+  font-size: var(--font-size-body);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-height-body);
 }
 
 .section[data-kind="hypotheses"] .label {
