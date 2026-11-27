@@ -22,7 +22,7 @@
    ]
   },
   "semantic": {
-   "hit_at_5": 0.85,
+   "hit_at_5": 0.8,
    "hit_at_8": 0.9,
    "wrong_family": 0,
    "missed_at_8": [
@@ -34,23 +34,24 @@
   },
   "hybrid": {
    "hit_at_5": 0.9,
-   "hit_at_8": 0.925,
+   "hit_at_8": 0.9,
    "wrong_family": 0,
    "missed_at_8": [
     "q09",
     "q13",
-    "q29"
+    "q29",
+    "q37"
    ]
   }
  },
  "metrics": {
   "M1_hit_at_5": {
    "value": 0.9,
-   "threshold": ">= 0.8 and >= best baseline 0.85",
+   "threshold": ">= 0.8 and >= best baseline 0.8",
    "verdict": "good"
   },
   "M2_hit_at_8": {
-   "value": 0.925,
+   "value": 0.9,
    "threshold": ">= 0.9",
    "verdict": "good"
   },
