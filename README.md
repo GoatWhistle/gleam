@@ -121,11 +121,15 @@ cd backend
 uv run python benchmarks/rag_eval.py
 LANGUAGE_MODEL=deepseek uv run python benchmarks/answer_eval.py
 LANGUAGE_MODEL=ollama uv run python benchmarks/answer_eval.py
+uv run python benchmarks/dialog_eval.py --report benchmarks/reports/dialogs.deepseek.v2.json --concurrency 1
 ```
 
 Команды пишут `backend/benchmarks/reports/retrieval.json` и `answers.json`. Опубликованные прогоны
 лежат там же: `answers.deepseek.json` и `answers.run1.json` (локальная модель). Нужны запущенные
 PostgreSQL и Ollama и собранный индекс, см. «Запуск»; для DeepSeek — ключ и адрес API в `.env`.
+`dialog_eval.py` прогоняет 100 диалогов через HTTP API запущенного стенда (по умолчанию
+`localhost:8010`, адрес меняет `GLEAM_API_URL`) и сообщает, если стенд или модель недоступны.
+Результаты прогонов 27.11 до и после правок агента — в [доказательствах](docs/evidence.md).
 
 </details>
 

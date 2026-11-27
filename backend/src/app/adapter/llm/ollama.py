@@ -3,7 +3,7 @@ import time
 
 import httpx
 
-from app.domain.errors import ModelFailure
+from app.domain.errors import ModelFailure, ModelTimeout
 from app.domain.inference import Completion, StructuredRequest, Usage
 
 ERROR_BODY_LIMIT = 300
@@ -36,6 +36,8 @@ class OllamaChatModel:
         started = time.perf_counter()
         try:
             response = await self._client.post("/api/chat", json=body)
+        except httpx.TimeoutException as exc:
+            raise ModelTimeout(f"Ollama did not answer in time: {type(exc).__name__}") from exc
         except httpx.HTTPError as exc:
             raise ModelFailure(f"Ollama request failed: {type(exc).__name__}") from exc
         if response.status_code != httpx.codes.OK:

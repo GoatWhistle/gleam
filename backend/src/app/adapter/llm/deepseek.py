@@ -5,7 +5,7 @@ import time
 import certifi
 import httpx
 
-from app.domain.errors import ModelFailure
+from app.domain.errors import ModelFailure, ModelTimeout
 from app.domain.inference import Completion, StructuredRequest, Usage
 
 DEEPSEEK_URL = "https://api.deepseek.com"
@@ -23,6 +23,7 @@ class DeepSeekModel:
         ca_file: str | None = None,
     ) -> None:
         self._model = model
+        self.timeout_s = timeout_s
         self._client = httpx.AsyncClient(
             base_url=base_url,
             headers={"Authorization": f"Bearer {api_key}"},
@@ -48,6 +49,8 @@ class DeepSeekModel:
         started = time.perf_counter()
         try:
             response = await self._client.post("/chat/completions", json=body)
+        except httpx.TimeoutException as exc:
+            raise ModelTimeout(f"DeepSeek did not answer in time: {type(exc).__name__}") from exc
         except httpx.HTTPError as exc:
             raise ModelFailure(f"DeepSeek request failed: {type(exc).__name__}") from exc
         if response.status_code != httpx.codes.OK:

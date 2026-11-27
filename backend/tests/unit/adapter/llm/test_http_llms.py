@@ -7,7 +7,7 @@ import pytest
 
 from app.adapter.llm.deepseek import DeepSeekModel, trust
 from app.adapter.llm.ollama import OllamaChatModel
-from app.domain.errors import ModelFailure
+from app.domain.errors import ModelFailure, ModelTimeout
 from app.domain.inference import Completion, StructuredRequest
 
 REQUEST = StructuredRequest(
@@ -111,11 +111,21 @@ def test_ollama_failures_are_model_failures(response: httpx.Response) -> None:
 
 def test_network_failures_are_model_failures() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
-        raise httpx.ReadTimeout("slow", request=request)
+        raise httpx.ConnectError("refused", request=request)
 
     with pytest.raises(ModelFailure):
         deepseek(httpx.MockTransport(handler))
     with pytest.raises(ModelFailure):
+        ollama(httpx.MockTransport(handler))
+
+
+def test_slow_answers_are_timeouts() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("slow", request=request)
+
+    with pytest.raises(ModelTimeout):
+        deepseek(httpx.MockTransport(handler))
+    with pytest.raises(ModelTimeout):
         ollama(httpx.MockTransport(handler))
 
 

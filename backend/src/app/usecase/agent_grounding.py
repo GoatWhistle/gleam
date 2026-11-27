@@ -23,6 +23,7 @@ NO_CONFLICT = re.compile(
 GROUNDED = ("observations", "checks", "repair", "conflicts")
 ADJACENT_PAGES = re.compile(r"(с\. \d+)\)\s*\((?=[^()]*, с\. \d+\))")
 BAN_SECTIONS = ("observations", "hypotheses", "checks", "repair", "conflicts")
+NO_CONCLUSION_SECTIONS = ("hypotheses", "repair")
 REMOVED_NOTE = (
     "Из ответа убраны утверждения с числами, которых нет на найденных страницах руководства."
 )
@@ -52,14 +53,16 @@ class _Grounding:
 
 
 def grounded_answer(
-    raw: object, passages: Sequence[PassageHit], data: str
+    raw: object, passages: Sequence[PassageHit], data: str, conclusions: bool = True
 ) -> tuple[AnswerRecord, list[PassageHit]]:
     fields = raw if isinstance(raw, Mapping) else {}
     sections = {name: bracketed(str(fields.get(name) or "").strip()) for name in SECTIONS}
     sections = _split_conflicts(sections)
+    if not conclusions:
+        sections = {**sections, **dict.fromkeys(NO_CONCLUSION_SECTIONS, "")}
     chosen = valid_indices(cited_indices(fields), len(passages))
     if bool(fields.get("insufficient")) or not chosen:
-        return _insufficient(sections["limitations"]), []
+        return _insufficient(sections["limitations"], passages), []
     grounding = _Grounding([passages[i - 1] for i in chosen], passages, data)
     guessed = hypothesis_numbers(strip_markers(sections["hypotheses"]))
     kept = {name: keep_sentences(sections[name], grounding.keep) for name in GROUNDED}
@@ -71,7 +74,7 @@ def grounded_answer(
     if removed:
         limitations = f"{limitations} {REMOVED_NOTE}".strip()
     if not any(kept.values()):
-        return _insufficient(limitations, tuple(removed)), []
+        return _insufficient(limitations, passages, tuple(removed)), []
     texts = {**kept, "hypotheses": hypotheses, "limitations": limitations}
     shown = {name: page_markers(texts[name], passages) for name in SECTIONS}
     sources = [p.text for p in grounding.cited]
@@ -124,7 +127,9 @@ def page_markers(text: str, passages: Sequence[PassageHit]) -> str:
     return ADJACENT_PAGES.sub(r"\1; ", joined)
 
 
-def _insufficient(limitations: str, removed: tuple[str, ...] = ()) -> AnswerRecord:
+def _insufficient(
+    limitations: str, passages: Sequence[PassageHit], removed: tuple[str, ...] = ()
+) -> AnswerRecord:
     return AnswerRecord(
         insufficient=True,
         no_instruction=False,
@@ -132,6 +137,6 @@ def _insufficient(limitations: str, removed: tuple[str, ...] = ()) -> AnswerReco
         hypotheses="",
         checks="",
         repair="",
-        limitations=limitations,
+        limitations=page_markers(limitations, passages),
         unsupported_numbers=removed,
     )
