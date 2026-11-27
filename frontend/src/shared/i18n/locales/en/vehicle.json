@@ -36,7 +36,8 @@
     "garage": "Garage number",
     "engine": "Engine",
     "fuel": "Fuel",
-    "body": "Vehicle type"
+    "body": "Vehicle type",
+    "ticket": "Maintenance ticket"
   },
   "check": {
     "state": {

@@ -6,13 +6,16 @@ import {
   FleetStatusBadge,
   FUEL_LABEL,
   fuelKind,
+  URGENCY_ICON,
+  URGENCY_LABEL,
+  URGENCY_TONE,
   useSelectedCheck,
   type VehicleDetail,
   vehicleBody,
   vehicleName,
 } from "@/entities/vehicle"
 import { useTranslation } from "@/shared/i18n"
-import { DataText } from "@/shared/ui"
+import { DataText, StatusBadge } from "@/shared/ui"
 import styles from "./vehicle-identity.module.css"
 
 interface VehicleIdentityProps {
@@ -46,6 +49,7 @@ export function VehicleIdentity({ vehicle }: VehicleIdentityProps) {
   const name = vehicleName(vehicle)
   const anomaly = checkState(selected) === "anomaly"
   const [pointing, setPointing] = useState(false)
+  const ticket = vehicle.tickets.at(-1)
   return (
     <header>
       <VehicleScene
@@ -74,6 +78,19 @@ export function VehicleIdentity({ vehicle }: VehicleIdentityProps) {
                 <DataText tagged={false}>{selected.anomaly_title}</DataText>
               </Spec>
             ) : null}
+            {ticket === undefined ? null : (
+              <Spec label={t("vehicle:field.ticket")}>
+                <span className={styles.ticket}>
+                  {ticket.ticket_id}
+                  <StatusBadge
+                    tone={URGENCY_TONE[ticket.urgency]}
+                    icon={URGENCY_ICON[ticket.urgency]}
+                  >
+                    {t(URGENCY_LABEL[ticket.urgency])}
+                  </StatusBadge>
+                </span>
+              </Spec>
+            )}
             <Spec label={t("vehicle:field.plate")}>{vehicle.vehicle_id}</Spec>
             <Spec label={t("vehicle:field.body")}>
               {body === null ? <DataText>{vehicle.vehicle_type}</DataText> : t(BODY_LABEL[body])}
