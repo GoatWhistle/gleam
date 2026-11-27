@@ -32,6 +32,11 @@ class LanguageProvider(StrEnum):
     OLLAMA = "ollama"
 
 
+class EmbeddingProvider(StrEnum):
+    OLLAMA = "ollama"
+    OPENAI = "openai"
+
+
 class LogLevel(StrEnum):
     DEBUG = "DEBUG"
     INFO = "INFO"
@@ -59,6 +64,11 @@ class Settings:
     manuals_dir: str = MANUALS_DIR
     ollama_url: str = OLLAMA_URL
     embedding_model: str = EMBEDDING_MODEL
+    embedding_provider: EmbeddingProvider = EmbeddingProvider.OLLAMA
+    embedding_url: str | None = None
+    embedding_api_key: str | None = None
+    embedding_query_instruction: str | None = None
+    embedding_dimensions: int | None = None
     deepseek_api_key: str | None = None
     deepseek_url: str = DEEPSEEK_URL
     deepseek_model: str = DEEPSEEK_MODEL
@@ -98,6 +108,13 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         manuals_dir=env.get("MANUALS_DIR") or MANUALS_DIR,
         ollama_url=env.get("OLLAMA_URL") or OLLAMA_URL,
         embedding_model=env.get("EMBEDDING_MODEL") or EMBEDDING_MODEL,
+        embedding_provider=_choice(
+            env, "EMBEDDING_PROVIDER", EmbeddingProvider, EmbeddingProvider.OLLAMA
+        ),
+        embedding_url=env.get("EMBEDDING_URL") or None,
+        embedding_api_key=env.get("EMBEDDING_API_KEY") or None,
+        embedding_query_instruction=env.get("EMBEDDING_QUERY_INSTRUCTION") or None,
+        embedding_dimensions=int(_positive(env, "EMBEDDING_DIMENSIONS", 0)) or None,
         deepseek_api_key=env.get("DEEPSEEK_API_KEY") or None,
         deepseek_url=env.get("DEEPSEEK_URL") or DEEPSEEK_URL,
         deepseek_model=env.get("DEEPSEEK_MODEL") or DEEPSEEK_MODEL,

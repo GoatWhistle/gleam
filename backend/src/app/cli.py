@@ -7,9 +7,9 @@ from pathlib import Path
 from psycopg_pool import AsyncConnectionPool
 
 from app.adapter.diagnostics.neurodvs_http import NeurodvsDiagnostics
-from app.adapter.embeddings.ollama import OllamaEmbeddings
 from app.adapter.pdf.pdfium import PdfiumPages
 from app.adapter.vision.openai_vision import OpenAIVision
+from app.main import build_embeddings
 from app.repository.files import (
     EmbeddingCacheFile,
     FigureCacheFile,
@@ -41,7 +41,7 @@ async def seed_fleet(config: Settings) -> SeedReport:
 async def build_index(config: Settings) -> IndexReport:
     pool = AsyncConnectionPool(config.database_url, min_size=1, max_size=2, open=False)
     await pool.open()
-    embeddings = OllamaEmbeddings(config.ollama_url, config.embedding_model)
+    embeddings = build_embeddings(config)
     try:
         build = BuildIndex(
             lambda: PostgresUnitOfWork(pool),

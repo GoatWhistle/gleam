@@ -13,6 +13,7 @@ from app.adapter.decision.lexical import LexicalDecisionModel
 from app.adapter.decision.system_one import SystemOneModel
 from app.adapter.diagnostics.neurodvs_http import NeurodvsDiagnostics
 from app.adapter.embeddings.ollama import OllamaEmbeddings
+from app.adapter.embeddings.openai_embeddings import OpenAIEmbeddings
 from app.adapter.llm.deepseek import DeepSeekModel
 from app.adapter.llm.ollama import OllamaChatModel
 from app.adapter.log.stdlib import StdlibLogger
@@ -25,7 +26,14 @@ from app.controller.router import api_router_v1
 from app.controller.vehicles.router import VehicleUseCases
 from app.repository.files import ManualLibraryFile
 from app.repository.postgres.uow import PostgresUnitOfWork
-from app.settings import ConfigError, DecisionProvider, LanguageProvider, Settings, load_settings
+from app.settings import (
+    ConfigError,
+    DecisionProvider,
+    EmbeddingProvider,
+    LanguageProvider,
+    Settings,
+    load_settings,
+)
 from app.usecase.agent import Agent
 from app.usecase.conversation import AnswerMessage
 from app.usecase.diagnosis import ExplainCheck, RunDiagnosis
@@ -70,6 +78,22 @@ class Providers:
         if isinstance(self.language, DeepSeekModel | OllamaChatModel):
             await self.language.aclose()
         await self.pool.close()
+
+
+def build_embeddings(settings: Settings) -> Embeddings:
+    match settings.embedding_provider:
+        case EmbeddingProvider.OLLAMA:
+            return OllamaEmbeddings(settings.ollama_url, settings.embedding_model)
+        case EmbeddingProvider.OPENAI:
+            if settings.embedding_url is None:
+                raise ConfigError("EMBEDDING_PROVIDER=openai needs EMBEDDING_URL in .env")
+            return OpenAIEmbeddings(
+                settings.embedding_url,
+                settings.embedding_model,
+                api_key=settings.embedding_api_key,
+                query_instruction=settings.embedding_query_instruction,
+                dimensions=settings.embedding_dimensions,
+            )
 
 
 def build_reranker(settings: Settings) -> Reranker | None:
@@ -143,7 +167,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     logger = StdlibLogger("app", config.log_level.value)
     pool = AsyncConnectionPool(config.database_url, min_size=1, max_size=10, open=False)
     diagnostics = NeurodvsDiagnostics(config.mock_ml_url, config.mock_ml_timeout_s)
-    embeddings = OllamaEmbeddings(config.ollama_url, config.embedding_model)
+    embeddings = build_embeddings(config)
     maintenance = NeurodvsMaintenance(config.mock_toir_url)
     library = ManualLibraryFile(Path(config.manuals_dir))
     pdf = PdfiumPages(Path(config.manuals_dir), config.page_image_cache)
