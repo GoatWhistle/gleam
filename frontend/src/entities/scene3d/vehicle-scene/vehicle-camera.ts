@@ -7,9 +7,13 @@ export type Triple = readonly [number, number, number]
 export const MAX_ELEVATION = 0.45
 const NEAR_MARGIN = 0.35
 const ZOOM_STEP = 0.001
+const CLOSEST = 0.45
+const FARTHEST = 1.15
 
 interface Controls {
   readonly target: Vector3
+  minDistance: number
+  maxDistance: number
 }
 
 export function fitDistance(dims: Triple, fovDegrees: number, aspect: number): number {
@@ -34,16 +38,19 @@ export function useVehicleCamera({ dims, floor, bay, focus, ghost }: CameraOptio
   const camera = useThree((state) => state.camera) as PerspectiveCamera
   const width = useThree((state) => state.size.width)
   const height = useThree((state) => state.size.height)
+  const controls = useThree((state) => state.controls) as Controls | null
   const base = useMemo(() => new Vector3(0, floor + dims[1] / 2, 0), [floor, dims])
   const engine = useMemo(() => new Vector3(bay[0], floor + bay[1], bay[2]), [floor, bay])
   useLayoutEffect(() => {
     if (height === 0) return
     const direction = camera.position.clone().sub(base).normalize()
-    camera.position
-      .copy(base)
-      .addScaledVector(direction, fitDistance(dims, camera.fov, width / height))
+    const distance = fitDistance(dims, camera.fov, width / height)
+    camera.position.copy(base).addScaledVector(direction, distance)
     camera.updateProjectionMatrix()
-  }, [camera, base, dims, width, height])
+    if (controls === null) return
+    controls.minDistance = distance * CLOSEST
+    controls.maxDistance = distance * FARTHEST
+  }, [camera, controls, base, dims, width, height])
   useFrame((state) => {
     const amount = ghost.current
     const zoom = 1 + (focus - 1) * amount

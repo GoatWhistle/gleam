@@ -11,6 +11,7 @@ import { type ModelSetup, VehicleModel, type VehicleShape } from "./vehicle-mode
 const MS_PER_SECOND = 1000
 const STILL_GHOST = 0.7
 const MAX_FRAME_STEP = 0.1
+const ZOOM_SPEED = 0.6
 const QUARTER = Math.PI / 2
 const CAMERA = [-5.6, 2.4, 5.6] as const
 const FOV = 30
@@ -91,7 +92,7 @@ export function VehicleCanvas({ shape, broken, active, intro }: VehicleCanvasPro
       </Suspense>
       <OrbitControls
         makeDefault
-        enableZoom={false}
+        zoomSpeed={ZOOM_SPEED}
         enablePan={false}
         autoRotate={!still}
         autoRotateSpeed={0.7}
