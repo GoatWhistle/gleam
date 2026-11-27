@@ -58,8 +58,7 @@
   "pending": {
     "diagnosis": "Requesting the result of check {{session}}",
     "explanation": "The agent is reading the {{engine}} manual",
-    "question": "The agent is preparing an answer",
-    "slow": "A language model answer can take several minutes."
+    "question": "The agent is preparing an answer"
   },
   "failed": {
     "diagnosis": "Could not get the result of {{session}}",

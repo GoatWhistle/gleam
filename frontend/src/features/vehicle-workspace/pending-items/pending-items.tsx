@@ -76,7 +76,6 @@ function ExplanationProgress({ vehicle, actions }: ProgressProps) {
     return (
       <PendingReply
         label={t("workspace:pending.explanation", { engine: vehicle.engine_model })}
-        hint={t("workspace:pending.slow")}
         since={progress.submittedAt}
       />
     )
@@ -117,11 +116,7 @@ function QuestionProgress({ actions }: ProgressProps) {
           onRetry={() => void actions.ask(asked).catch(() => undefined)}
         />
       ) : (
-        <PendingReply
-          label={t("workspace:pending.question")}
-          hint={t("workspace:pending.slow")}
-          since={progress.submittedAt}
-        />
+        <PendingReply label={t("workspace:pending.question")} since={progress.submittedAt} />
       )}
     </>
   )
