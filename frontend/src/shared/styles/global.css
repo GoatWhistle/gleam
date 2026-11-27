@@ -96,12 +96,6 @@ samp {
   animation-timing-function: var(--ease-out);
 }
 
-@supports (view-transition-name: match-element) {
-  :root[data-view-transition="layout"] [data-layout-item] {
-    view-transition-name: match-element;
-  }
-}
-
 .visually-hidden {
   position: absolute;
   inset-block-start: 0;

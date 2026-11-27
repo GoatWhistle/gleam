@@ -1,6 +1,7 @@
+import { useRef } from "react"
 import { type useVehicles, type Vehicle, VehicleTile } from "@/entities/vehicle"
 import { useErrorText, useTranslation } from "@/shared/i18n"
-import type { LoadingIndicator } from "@/shared/motion"
+import { type LoadingIndicator, useFlip } from "@/shared/motion"
 import { EmptyState, ErrorState, Skeleton } from "@/shared/ui"
 import styles from "./garage.module.css"
 
@@ -14,10 +15,12 @@ function Tiles({
   readonly found: boolean
 }) {
   const { t } = useTranslation()
+  const list = useRef<HTMLUListElement>(null)
+  useFlip(list, vehicles.map((vehicle) => vehicle.vehicle_id).join(" "))
   return (
-    <ul className={styles.grid} aria-label={t("home:list")}>
+    <ul ref={list} className={styles.grid} aria-label={t("home:list")}>
       {vehicles.map((vehicle, index) => (
-        <li key={vehicle.vehicle_id}>
+        <li key={vehicle.vehicle_id} data-flip-key={vehicle.vehicle_id}>
           <VehicleTile vehicle={vehicle} index={index} found={found} />
         </li>
       ))}

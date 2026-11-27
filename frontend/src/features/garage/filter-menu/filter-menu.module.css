@@ -1,0 +1,77 @@
+.trigger {
+  composes: iconButton from "../../../shared/styles/compose.module.css";
+  position: relative;
+}
+
+.badge {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  display: grid;
+  place-items: center;
+  min-inline-size: var(--space-16);
+  block-size: var(--space-16);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-pill);
+  background-color: var(--ether);
+  color: var(--action-primary-text);
+  font-size: var(--font-size-caption);
+  font-variant-numeric: var(--font-numeric);
+  animation: var(--motion-scale-in);
+}
+
+.columns {
+  display: grid;
+  gap: var(--space-12) var(--space-24);
+}
+
+@media (min-width: 30rem) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.group {
+  display: grid;
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.legend {
+  composes: secondaryText from "../../../shared/styles/compose.module.css";
+  font-weight: var(--weight-medium);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+
+.name {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.count {
+  color: var(--text-secondary);
+  font-variant-numeric: var(--font-numeric);
+}
+
+.swatch {
+  flex: none;
+  inline-size: var(--space-12);
+  block-size: var(--space-12);
+  border-radius: var(--radius-xs);
+  background-color: var(--status-success);
+}
+
+.swatch[data-status="quarantine"] {
+  background-color: var(--status-danger);
+}
+
+.swatch[data-status="attention"] {
+  background-color: var(--status-warning);
+}

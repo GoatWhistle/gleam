@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest"
 import type { CheckSummary, Vehicle } from "@/entities/vehicle"
 import {
-  filterCounts,
   garageOrder,
-  matchesFilter,
   matchesQuery,
+  matchesSelection,
+  NO_SELECTION,
   searchKey,
+  selectionSize,
+  toggled,
 } from "@/features/garage/garage-filter"
 
 function check(status: CheckSummary["status"], score: number | null, day = 19): CheckSummary {
@@ -59,15 +61,15 @@ describe("garage filter", () => {
     ])
   })
 
-  it("counts every fleet status", () => {
-    expect(filterCounts(fleet)).toEqual({ all: 6, quarantine: 0, attention: 4, normal: 2 })
+  it("shows everything when nothing is ticked", () => {
+    expect(fleet.every((item) => matchesSelection(item, NO_SELECTION))).toBe(true)
   })
 
-  it("filters by the fleet status of the vehicle", () => {
-    const pending = vehicle("G-200", null)
-    expect(matchesFilter(pending, "all")).toBe(true)
-    expect(matchesFilter(pending, "attention")).toBe(true)
-    expect(matchesFilter(pending, "normal")).toBe(false)
+  it("keeps vehicles that match any ticked status and any ticked type", () => {
+    const selection = { statuses: toggled([], "normal" as const), bodies: [] }
+    expect(fleet.filter((item) => matchesSelection(item, selection))).toHaveLength(2)
+    expect(selectionSize({ statuses: ["normal", "attention"], bodies: ["bus"] })).toBe(3)
+    expect(toggled(["bus", "truck"], "bus")).toEqual(["truck"])
   })
 })
 

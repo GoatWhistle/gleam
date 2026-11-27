@@ -23,15 +23,12 @@ test("the garage groups the fleet by status and finds a vehicle by a spoken plat
 }) => {
   await page.goto("/")
   await expect(page.locator("#main li a")).toHaveCount(50)
-  await page
-    .getByRole("radio", { name: new RegExp(`^${vehicle.fleet.status.normal}`) })
-    .first()
-    .check()
+  await page.getByRole("button", { name: home.filter.open }).click()
+  await page.getByRole("checkbox", { name: new RegExp(`^${vehicle.fleet.status.normal}`) }).check()
   await expect(page.locator("#main li a")).toHaveCount(25)
-  await page
-    .getByRole("radio", { name: new RegExp(`^${home.filter.all}`) })
-    .first()
-    .check()
+  await page.getByRole("button", { name: home.filter.reset }).click()
+  await page.keyboard.press("Escape")
+  await expect(page.locator("#main li a")).toHaveCount(50)
   await page
     .getByRole("searchbox", { name: home.search.label })
     .fill(`${String.fromCodePoint(0x0430)} 001 ${String.fromCodePoint(0x043c, 0x0441)}`)

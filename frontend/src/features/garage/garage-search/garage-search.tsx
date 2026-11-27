@@ -7,6 +7,7 @@ import styles from "./garage-search.module.css"
 interface GarageSearchProps {
   readonly value: string
   readonly hint: ReactNode
+  readonly tools?: ReactNode
   readonly onChange: (value: string) => void
   readonly onSubmit: () => void
 }
@@ -38,7 +39,7 @@ function MicButton({ voice }: { readonly voice: Dictation }) {
   )
 }
 
-export function GarageSearch({ value, hint, onChange, onSubmit }: GarageSearchProps) {
+export function GarageSearch({ value, hint, tools, onChange, onSubmit }: GarageSearchProps) {
   const { t } = useTranslation()
   const voice = useDictation({ language: "ru", onText: (text) => onChange(text.trim()) })
   return (
@@ -66,7 +67,10 @@ export function GarageSearch({ value, hint, onChange, onSubmit }: GarageSearchPr
             onChange(event.target.value)
           }}
         />
-        {voice.supported ? <MicButton voice={voice} /> : null}
+        <span className={styles.tools}>
+          {tools}
+          {voice.supported ? <MicButton voice={voice} /> : null}
+        </span>
       </form>
       <p className={styles.hint} aria-live="polite">
         <VoiceStatus voice={voice} hint={hint} />

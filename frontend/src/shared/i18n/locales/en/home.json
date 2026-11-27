@@ -1,11 +1,11 @@
 {
   "title": "Which vehicle are we checking?",
   "filter": {
-    "all": "All",
+    "open": "Filters",
+    "active": "Filters: {{count}} selected",
     "status": "Status",
     "body": "Vehicle type",
-    "hide": "Hide filters",
-    "show": "Show filters"
+    "reset": "Clear filters"
   },
   "unavailable": {
     "title": "Vehicle list unavailable"

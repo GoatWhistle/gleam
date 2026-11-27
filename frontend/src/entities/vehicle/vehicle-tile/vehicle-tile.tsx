@@ -34,7 +34,6 @@ export function VehicleTile({ vehicle, index, found = false }: VehicleTileProps)
       className={styles.tile}
       data-status={vehicle.fleet_status}
       data-found={found || undefined}
-      data-layout-item
       style={staggerStyle(index)}
     >
       <span className={styles.stage}>
