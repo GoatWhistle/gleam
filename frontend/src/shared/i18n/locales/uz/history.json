@@ -1,0 +1,8 @@
+{
+  "trend": {
+    "rising": "Baho oshmoqda",
+    "stable": "Baho barqaror",
+    "falling": "Baho pasaymoqda",
+    "unknown": "Tendensiya uchun tekshiruvlar kam"
+  }
+}

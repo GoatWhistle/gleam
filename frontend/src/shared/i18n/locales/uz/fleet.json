@@ -1,0 +1,28 @@
+{
+  "title": "Avtopark",
+  "description": "Mashinalarning oxirgi tekshiruv boʻyicha holati. Avval karantin, guruh ichida mashinalar ogʻish bahosi boʻyicha tartiblangan.",
+  "summary": {
+    "legend": "Avtopark mashinalarini koʻrsatish",
+    "all": "Butun avtopark",
+    "allMeaning": "Barcha mashinalar ustuvorlik boʻyicha"
+  },
+  "list": "Avtopark mashinalari ustuvorlik boʻyicha",
+  "reason": {
+    "recording_failed": "Tekshiruvda xato, qayta yozish kerak",
+    "no_check": "Hali tekshiruv boʻlmagan",
+    "fault_mismatch": "Nosozlik turi dvigatelga toʻgʻri kelmaydi, tekshiruvni takrorlang"
+  },
+  "reasons": "Asos",
+  "unavailable": {
+    "title": "Avtopark xulosasi ochilmadi"
+  },
+  "empty": {
+    "title": "Avtoparkda mashina yoʻq",
+    "description": "Buyurtmachi avtoparkini seed-fleet buyrugʻi bilan yuklang, u ishga tushirish yoʻriqnomasida yozilgan."
+  },
+  "filtered": {
+    "title": "Bu guruhda mashina yoʻq",
+    "description": "Boshqa guruhni yoki butun avtoparkni tanlang."
+  },
+  "refreshFailed": "Xulosani yangilab boʻlmadi"
+}

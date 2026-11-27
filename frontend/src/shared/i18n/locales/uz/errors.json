@@ -1,0 +1,37 @@
+{
+  "kind": {
+    "network": "Server bilan aloqa yoʻq. Tarmoqni tekshirib, qayta urining.",
+    "auth": "Davom etish uchun tizimga kiring.",
+    "forbidden": "Bu boʻlimga ruxsat yoʻq.",
+    "notFound": "Bu manzilda hech narsa topilmadi.",
+    "conflict": "Maʼlumotlar oʻzgarib qoldi. Ularni yangilab, qayta urining.",
+    "validation": "Baʼzi maydonlar notoʻgʻri toʻldirilgan.",
+    "server": "Server javob bermadi. Bir daqiqadan keyin qayta urining.",
+    "unknown": "Nimadir notoʻgʻri ketdi. Qayta urining."
+  },
+  "api": {
+    "server_unavailable": "Server hozir ishlamayapti. Bir daqiqadan keyin qayta urining.",
+    "network_unavailable": "Server bilan aloqa yoʻq. Tarmoqni tekshirib, qayta urining.",
+    "not_found": "Mashina, tekshiruv yoki qoralama topilmadi.",
+    "validation_error": "Soʻrov notoʻgʻri toʻldirilgan. Sahifani yangilab, qayta urining.",
+    "invalid_question": "Savol boʻsh yoki juda uzun. Uni 2000 belgigacha qisqartiring.",
+    "warning_not_acknowledged": "Arizani yuborish uchun ogohlantirishni tasdiqlang.",
+    "nothing_to_explain": "Tushuntiradigan narsa yoʻq: tekshiruv meʼyorda yoki yozuv yaroqsiz.",
+    "invalid_diagnosis": "Tashxis xizmati kelishilgan formatda javob bermadi. Keyinroq qayta urining.",
+    "ticket_rejected": "Taʼmir tizimi arizani rad etdi. Qoralama saqlandi.",
+    "ticket_not_allowed": "Qoidalarga koʻra bu tekshiruv boʻyicha ariza berib boʻlmaydi.",
+    "diagnostics_unavailable": "Tashxis xizmati ishlamayapti. Bir daqiqadan keyin qayta urining.",
+    "maintenance_unavailable": "Taʼmir tizimi ishlamayapti, qoralama saqlandi. Keyinroq qayta yuboring.",
+    "index_not_ready": "Qoʻllanmalar bazasi yuklanmagan. Qoʻllanma boʻyicha javob berib boʻlmaydi.",
+    "embeddings_failure": "Qoʻllanmalardan qidiruv javob bermayapti. Bir daqiqadan keyin qayta urining.",
+    "model_failure": "Til modeli javob bermadi. Bir daqiqadan keyin qayta urining.",
+    "decision_failure": "Agent harakatni tanlay olmadi. Savolni qayta bering.",
+    "unknown_engine": "Bu mashina dvigateli uchun qoʻllanmalar yoʻq.",
+    "service_unavailable": "Tashqi xizmat ishlamayapti. Bir daqiqadan keyin qayta urining.",
+    "internal_error": "Xizmatda ichki xato. Bir daqiqadan keyin qayta urining."
+  },
+  "boundary": {
+    "title": "Sahifa ochilmadi",
+    "description": "Sahifani yangilang. Xato takrorlansa, tafsilotlar brauzer konsolida bor."
+  }
+}

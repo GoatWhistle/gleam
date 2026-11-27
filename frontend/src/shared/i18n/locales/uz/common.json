@@ -1,0 +1,69 @@
+{
+  "app": {
+    "name": "Gleam",
+    "tagline": "Tashxis suhbatdan boshlanadi"
+  },
+  "meta": {
+    "description": "Avtopark mexanigining ish joyi: dvigatelni tovush boʻyicha tekshirish natijasi, qoʻllanmadan bet koʻrsatilgan javoblar va nuqson tekshiruviga ariza.",
+    "visual": {
+      "fault": "1-silindrda yonish uzilishi"
+    }
+  },
+  "shell": {
+    "navigation": "Asosiy menyu",
+    "garage": "Garaj",
+    "fleet": "Avtopark",
+    "skip": "Asosiy qismga oʻtish"
+  },
+  "action": {
+    "back": "Orqaga",
+    "retry": "Qayta urinish",
+    "close": "Yopish",
+    "copy": "Nusxalash",
+    "copied": "Nusxalandi",
+    "copyFailed": "Nusxalab boʻlmadi",
+    "home": "Bosh sahifaga",
+    "speak": "Ovozda oʻqish",
+    "stopSpeaking": "Oʻqishni toʻxtatish"
+  },
+  "state": {
+    "loading": "Yuklanmoqda"
+  },
+  "data": {
+    "short": "RU",
+    "language": "Buyurtmachi maʼlumotlaridan ruscha matn"
+  },
+  "value": {
+    "none": "maʼlumot yoʻq",
+    "noneLabel": "Qiymat yoʻq"
+  },
+  "theme": {
+    "legend": "Mavzu",
+    "light": "Yorugʻ mavzu",
+    "dark": "Qorongʻi mavzu"
+  },
+  "language": {
+    "legend": "Interfeys tili",
+    "short": {
+      "ru": "RU",
+      "en": "EN",
+      "uz": "UZ",
+      "kk": "KK",
+      "ky": "KY",
+      "hi": "HI"
+    }
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Sahifa topilmadi",
+    "description": "Manzilda xato boʻlishi yoki sahifa koʻchirilgan boʻlishi mumkin.",
+    "help": "Mavjud boʻlimlar"
+  },
+  "elapsed": {
+    "seconds": "{{seconds}} s oʻtdi",
+    "minutes": "{{minutes}} daq {{seconds}} s oʻtdi"
+  },
+  "menu": {
+    "current": "{{label}}: {{value}}"
+  }
+}

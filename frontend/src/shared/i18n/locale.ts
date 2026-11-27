@@ -1,4 +1,4 @@
-export const LOCALES = ["ru", "en"] as const
+export const LOCALES = ["ru", "en", "uz", "kk", "ky", "hi"] as const
 
 export type Locale = (typeof LOCALES)[number]
 
@@ -6,7 +6,14 @@ export const DEFAULT_LOCALE: Locale = "ru"
 
 export const LOCALE_STORAGE_KEY = "app-locale"
 
-export const INTL_LOCALE: Readonly<Record<Locale, string>> = { ru: "ru-RU", en: "en-GB" }
+export const INTL_LOCALE: Readonly<Record<Locale, string>> = {
+  ru: "ru-RU",
+  en: "en-GB",
+  uz: "uz-Latn-UZ",
+  kk: "kk-KZ",
+  ky: "ky-KG",
+  hi: "hi-IN",
+}
 
 export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && (LOCALES as readonly string[]).includes(value)

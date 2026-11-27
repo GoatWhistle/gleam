@@ -1,0 +1,144 @@
+{
+  "conversation": "Mashina haqida suhbat",
+  "page": "Tekshiruv",
+  "diagnose": "Tashxis natijasini olish",
+  "missing": {
+    "title": "Mashina topilmadi",
+    "description": "Avtoparkda bunday davlat raqamli mashina yoʻq."
+  },
+  "empty": {
+    "title": "Hali natija yoʻq",
+    "recorded": "Yozuv sanasi: {{date}}",
+    "description": "Hali tahlil qilinmagan"
+  },
+  "deviation": {
+    "show": "Ogʻishlar grafigi",
+    "title": "Dvigatel qanday oʻzgardi",
+    "lead": "Har bir tekshiruvda dvigatel tovushi meʼyordan qanchalik farq qiladi.",
+    "rising": "Yomonlashdi",
+    "stable": "Oʻzgarishsiz",
+    "falling": "Yaxshilandi",
+    "unknown": "Solishtirish uchun tekshiruvlar kam",
+    "change": "{{day}}: {{from}} edi, hozir {{to}}",
+    "good": "Meʼyor",
+    "bad": "Ogʻish",
+    "missing": "Yozuv yoʻq",
+    "none": "yoʻq"
+  },
+  "picker": {
+    "none": "Bu mashinada tekshiruvlar yoʻq."
+  },
+  "verdict": {
+    "check": "Tekshiruv sanasi: {{date}}",
+    "modelFault": "Tashxis modeli aniqlagan tur",
+    "warnings": "Ogohlantirishlar",
+    "score": "Ogʻish bahosi",
+    "confidence": "Model ishonchi",
+    "threshold": "Ariza chegarasi {{threshold}}",
+    "risk": "Xavf: {{level}}",
+    "riskBasis": "Xavf asosi",
+    "basis": "Xulosa nimaga asoslangan",
+    "ticket": "Ariza yaratish",
+    "explain": "Qoʻllanma boʻyicha tushuntirish",
+    "heard": "Qurilma eshityapti",
+    "why": "Nega",
+    "session": "Tekshiruv raqami",
+    "code": "Nosozlik kodi",
+    "sure": {
+      "high": "Qurilma amin",
+      "partial": "Qurilma toʻliq amin emas",
+      "low": "Qurilma amin emas"
+    }
+  },
+  "basis": {
+    "recorded": "Yozilgan",
+    "model": "Model versiyasi",
+    "rule": "Xulosa til modelisiz, tashxis modeli javobidan qoidalar boʻyicha tuzilgan. Ishonch {{threshold}} va undan yuqori boʻlsa, ariza berish mumkin."
+  },
+  "pending": {
+    "diagnosis": "{{session}} tekshiruvi natijasi soʻralmoqda",
+    "explanation": "Agent {{engine}} qoʻllanmasini oʻqimoqda",
+    "question": "Agent javob tayyorlamoqda"
+  },
+  "failed": {
+    "diagnosis": "{{session}} natijasini olib boʻlmadi",
+    "explanation": "{{session}} tekshiruvi uchun tushuntirish olinmadi"
+  },
+  "delivery": {
+    "sending": "Yuborilmoqda",
+    "failed": "Yuborilmadi"
+  },
+  "quick": {
+    "label": "Tezkor savollar",
+    "checks": "Nimani tekshirish kerak?",
+    "drive": "Oʻzi yurib bora oladimi?"
+  },
+  "answer": {
+    "observations": "Kuzatuvlar",
+    "hypotheses": "Taxminlar",
+    "hypothesisNote": "Agent taxmini, qoʻllanmadan emas",
+    "checks": "Nimani tekshirish kerak",
+    "repair": "Ehtimoliy taʼmir",
+    "conflicts": "Qoʻllanmalarda qarama-qarshilik",
+    "conflictsNote": "Qoʻllanmalar bir-biriga mos kelmaydi. Agent ikkala matnni ham keltiradi. Ishlab chiqaruvchi aniqlik kiritmaguncha, ehtiyotkorrogʻiga amal qiling.",
+    "sources": "Manba",
+    "limitations": "Cheklovlar",
+    "ban": "Bu yerda reysga chiqarishni taqiqlash agentning tavsiyasi, qoʻllanmadagi taqiq emas.",
+    "unverified": "Shunday belgilangan sonlar keltirilgan betlarda topilmadi.",
+    "unverifiedMark": "qoʻllanmada tasdiqlanmagan",
+    "noInstruction": "{{engine}} qoʻllanmasida bu nosozlik boʻyicha yoʻriqnoma yoʻq. Nuqson tekshiruvi tavsiya etiladi.",
+    "draftReady": "Ariza qoralamasi tayyor",
+    "draftRefused": "Ariza tuzilmadi",
+    "openDraft": "Qoralamani ochish",
+    "openRefusal": "Batafsil",
+    "removedCount": "Manbasiz olib tashlandi: {{count, number}}",
+    "more": "Batafsil"
+  },
+  "tools": {
+    "get_diagnosis": "Tekshiruv natijasini oldi",
+    "search_manual": "Qoʻllanmadan qidirdi",
+    "create_ticket_draft": "Ariza qoralamasini tayyorladi",
+    "model": "Til modeli"
+  },
+  "mode": {
+    "deepseek": "DeepSeek",
+    "ollama": "Ollama mahalliy modeli",
+    "none": "Javob til modelisiz tuzildi"
+  },
+  "voice": {
+    "start": "Savolni ovozda aytish",
+    "stop": "Yozishni toʻxtatish",
+    "clock": "{{minutes}}:{{seconds}}",
+    "recording": "Yozilmoqda",
+    "transcribing": "Nutq tanib olinmoqda",
+    "error": {
+      "denied": "Mikrofonga ruxsat yoʻq. Brauzer sozlamalarida ruxsat bering va mikrofonni yana bosing.",
+      "silence": "Nutq tanib olinmadi. Mikrofonga yaqinroq gapiring va yana urinib koʻring.",
+      "network": "Server bilan aloqa yoʻq. Internetni tekshiring yoki savolni yozib yuboring.",
+      "unavailable": "Nutqni tanish xizmati javob bermadi. Yana urinib koʻring yoki savolni yozib yuboring.",
+      "microphone": "Mikrofon topilmadi. Uni ulang yoki savolni yozib yuboring.",
+      "failed": "Nutqni tanib boʻlmadi. Savolni yozib yuboring."
+    },
+    "language": {
+      "label": "Ovozli kiritish tili"
+    },
+    "short": {
+      "ru": "RU",
+      "uz": "UZ",
+      "kk": "KK",
+      "ky": "KY",
+      "hi": "HI"
+    }
+  },
+  "toolSummary": {
+    "diagnosis": "Tekshiruv {{session}}: {{status}}",
+    "diagnosisCode": "Tekshiruv {{session}}: {{status}}, nosozlik {{code}}",
+    "diagnosisMissing": "Tekshiruv {{session}} topilmadi",
+    "search": "«{{query}}» soʻrovi: {{count, number}} ta parcha",
+    "instructions": "Nosozlik boʻyicha yoʻriqnomali parchalar: {{count, number}}",
+    "draft": "Qoralama tayyorlandi",
+    "draftId": "Qoralama {{id}}",
+    "refused": "Qoralama tuzilmadi, sababi javobda",
+    "notAsked": "Tuzilmadi: mexanik ariza soʻramadi"
+  }
+}

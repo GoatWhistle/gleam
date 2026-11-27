@@ -1,0 +1,22 @@
+{
+  "title": "Булак",
+  "page": "PDF, {{page}}-бет",
+  "chip": "{{manual}}, {{page}}-б.",
+  "open": "Колдонмонун бетин ачуу",
+  "pageWord": "б.",
+  "pageRef": "{{page}}-б.",
+  "kindRef": "{{kind}}, {{page}}-б.",
+  "refTitle": "{{manual}}, {{page}}-б. Бетти ачуу",
+  "kind": {
+    "re": "ЭК",
+    "rk": "РК"
+  },
+  "imageUnavailable": "Беттин сүрөтү жүктөлгөн жок",
+  "imageAlt": "PDF, {{page}}-бет, {{manual}}",
+  "markMissing": "Сүрөттөн цитата табылган жок.",
+  "cited": "Цитата",
+  "citedFigure": "Сүрөт",
+  "figureRef": "Сүрөт, {{page}}-б.",
+  "figures": "Колдонмодогу сүрөттөр",
+  "figureOpen": "{{page}}-беттеги сүрөттү ачуу, {{manual}}"
+}

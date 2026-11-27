@@ -1,0 +1,35 @@
+{
+  "title": "Qaysi mashinani tekshiramiz?",
+  "filter": {
+    "open": "Filtrlar",
+    "active": "Filtrlar: {{count}} ta tanlandi",
+    "status": "Holat",
+    "body": "Mashina turi"
+  },
+  "unavailable": {
+    "title": "Mashinalar roʻyxati ochilmadi"
+  },
+  "empty": {
+    "title": "Garajda mashina yoʻq",
+    "description": "Buyurtmachi avtoparkini seed-fleet buyrugʻi bilan yuklang, u ishga tushirish yoʻriqnomasida yozilgan."
+  },
+  "filtered": {
+    "title": "Bunday holatdagi mashina yoʻq",
+    "description": "Boshqa filtrni tanlang."
+  },
+  "checked": "Tekshiruv {{date}}",
+  "noCheck": "Hali tekshiruv boʻlmagan",
+  "search": {
+    "label": "Mashina raqami",
+    "placeholder": "Mashina raqami yoki modeli",
+    "count": "Topilgan mashinalar: {{count}}",
+    "found": "Topildi: {{garage}}, {{name}}",
+    "open": "Chatni ochish",
+    "speak": "Raqamni aytish",
+    "stop": "Yozishni toʻxtatish",
+    "listening": "Eshityapman…",
+    "transcribing": "Tanib olyapman…",
+    "voiceError": "Eshitmadim. Raqamni yana bir bor ayting yoki yozing."
+  },
+  "list": "Avtopark mashinalari"
+}

@@ -34,7 +34,8 @@
         const theme = localStorage.getItem("app-theme")
         document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light"
         const stored = localStorage.getItem("app-locale")
-        document.documentElement.lang = stored === "en" ? "en" : "ru"
+        const locales = ["ru", "en", "uz", "kk", "ky", "hi"]
+        document.documentElement.lang = locales.includes(stored) ? stored : "ru"
       } catch {
         document.documentElement.dataset.theme = "light"
       }

@@ -11,7 +11,7 @@ import {
 
 const CYRILLIC = new RegExp(`[${String.fromCodePoint(0x400)}-${String.fromCodePoint(0x4ff)}]`)
 const CYRILLIC_ESCAPE = /\\u(04[0-9a-f]{2}|\{4[0-9a-f]{2}\})/i
-const RU_LOCALE = "src/shared/i18n/locales/ru/"
+const CYRILLIC_LOCALES = ["ru", "kk", "ky"].map((code) => `src/shared/i18n/locales/${code}/`)
 const LETTER = /\p{L}/u
 const TEXT_ATTRIBUTES = new Set([
   "aria-label",
@@ -38,7 +38,8 @@ const DOM_TEXT_PROPERTIES = new Set(["title", "textContent", "innerText", "ariaL
 const DOM_TEXT_ATTRIBUTES = new Set(["aria-label", "title", "alt", "placeholder"])
 
 export function allowsCyrillic(path: string): boolean {
-  return (path.startsWith(RU_LOCALE) && path.endsWith(".json")) || isGenerated(path)
+  const dictionary = CYRILLIC_LOCALES.some((prefix) => path.startsWith(prefix))
+  return (dictionary && path.endsWith(".json")) || isGenerated(path)
 }
 
 export const cyrillic: Check = {
@@ -46,7 +47,9 @@ export const cyrillic: Check = {
   run: (files) =>
     files.flatMap((file): Violation[] => {
       if (allowsCyrillic(file.path)) return []
-      const where = isDictionary(file.path) ? "cyrillic outside the ru dictionary" : "cyrillic"
+      const where = isDictionary(file.path)
+        ? "cyrillic outside the ru, kk and ky dictionaries"
+        : "cyrillic"
       return file.text
         .split(/\r?\n/)
         .filter((line) => CYRILLIC.test(line) || CYRILLIC_ESCAPE.test(line))
