@@ -58,11 +58,9 @@ export function Fleet() {
   return (
     <div className={styles.fleet}>
       <FleetSummary
-        vehicles={ordered}
         counts={counts}
         awaiting={awaitingTicket(ordered)}
         value={filter}
-        selectedId={selected?.vehicle_id}
         onChange={setFilter}
       />
       {query.isRefetchError ? (

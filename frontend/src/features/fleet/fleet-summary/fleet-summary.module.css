@@ -1,7 +1,3 @@
-.summary {
-  gap: var(--space-20);
-}
-
 .controls {
   display: grid;
   align-items: center;
