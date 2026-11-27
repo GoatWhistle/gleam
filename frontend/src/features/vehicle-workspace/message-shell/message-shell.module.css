@@ -8,7 +8,30 @@
 }
 
 .message[data-fresh="true"] {
+  transform-origin: 0 0;
   animation: var(--motion-message-in);
+}
+
+.message[data-author="technician"][data-fresh="true"] {
+  transform-origin: 100% 100%;
+}
+
+.message[data-author="gleam"][data-fresh="true"] .body > * {
+  animation: var(--motion-message-part-in);
+  animation-delay: calc(var(--stagger) * 2);
+}
+
+.message[data-author="gleam"][data-fresh="true"] .body > :nth-child(2) {
+  animation-delay: calc(var(--stagger) * 4);
+}
+
+.message[data-author="gleam"][data-fresh="true"] .body > :nth-child(n + 3) {
+  animation-delay: calc(var(--stagger) * 6);
+}
+
+.message[data-author="gleam"][data-fresh="true"] .meta {
+  animation: var(--motion-message-part-in);
+  animation-delay: calc(var(--stagger) * 8);
 }
 
 .author {

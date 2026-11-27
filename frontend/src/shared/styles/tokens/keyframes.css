@@ -71,6 +71,14 @@
   }
 }
 
+@keyframes kf-message-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--shift-message)) scale(var(--enter-scale));
+    filter: blur(var(--blur-soft));
+  }
+}
+
 @keyframes kf-rise-in {
   from {
     opacity: 0;
