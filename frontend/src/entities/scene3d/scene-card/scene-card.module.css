@@ -1,0 +1,33 @@
+.card {
+  display: grid;
+  gap: var(--space-8);
+  min-inline-size: 0;
+  padding: var(--space-16);
+  border-radius: var(--radius-xl);
+  background-color: var(--surface-sunken);
+  animation: var(--motion-fade-in);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-inline-size: 0;
+}
+
+.stage {
+  aspect-ratio: 4 / 3;
+  min-inline-size: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.stage[data-tall] {
+  aspect-ratio: 4 / 5;
+}
+
+.stage:active {
+  cursor: grabbing;
+}

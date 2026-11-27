@@ -35,31 +35,65 @@
   font-size: var(--font-size-body);
 }
 
-.facts {
+.scene {
   grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--term-min)), 1fr));
-  gap: var(--space-8) var(--space-16);
-  font-size: var(--font-size-body-sm);
-  line-height: var(--line-height-body-sm);
 }
 
-.facts div {
-  display: grid;
-  gap: var(--space-2);
-  min-inline-size: 0;
+.kind {
+  font-weight: var(--weight-medium);
 }
 
-.facts dt {
+.garage {
+  composes: monoText from "../../../shared/styles/compose.module.css";
   display: inline-flex;
   align-items: center;
   gap: var(--space-4);
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
+  padding: var(--space-2) var(--space-8);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-raised);
+  box-shadow: var(--shadow-ring);
 }
 
-@media (max-width: 29.99rem) {
-  .facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.specs {
+  display: grid;
+  padding-block-start: var(--space-4);
+}
+
+.spec {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  min-block-size: var(--target-min);
+  border-block-start: var(--hairline) solid var(--border-subtle);
+}
+
+.term {
+  composes: secondaryText from "../../../shared/styles/compose.module.css";
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.value {
+  min-inline-size: 0;
+  font-weight: var(--weight-medium);
+  text-align: end;
+}
+
+.chips {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+@media (min-width: 64rem) {
+  .identity {
+    gap: var(--space-16);
+  }
+
+  .chips[data-scene] {
+    display: none;
   }
 }

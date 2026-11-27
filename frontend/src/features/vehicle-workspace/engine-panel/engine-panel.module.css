@@ -1,0 +1,6 @@
+.model {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-weight: var(--weight-medium);
+}

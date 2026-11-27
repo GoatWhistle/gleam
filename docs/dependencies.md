@@ -49,6 +49,22 @@
 | i18next, react-i18next | 26.4.3, 17.0.16 | MIT | Тексты RU и EN |
 | lucide-react | 1.55.0 | ISC | Иконки |
 | clsx | 2.1.1 | MIT | Классы CSS |
+| three | 0.187.0 | MIT | 3D-сцены машины и двигателя на экране машины |
+| @react-three/fiber, @react-three/drei | 9.8.2, 10.7.9 | MIT | React-обвязка three, свет, тени, загрузка glTF, вращение мышью |
+
+## Какие 3D-модели используются?
+
+Модели скачаны с Sketchfab, сжаты (`meshopt`, текстуры WebP до 1024 px) и лежат в
+`frontend/public/models/`, стенд не обращается за ними в сеть. Геометрия и текстуры не менялись,
+из сцены УАЗ удалена земля.
+
+| Файл | Модель, автор | Лицензия | Где используется |
+|---|---|---|---|
+| `offroad.glb` | [Red Expedition (UAZ Hunter)](https://sketchfab.com/3d-models/01de3d58f22c4f34b056c03cadb4e7d0), tafooR | CC BY 4.0 | Внедорожники УАЗ |
+| `bus.glb` | [Generic Town Bus](https://sketchfab.com/3d-models/14fe03d792914d51b6c6250b393c44fd), own.guest | CC BY 4.0 | Автобусы ПАЗ |
+| `truck.glb` | [Kamaz 5330](https://sketchfab.com/3d-models/e86a62f4b8c84e03b2c6e32c51474bc7), davidbroutian | CC BY 4.0 | Грузовики МАЗ и Урал |
+
+Двигатель на экране машины собран из примитивов в коде команды (`frontend/src/entities/scene3d/`).
 
 ## Какие модели и данные используются?
 

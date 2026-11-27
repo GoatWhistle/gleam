@@ -35,6 +35,7 @@ htmlcov/
 *.egg-info/
 
 models/
+!frontend/public/models/
 *.safetensors
 *.pt
 *.gguf

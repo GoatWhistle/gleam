@@ -1,0 +1,82 @@
+import { useGLTF } from "@react-three/drei"
+import { useFrame } from "@react-three/fiber"
+import { useMemo } from "react"
+import { Box3, type Material, Mesh, type Object3D, Vector3 } from "three"
+import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
+import type { EnginePart } from "../engine-scene/engine-parts"
+import { EngineBay } from "./vehicle-parts"
+
+export type VehicleShape = "offroad" | "bus" | "truck"
+
+export interface ModelSetup {
+  readonly url: string
+  readonly turn: number
+  readonly bay: readonly [number, number, number]
+  readonly bayScale: number
+}
+
+const TARGET_LENGTH = 5
+const GHOST_OPACITY = 0.12
+
+interface Prepared {
+  readonly scene: Object3D
+  readonly fading: readonly Material[]
+  readonly scale: number
+  readonly offset: readonly [number, number, number]
+}
+
+function ghostable(material: Material): Material {
+  const copy = material.clone()
+  copy.transparent = true
+  return copy
+}
+
+function prepare(source: Object3D, turn: number): Prepared {
+  const scene = clone(source)
+  scene.rotation.y = turn
+  scene.updateMatrixWorld(true)
+  const fading: Material[] = []
+  scene.traverse((object) => {
+    if (!(object instanceof Mesh)) return
+    const list = Array.isArray(object.material) ? object.material : [object.material]
+    const copies = list.map(ghostable)
+    fading.push(...copies)
+    object.material = Array.isArray(object.material) ? copies : copies[0]
+  })
+  const box = new Box3().setFromObject(scene)
+  const size = box.getSize(new Vector3())
+  const center = box.getCenter(new Vector3())
+  return {
+    scene,
+    fading,
+    scale: TARGET_LENGTH / Math.max(size.x, size.z, Number.EPSILON),
+    offset: [-center.x, -box.min.y, -center.z],
+  }
+}
+
+interface VehicleModelProps {
+  readonly setup: ModelSetup
+  readonly ghost: { readonly current: number }
+  readonly broken: EnginePart | null
+  readonly still: boolean
+}
+
+export function VehicleModel({ setup, ghost, broken, still }: VehicleModelProps) {
+  const gltf = useGLTF(setup.url, false, true)
+  const model = useMemo(() => prepare(gltf.scene, setup.turn), [gltf.scene, setup.turn])
+  useFrame(() => {
+    const opacity = 1 - (1 - GHOST_OPACITY) * ghost.current
+    for (const material of model.fading) {
+      material.opacity = opacity
+      material.depthWrite = ghost.current < 0.5
+    }
+  })
+  return (
+    <group>
+      <group scale={model.scale}>
+        <primitive object={model.scene} position={[...model.offset]} />
+      </group>
+      <EngineBay at={setup.bay} scale={setup.bayScale} broken={broken} still={still} />
+    </group>
+  )
+}
