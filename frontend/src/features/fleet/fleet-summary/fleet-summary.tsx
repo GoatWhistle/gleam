@@ -1,71 +1,74 @@
-import {
-  FLEET_STATUS_ICON,
-  FLEET_STATUS_LABEL,
-  FLEET_STATUS_MEANING,
-  FLEET_STATUS_TONE,
-} from "@/entities/vehicle"
+import { FLEET_STATUS_ICON, FLEET_STATUS_LABEL, type Vehicle } from "@/entities/vehicle"
 import { type MessageKey, useFormatters, useTranslation } from "@/shared/i18n"
-import { type IconName, RadioCards, Stat, StatusBadge, type StatusTone } from "@/shared/ui"
+import { Card, type IconName, Segmented, StatusBadge } from "@/shared/ui"
 import { FLEET_FILTERS, type FleetFilter } from "../fleet-order"
+import { FleetStrip } from "../fleet-strip/fleet-strip"
+import styles from "./fleet-summary.module.css"
 
-interface FilterFace {
-  readonly label: MessageKey
-  readonly meaning: MessageKey
-  readonly tone: StatusTone
-  readonly icon: IconName
+const FILTER_LABEL: Readonly<Record<FleetFilter, MessageKey>> = {
+  ...FLEET_STATUS_LABEL,
+  all: "fleet:summary.all",
 }
 
-const WHOLE_FLEET: FilterFace = {
-  label: "fleet:summary.all",
-  meaning: "fleet:summary.allMeaning",
-  tone: "neutral",
-  icon: "vehicle",
-}
-
-function faceOf(filter: FleetFilter): FilterFace {
-  if (filter === "all") return WHOLE_FLEET
-  return {
-    label: FLEET_STATUS_LABEL[filter],
-    meaning: FLEET_STATUS_MEANING[filter],
-    tone: FLEET_STATUS_TONE[filter],
-    icon: FLEET_STATUS_ICON[filter],
-  }
+const FILTER_ICON: Readonly<Record<FleetFilter, IconName>> = {
+  ...FLEET_STATUS_ICON,
+  all: "fleet",
 }
 
 interface FleetSummaryProps {
+  readonly vehicles: readonly Vehicle[]
   readonly counts: Readonly<Record<FleetFilter, number>>
+  readonly awaiting: number
   readonly value: FleetFilter
+  readonly selectedId: string | undefined
   readonly onChange: (filter: FleetFilter) => void
 }
 
-export function FleetSummary({ counts, value, onChange }: FleetSummaryProps) {
+function TicketNote({ quarantine, awaiting }: { quarantine: number; awaiting: number }) {
+  const { t } = useTranslation()
+  const format = useFormatters()
+  if (quarantine === 0) return null
+  if (awaiting === 0)
+    return (
+      <StatusBadge tone="success" icon="success">
+        {t("fleet:summary.covered")}
+      </StatusBadge>
+    )
+  return (
+    <StatusBadge tone="danger" icon="order">
+      {t("fleet:summary.awaiting", { count: format.integer(awaiting) })}
+    </StatusBadge>
+  )
+}
+
+export function FleetSummary({
+  vehicles,
+  counts,
+  awaiting,
+  value,
+  selectedId,
+  onChange,
+}: FleetSummaryProps) {
   const { t } = useTranslation()
   const format = useFormatters()
   return (
-    <RadioCards
-      label={t("fleet:summary.legend")}
-      layout="grid"
-      value={value}
-      onChange={onChange}
-      options={FLEET_FILTERS.map((filter) => {
-        const face = faceOf(filter)
-        const alarm = filter === "quarantine" && counts[filter] > 0
-        return {
-          value: filter,
-          content: (
-            <Stat
-              label={
-                <StatusBadge tone={face.tone} icon={face.icon}>
-                  {t(face.label)}
-                </StatusBadge>
-              }
-              value={format.integer(counts[filter])}
-              caption={t(face.meaning)}
-              tone={alarm ? "danger" : "default"}
-            />
-          ),
-        }
-      })}
-    />
+    <Card as="div" className={styles.summary}>
+      <div className={styles.controls}>
+        <Segmented
+          label={t("fleet:summary.legend")}
+          layout="wrap"
+          value={value}
+          onChange={onChange}
+          options={FLEET_FILTERS.map((filter) => ({
+            value: filter,
+            label: t(FILTER_LABEL[filter]),
+            icon: FILTER_ICON[filter],
+            count: format.integer(counts[filter]),
+          }))}
+        />
+        <TicketNote quarantine={counts.quarantine} awaiting={awaiting} />
+      </div>
+      <FleetStrip vehicles={vehicles} filter={value} selectedId={selectedId} />
+    </Card>
   )
 }

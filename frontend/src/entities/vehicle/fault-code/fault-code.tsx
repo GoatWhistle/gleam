@@ -6,13 +6,14 @@ interface FaultCodeProps {
   readonly code: string | null
   readonly title: string | null
   readonly tagged?: boolean
+  readonly flow?: "wrap" | "inline"
 }
 
-export function FaultCode({ code, title, tagged = true }: FaultCodeProps) {
+export function FaultCode({ code, title, tagged = true, flow = "wrap" }: FaultCodeProps) {
   const { t } = useTranslation()
   if (code === null && title === null) return null
   return (
-    <span className={styles.fault}>
+    <span className={styles.fault} data-flow={flow}>
       {code === null ? null : (
         <code className={styles.code}>
           <span className="visually-hidden">{t("vehicle:check.code")}</span>

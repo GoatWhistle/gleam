@@ -1,0 +1,180 @@
+.head,
+.row {
+  display: grid;
+  grid-template-columns: var(--space-40) minmax(0, 1fr) auto var(--icon-sm);
+  grid-template-areas:
+    "icon identity score arrow"
+    "icon problem problem arrow";
+  align-items: center;
+  gap: var(--space-4) var(--space-12);
+  padding: var(--space-12) var(--space-8);
+  font-variant-numeric: var(--font-numeric);
+}
+
+.head {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+  display: none;
+  padding-block: var(--space-8);
+  border-block-end: var(--hairline) solid var(--border-subtle);
+}
+
+.row {
+  composes: listLink from "../../../shared/styles/compose.module.css";
+  font-size: var(--font-size-body-sm);
+  line-height: var(--line-height-body-sm);
+  transition: var(--transition-control);
+}
+
+.row[aria-current="true"] {
+  background-color: var(--surface-selected);
+}
+
+.row:active {
+  scale: var(--press-scale-surface);
+}
+
+.icon {
+  grid-area: icon;
+  align-self: start;
+}
+
+.identity {
+  grid-area: identity;
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.garage {
+  composes: listTitle from "../../../shared/styles/compose.module.css";
+  font-size: var(--font-size-body);
+  font-weight: var(--weight-medium);
+}
+
+.meta {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-8);
+  min-inline-size: 0;
+}
+
+.plate {
+  composes: monoText from "../../../shared/styles/compose.module.css";
+  font-size: var(--font-size-caption);
+}
+
+.problem {
+  grid-area: problem;
+  min-inline-size: 0;
+}
+
+.note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--text-secondary);
+}
+
+.note[data-state="check_failed"],
+.note[data-state="fault_mismatch"] {
+  color: var(--text-danger);
+}
+
+.note[data-state="normal"] {
+  color: var(--text-muted);
+}
+
+.score {
+  grid-area: score;
+  display: inline-flex;
+  align-items: center;
+  justify-content: end;
+  gap: var(--space-4);
+  font-weight: var(--weight-medium);
+}
+
+.trend {
+  display: inline-flex;
+  color: var(--text-muted);
+}
+
+.trend[data-trend="rising"] {
+  color: var(--text-danger);
+}
+
+.trend[data-trend="falling"] {
+  color: var(--text-success);
+}
+
+.checked,
+.ticket {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+  display: none;
+}
+
+.checked {
+  grid-area: checked;
+}
+
+.ticket {
+  grid-area: ticket;
+}
+
+.number {
+  composes: monoText from "../../../shared/styles/compose.module.css";
+  color: var(--text-primary);
+}
+
+.arrow {
+  composes: listChevron from "../../../shared/styles/compose.module.css";
+  grid-area: arrow;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    background-color: var(--surface-hover);
+  }
+
+  .row[aria-current="true"]:hover {
+    background-color: var(--surface-selected);
+  }
+}
+
+@container fleet-table (min-width: 48rem) {
+  .head,
+  .row {
+    grid-template-columns:
+      var(--space-40) minmax(9rem, 1fr) minmax(10rem, 1.5fr) 5rem 5.5rem 6.5rem
+      var(--icon-sm);
+    grid-template-areas: "icon identity problem score checked ticket arrow";
+  }
+
+  .head {
+    display: grid;
+  }
+
+  .checked,
+  .ticket {
+    display: block;
+    color: var(--text-primary);
+    font-size: var(--font-size-body-sm);
+  }
+
+  .head .checked,
+  .head .ticket,
+  .head .score {
+    display: block;
+    color: inherit;
+    font-size: inherit;
+    font-weight: var(--weight-regular);
+  }
+
+  .score {
+    justify-content: start;
+  }
+
+  .head .score {
+    justify-self: start;
+  }
+}

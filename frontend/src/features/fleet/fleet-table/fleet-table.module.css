@@ -1,0 +1,21 @@
+.table {
+  display: grid;
+  gap: var(--space-32);
+  min-inline-size: 0;
+  container: fleet-table / inline-size;
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.count {
+  font-variant-numeric: var(--font-numeric);
+}
+
+.rows {
+  display: grid;
+  gap: var(--space-2);
+}

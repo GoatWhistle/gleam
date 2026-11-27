@@ -1,0 +1,13 @@
+.checks {
+  display: grid;
+}
+
+.date {
+  min-inline-size: var(--space-64);
+  color: var(--text-secondary);
+  font-variant-numeric: var(--font-numeric);
+}
+
+.empty {
+  composes: secondaryText from "../../../shared/styles/compose.module.css";
+}

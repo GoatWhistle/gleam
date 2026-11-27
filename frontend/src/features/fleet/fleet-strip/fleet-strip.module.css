@@ -1,0 +1,45 @@
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-2);
+  min-inline-size: 0;
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--space-24);
+  block-size: var(--space-24);
+  border-radius: var(--radius-xs);
+  background-color: var(--status-success-soft);
+  color: var(--text-success);
+  animation: var(--motion-scale-in);
+  animation-delay: calc(var(--cell, 0) * var(--stagger) / 4);
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+
+.cell[data-status="attention"] {
+  background-color: var(--status-warning-soft);
+  color: var(--text-warning);
+}
+
+.cell[data-status="quarantine"] {
+  background-color: var(--status-danger-soft);
+  color: var(--text-danger);
+}
+
+.cell[data-group-start] {
+  margin-inline-start: var(--space-8);
+}
+
+.cell[data-dimmed] {
+  opacity: var(--opacity-muted);
+}
+
+.cell[data-selected] {
+  box-shadow: var(--shadow-selected);
+  transform: translateY(calc(var(--space-2) * -1));
+}

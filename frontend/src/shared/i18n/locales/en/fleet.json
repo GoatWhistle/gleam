@@ -1,18 +1,61 @@
 {
   "title": "Fleet",
-  "description": "Each vehicle’s position from its latest check. Quarantine comes first, then by anomaly score within each group.",
+  "description": "Which vehicles go to defect inspection. The most urgent ones by their latest check come first.",
   "summary": {
     "legend": "Show fleet vehicles",
     "all": "Whole fleet",
-    "allMeaning": "Every vehicle by priority"
+    "awaiting": "In quarantine without a ticket: {{count}}",
+    "covered": "Every quarantined vehicle has a ticket"
   },
-  "list": "Fleet vehicles by priority",
+  "list": "Fleet vehicles by urgency",
   "reason": {
-    "recording_failed": "Check failed, record again",
+    "recording_failed": "Recording failed, check again",
     "no_check": "No checks yet",
-    "fault_mismatch": "Fault type does not fit the engine, repeat the check"
+    "fault_mismatch": "Fault type does not fit the engine, repeat the check",
+    "clean": "No deviation"
   },
-  "reasons": "Basis",
+  "reasons": "Why this status",
+  "engines": {
+    "title": "Where it hurts",
+    "description": "How many vehicles of each engine are in quarantine",
+    "of": "of {{total}}",
+    "label": "Quarantine {{quarantine}}, needs attention {{attention}}, normal {{normal}}"
+  },
+  "faults": {
+    "title": "Frequent faults",
+    "description": "What the latest check found across the fleet",
+    "empty": "The latest checks found no faults",
+    "count": "Vehicles with this fault"
+  },
+  "timeline": {
+    "title": "Fleet by week",
+    "description": "Vehicle status at the end of each week",
+    "unchecked": "Not checked yet",
+    "week": "Week to {{day}}: quarantine {{quarantine}}, needs attention {{attention}}, normal {{normal}}, not checked yet {{unchecked}}",
+    "unavailable": "Weekly chart unavailable",
+    "empty": "No checks yet"
+  },
+  "table": {
+    "vehicle": "Vehicle",
+    "fault": "Finding",
+    "score": "Deviation",
+    "checked": "Check",
+    "ticket": "Ticket",
+    "noTicket": "No ticket",
+    "noScore": "No score",
+    "showNormal": "Show normal vehicles: {{count}}"
+  },
+  "history": {
+    "label": "Vehicle history",
+    "checks": "Checks",
+    "chart": "Deviation by check",
+    "noScore": "none",
+    "tickets": "Tickets",
+    "awaiting": "No ticket for the latest check",
+    "noTickets": "No tickets yet",
+    "open": "Open vehicle",
+    "unavailable": "Vehicle history unavailable"
+  },
   "unavailable": {
     "title": "Fleet summary unavailable"
   },

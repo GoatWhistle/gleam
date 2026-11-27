@@ -1,5 +1,6 @@
 import type { Vehicle } from "@/entities/vehicle"
 import { useTranslation } from "@/shared/i18n"
+import { Card } from "@/shared/ui"
 import { fleetReasons } from "../fleet-reasons"
 import styles from "./fleet-reason-list.module.css"
 
@@ -12,13 +13,14 @@ export function FleetReasonList({ vehicle }: FleetReasonListProps) {
   const reasons = fleetReasons(vehicle)
   if (reasons.length === 0) return null
   return (
-    <span className={styles.reasons}>
-      <span className="visually-hidden">{t("fleet:reasons")}</span>
-      {reasons.map((reason) => (
-        <span key={reason} className={styles.reason}>
-          {t(reason)}
-        </span>
-      ))}
-    </span>
+    <Card variant="plain" title={t("fleet:reasons")}>
+      <ul className={styles.reasons}>
+        {reasons.map((reason) => (
+          <li key={reason} className={styles.reason}>
+            {t(reason)}
+          </li>
+        ))}
+      </ul>
+    </Card>
   )
 }

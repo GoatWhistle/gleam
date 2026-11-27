@@ -1,0 +1,24 @@
+.summary {
+  gap: var(--space-20);
+}
+
+.controls {
+  display: grid;
+  align-items: center;
+  gap: var(--space-12) var(--space-24);
+  min-inline-size: 0;
+}
+
+.controls > :last-child {
+  justify-self: start;
+}
+
+@media (min-width: 64rem) {
+  .controls {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .controls > :last-child {
+    justify-self: end;
+  }
+}

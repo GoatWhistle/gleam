@@ -6,6 +6,14 @@
   min-inline-size: 0;
 }
 
+.fault[data-flow="inline"] {
+  display: inline;
+}
+
+.fault[data-flow="inline"] .code {
+  margin-inline-end: var(--space-8);
+}
+
 .code {
   composes: monoText warningTint from "../../../shared/styles/compose.module.css";
   padding-inline: var(--space-4);

@@ -1,0 +1,133 @@
+.chart {
+  min-inline-size: 0;
+}
+
+.columns {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-4);
+}
+
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  justify-items: center;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.peek {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+  color: var(--text-danger);
+  font-variant-numeric: var(--font-numeric);
+  font-weight: var(--weight-semibold);
+  opacity: 0;
+  transform: translateY(var(--space-4));
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-2);
+  inline-size: 100%;
+  block-size: calc(var(--space-80) + var(--space-40));
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  animation: var(--motion-grow-up);
+  animation-delay: calc(var(--column, 0) * var(--stagger));
+}
+
+.segment,
+.swatch {
+  background-color: var(--status-success);
+}
+
+.segment {
+  flex: var(--count, 1) 1 0;
+  min-block-size: var(--space-2);
+}
+
+.segment[data-part="attention"],
+.swatch[data-part="attention"] {
+  background-color: var(--status-warning);
+}
+
+.segment[data-part="quarantine"],
+.swatch[data-part="quarantine"] {
+  background-color: var(--status-danger);
+}
+
+.segment[data-part="unchecked"],
+.swatch[data-part="unchecked"] {
+  background-color: var(--surface-sunken);
+  box-shadow: var(--shadow-ring);
+}
+
+.tick {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+  max-inline-size: none;
+  font-variant-numeric: var(--font-numeric);
+  white-space: nowrap;
+  visibility: hidden;
+}
+
+.tick[data-shown] {
+  visibility: visible;
+}
+
+.column:first-child .tick {
+  justify-self: start;
+}
+
+.column:last-child .tick {
+  justify-self: end;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-16);
+}
+
+.key {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.swatch {
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  border-radius: var(--radius-xs);
+}
+
+.empty {
+  composes: secondaryText from "../../../shared/styles/compose.module.css";
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .columns:hover .column:not(:hover) {
+    opacity: var(--opacity-muted);
+  }
+
+  .column:hover .peek {
+    opacity: 1;
+    transform: none;
+  }
+
+  .columns:hover .tick[data-shown] {
+    visibility: hidden;
+  }
+
+  .column:hover .tick,
+  .column:hover .tick[data-shown] {
+    visibility: visible;
+  }
+}

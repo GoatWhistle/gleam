@@ -1,53 +1,31 @@
 import { useMemo } from "react"
-import {
-  FiguresLegend,
-  FleetStatusBadge,
-  useVehicles,
-  VehicleList,
-  VehicleRow,
-  vehicleHref,
-} from "@/entities/vehicle"
+import { useVehicles } from "@/entities/vehicle"
+import { useMediaQuery } from "@/shared/hooks"
 import { useErrorText, useTranslation } from "@/shared/i18n"
 import { useLoadingIndicator } from "@/shared/motion"
-import { Button, EmptyState, ErrorState, Skeleton } from "@/shared/ui"
+import { Button, EmptyState, ErrorState, ScrollArea } from "@/shared/ui"
+import { EngineCard } from "./engine-card/engine-card"
+import { FaultCard } from "./fault-card/fault-card"
 import styles from "./fleet.module.css"
+import { awaitingTicket } from "./fleet-insights"
+import { FleetLoading } from "./fleet-loading/fleet-loading"
 import { fleetCounts, fleetOrder, matchesFleetFilter } from "./fleet-order"
-import { FleetReasonList } from "./fleet-reason-list/fleet-reason-list"
 import { FleetSummary } from "./fleet-summary/fleet-summary"
+import { FleetTable } from "./fleet-table/fleet-table"
+import { HistoryPanel } from "./history-panel/history-panel"
+import { TimelineCard } from "./timeline-card/timeline-card"
 import { useFleetFilter } from "./use-fleet-filter"
+import { useFleetSelection } from "./use-fleet-selection"
 
-const SKELETON_TILES = ["quarantine", "attention", "normal", "all"]
-const SKELETON_ROWS = ["first", "second", "third", "fourth"]
-
-interface FleetLoadingProps {
-  readonly visible: boolean
-}
-
-function FleetLoading({ visible }: FleetLoadingProps) {
-  const { t } = useTranslation()
-  return (
-    <div className={styles.loading} role="status" aria-label={t("common:state.loading")}>
-      {visible ? (
-        <>
-          <div className={styles.tiles}>
-            {SKELETON_TILES.map((tile) => (
-              <Skeleton key={tile} shape="block" />
-            ))}
-          </div>
-          {SKELETON_ROWS.map((row) => (
-            <Skeleton key={row} shape="block" />
-          ))}
-        </>
-      ) : null}
-    </div>
-  )
-}
+const DOCKED_QUERY = "(min-width: 75rem)"
 
 export function Fleet() {
   const { t } = useTranslation()
   const errorText = useErrorText()
   const query = useVehicles()
   const [filter, setFilter] = useFleetFilter()
+  const selection = useFleetSelection()
+  const docked = useMediaQuery(DOCKED_QUERY)
   const indicator = useLoadingIndicator({
     pending: query.isFetching,
     hasData: query.data !== undefined,
@@ -75,9 +53,18 @@ export function Fleet() {
       />
     )
   const visible = ordered.filter((vehicle) => matchesFleetFilter(vehicle, filter))
+  const requested = ordered.find((vehicle) => vehicle.vehicle_id === selection.requested)
+  const selected = requested ?? (docked ? visible[0] : undefined)
   return (
     <div className={styles.fleet}>
-      <FleetSummary counts={counts} value={filter} onChange={setFilter} />
+      <FleetSummary
+        vehicles={ordered}
+        counts={counts}
+        awaiting={awaitingTicket(ordered)}
+        value={filter}
+        selectedId={selected?.vehicle_id}
+        onChange={setFilter}
+      />
       {query.isRefetchError ? (
         <ErrorState
           title={t("fleet:refreshFailed")}
@@ -86,34 +73,37 @@ export function Fleet() {
           retryPending={query.isFetching}
         />
       ) : null}
-      {visible.length === 0 ? (
-        <EmptyState
-          icon="empty"
-          title={t("fleet:filtered.title")}
-          description={t("fleet:filtered.description")}
-          action={
-            <Button variant="secondary" icon="fleet" onClick={() => setFilter("all")}>
-              {t("fleet:summary.all")}
-            </Button>
-          }
-        />
-      ) : (
-        <>
-          <FiguresLegend />
-          <VehicleList
-            label={t("fleet:list")}
-            vehicles={visible}
-            row={(vehicle) => (
-              <VehicleRow
-                vehicle={vehicle}
-                to={vehicleHref(vehicle.vehicle_id)}
-                status={<FleetStatusBadge status={vehicle.fleet_status} />}
-                details={<FleetReasonList vehicle={vehicle} />}
-              />
-            )}
+      <ScrollArea className={styles.insights}>
+        <EngineCard vehicles={ordered} />
+        <FaultCard vehicles={ordered} />
+        <TimelineCard />
+      </ScrollArea>
+      <div className={styles.workspace}>
+        {visible.length === 0 ? (
+          <EmptyState
+            icon="empty"
+            title={t("fleet:filtered.title")}
+            description={t("fleet:filtered.description")}
+            action={
+              <Button variant="secondary" icon="fleet" onClick={() => setFilter("all")}>
+                {t("fleet:summary.all")}
+              </Button>
+            }
           />
-        </>
-      )}
+        ) : (
+          <FleetTable
+            vehicles={visible}
+            filter={filter}
+            selectedId={selected?.vehicle_id}
+            replace={docked}
+          />
+        )}
+        <HistoryPanel
+          vehicle={docked ? selected : requested}
+          docked={docked}
+          onClose={selection.clear}
+        />
+      </div>
     </div>
   )
 }

@@ -16,9 +16,17 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.wrap .option {
+  white-space: normal;
+}
+
 @container segmented (min-width: 48rem) {
   .wrap {
     display: inline-flex;
+  }
+
+  .wrap .option {
+    white-space: nowrap;
   }
 }
 

@@ -77,6 +77,12 @@
   }
 }
 
+@keyframes kf-grow-right {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
 @keyframes kf-message-in {
   from {
     opacity: 0;
