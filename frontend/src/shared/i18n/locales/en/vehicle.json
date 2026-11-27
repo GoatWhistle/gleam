@@ -67,16 +67,26 @@
       "fault_mismatch": "Mismatch with the vehicle record"
     },
     "advice": {
-      "normal": "No anomaly found, the vehicle can stay in service.",
-      "anomaly": "The unit needs a defect inspection. The manual-based explanation follows in the next message.",
-      "anomaly_low_confidence": "Possible anomaly. Recording quality or model confidence is reduced, verify the finding on site.",
-      "check_failed": "The recording is unusable, record again.",
-      "fault_mismatch": "This fault type does not occur on this vehicle’s engine, so it is a diagnostic model error, not a diagnosis. Repeat the check or run a defect inspection."
+      "normal": "No anomaly found.",
+      "anomaly": "The unit needs a defect inspection.",
+      "anomaly_low_confidence": "The device is unsure. Check the unit on site.",
+      "check_failed": "The recording failed. Nothing is said about the engine.",
+      "fault_mismatch": "The device named a fault this engine cannot have. It is a device error, not a diagnosis."
     },
     "warning": {
-      "noisy_recording": "Noisy recording: model confidence is reduced.",
-      "low_confidence": "Low model confidence: a mechanic must verify the finding.",
-      "recheck_required": "Confidence below the {{threshold}} threshold: repeat the check, a ticket is not available."
+      "noisy_recording": "Noisy recording, the result is less accurate.",
+      "low_confidence": "The device is unsure, check the unit yourself.",
+      "recheck_required": "The device is unsure: repeat the check, a ticket is not available."
+    },
+    "action": {
+      "normal": "Safe to drive",
+      "stop": "Do not release for a trip",
+      "service": "Check the unit at the next service",
+      "later": "Safe to drive, check the unit later",
+      "inspect": "Send the unit for a defect inspection",
+      "recheck": "Repeat the check",
+      "record": "Record again",
+      "mismatch": "Device error, repeat the check"
     }
   },
   "refusal": {
@@ -100,11 +110,11 @@
     "low": "Vehicle stays in service, inspect the unit at the next check"
   },
   "urgencyReason": {
-    "failure_risk": "A fault with a risk of engine failure",
-    "routine_fault": "The fault type alone does not threaten a failure",
-    "rising_score": "The anomaly score rises from check to check",
-    "noisy_recording": "Noisy recording, priority lowered",
-    "low_confidence": "Low model confidence, priority lowered"
+    "failure_risk": "This fault can stop the engine",
+    "routine_fault": "This fault does not threaten to stop the engine",
+    "rising_score": "It gets worse with every check",
+    "noisy_recording": "Noisy recording, so the urgency is lower",
+    "low_confidence": "The device is unsure, so the urgency is lower"
   },
   "fleet": {
     "label": "Fleet status",
@@ -118,5 +128,16 @@
       "attention": "Record again or inspect on site",
       "normal": "Latest check found no anomaly"
     }
+  },
+  "engine": {
+    "label": "Diagram of the {{engine}} engine",
+    "fault": "Faulty unit",
+    "healthy": "All units are fine",
+    "failed": "The recording failed, the unit is unknown",
+    "mismatch": "The device named a unit this engine does not have",
+    "pending": "No check yet"
+  },
+  "scene": {
+    "vehicle": "3D model: {{name}}"
   }
 }

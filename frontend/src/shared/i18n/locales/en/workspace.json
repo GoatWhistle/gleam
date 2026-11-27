@@ -18,7 +18,7 @@
     "none": "This vehicle has no checks."
   },
   "verdict": {
-    "check": "Check <id>{{session}}</id> from {{date}}",
+    "check": "Check from {{date}}",
     "modelFault": "Type reported by the diagnostic model",
     "warnings": "Warnings",
     "score": "Anomaly score",
@@ -26,12 +26,20 @@
     "threshold": "Ticket threshold {{threshold}}",
     "risk": "Risk: {{level}}",
     "riskBasis": "Why this risk",
-    "modelText": "Diagnostic model text",
     "basis": "What the verdict is based on",
     "ticket": "Create a ticket",
     "explain": "Explain from the manual",
     "dataCommand": "Command in the data, ignored",
-    "dataCommandHint": "The diagnostic model description contains text that looks like a command to the agent. The agent does not follow it; the verdict is computed by rules in code."
+    "dataCommandHint": "The diagnostic model description contains text that looks like a command to the agent. The agent does not follow it; the verdict is computed by rules in code.",
+    "heard": "The device hears",
+    "why": "Why",
+    "session": "Check number",
+    "code": "Fault code",
+    "sure": {
+      "high": "The device is sure",
+      "partial": "The device is not fully sure",
+      "low": "The device is unsure"
+    }
   },
   "basis": {
     "recorded": "Recorded",
@@ -55,8 +63,7 @@
   "quick": {
     "label": "Quick questions",
     "checks": "What should I check?",
-    "drive": "Can it drive to the workshop?",
-    "ticket": "Create a ticket"
+    "drive": "Can it drive to the workshop?"
   },
   "answer": {
     "observations": "Observations",

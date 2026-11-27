@@ -22,7 +22,6 @@
 
 .value {
   composes: monoText from "../../../styles/compose.module.css";
-  font-size: var(--font-size-body);
 }
 
 .track {
@@ -55,6 +54,6 @@
 }
 
 .caption {
-  composes: captionText from "../../../styles/compose.module.css";
+  composes: secondaryText from "../../../styles/compose.module.css";
   grid-column: 1 / -1;
 }

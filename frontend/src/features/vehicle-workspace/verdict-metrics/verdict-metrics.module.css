@@ -3,20 +3,3 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--panel-min)), 1fr));
   gap: var(--space-12) var(--space-24);
 }
-
-.quality {
-  grid-column: 1 / -1;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
-  color: var(--text-secondary);
-  font-size: var(--font-size-body-sm);
-}
-
-.quality[data-quality="warning"] {
-  color: var(--text-warning);
-}
-
-.quality[data-quality="bad"] {
-  color: var(--text-danger);
-}

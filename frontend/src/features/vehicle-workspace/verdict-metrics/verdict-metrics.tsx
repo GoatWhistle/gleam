@@ -1,13 +1,7 @@
-import { type Diagnosis, QUALITY_LABEL, RECHECK_CONFIDENCE } from "@/entities/vehicle"
+import { type Diagnosis, RECHECK_CONFIDENCE } from "@/entities/vehicle"
 import { useFormatters, useTranslation } from "@/shared/i18n"
-import { Icon, type IconName, Meter } from "@/shared/ui"
+import { Meter } from "@/shared/ui"
 import styles from "./verdict-metrics.module.css"
-
-const QUALITY_ICON: Readonly<Record<Diagnosis["signal_quality"], IconName>> = {
-  good: "success",
-  warning: "noise",
-  bad: "failed",
-}
 
 interface VerdictMetricsProps {
   readonly diagnosis: Diagnosis
@@ -39,12 +33,6 @@ export function VerdictMetrics({ diagnosis }: VerdictMetricsProps) {
             label: t("workspace:verdict.threshold", { threshold }),
           }}
         />
-      )}
-      {diagnosis.verdict.warnings.includes("noisy_recording") ? null : (
-        <p className={styles.quality} data-quality={diagnosis.signal_quality}>
-          <Icon name={QUALITY_ICON[diagnosis.signal_quality]} size="sm" />
-          {t(QUALITY_LABEL[diagnosis.signal_quality])}
-        </p>
       )}
     </div>
   )

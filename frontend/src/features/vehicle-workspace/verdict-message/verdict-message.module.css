@@ -1,17 +1,45 @@
+.card {
+  display: grid;
+  gap: var(--space-12);
+  min-inline-size: 0;
+  padding: var(--space-16) var(--space-20) var(--space-12);
+  border: var(--hairline) solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background-color: var(--surface-raised);
+  box-shadow: var(--shadow-raised);
+}
+
 .check {
-  composes: captionText from "../../../shared/styles/compose.module.css";
+  composes: secondaryText from "../../../shared/styles/compose.module.css";
   font-variant-numeric: var(--font-numeric);
 }
 
-.headline {
+.action {
+  composes: subheadingText from "../../../shared/styles/compose.module.css";
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.action[data-tone="danger"] {
+  color: var(--text-danger);
+}
+
+.action[data-tone="warning"] {
+  color: var(--text-warning);
+}
+
+.action[data-tone="success"] {
+  color: var(--text-success);
+}
+
+.subject {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-8) var(--space-12);
-}
-
-.advice {
-  composes: leadText from "../../../shared/styles/compose.module.css";
 }
 
 .reported {

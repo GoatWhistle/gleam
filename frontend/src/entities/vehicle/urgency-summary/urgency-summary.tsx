@@ -49,7 +49,7 @@ export function UrgencySummary({ level, reasons, title, reasonsLabel }: UrgencyS
         <StatusBadge tone={URGENCY_TONE[level]} icon={URGENCY_ICON[level]}>
           {title}
         </StatusBadge>
-        <span className={styles.meaning}>{t(URGENCY_MEANING[level])}</span>
+        <span>{t(URGENCY_MEANING[level])}</span>
       </p>
       <UrgencyBasis reasons={reasons} label={reasonsLabel} />
     </div>

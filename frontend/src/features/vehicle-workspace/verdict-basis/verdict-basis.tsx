@@ -1,6 +1,13 @@
-import { type Diagnosis, OUTCOME_KIND, RECHECK_CONFIDENCE } from "@/entities/vehicle"
+import {
+  type Diagnosis,
+  OUTCOME_KIND,
+  RECHECK_CONFIDENCE,
+  URGENCY_LABEL,
+  UrgencySummary,
+} from "@/entities/vehicle"
 import { useFormatters, useTranslation } from "@/shared/i18n"
-import { DataText, Disclosure, StatusBadge } from "@/shared/ui"
+import { Disclosure, MonoText } from "@/shared/ui"
+import { VerdictMetrics } from "../verdict-metrics/verdict-metrics"
 import styles from "./verdict-basis.module.css"
 
 interface VerdictBasisProps {
@@ -10,42 +17,49 @@ interface VerdictBasisProps {
 export function VerdictBasis({ diagnosis }: VerdictBasisProps) {
   const { t } = useTranslation()
   const format = useFormatters()
-  const failed = OUTCOME_KIND[diagnosis.verdict.outcome] === "no_data"
+  const { risk, risk_reasons: riskReasons, outcome } = diagnosis.verdict
   return (
-    <>
-      {failed || diagnosis.description.trim() === "" ? null : (
-        <figure className={styles.quote}>
-          <blockquote>
-            <DataText as="p">{diagnosis.description}</DataText>
-          </blockquote>
-          <figcaption className={styles.caption}>
-            {t("workspace:verdict.modelText")}
-            {diagnosis.instruction_in_data ? (
-              <span title={t("workspace:verdict.dataCommandHint")}>
-                <StatusBadge tone="warning" icon="alert">
-                  {t("workspace:verdict.dataCommand")}
-                </StatusBadge>
-                <span className="visually-hidden">{t("workspace:verdict.dataCommandHint")}</span>
-              </span>
-            ) : null}
-          </figcaption>
-        </figure>
-      )}
-      <Disclosure summary={t("workspace:verdict.basis")} icon="info">
+    <Disclosure summary={t("workspace:verdict.basis")} icon="info">
+      <div className={styles.details}>
         <dl className={styles.basis}>
+          <div>
+            <dt className={styles.term}>{t("workspace:verdict.session")}</dt>
+            <dd>
+              <MonoText>{diagnosis.session_id}</MonoText>
+            </dd>
+          </div>
+          {diagnosis.anomaly_type === null ? null : (
+            <div>
+              <dt className={styles.term}>{t("workspace:verdict.code")}</dt>
+              <dd>
+                <MonoText>{diagnosis.anomaly_type}</MonoText>
+              </dd>
+            </div>
+          )}
           <div>
             <dt className={styles.term}>{t("workspace:basis.recorded")}</dt>
             <dd>{format.dateTime(diagnosis.checked_at)}</dd>
           </div>
           <div>
             <dt className={styles.term}>{t("workspace:basis.model")}</dt>
-            <dd className={styles.mono}>{diagnosis.model_version}</dd>
+            <dd>
+              <MonoText>{diagnosis.model_version}</MonoText>
+            </dd>
           </div>
         </dl>
+        {OUTCOME_KIND[outcome] === "finding" ? <VerdictMetrics diagnosis={diagnosis} /> : null}
+        {risk === null || risk === undefined ? null : (
+          <UrgencySummary
+            level={risk}
+            reasons={riskReasons}
+            title={t("workspace:verdict.risk", { level: t(URGENCY_LABEL[risk]) })}
+            reasonsLabel={t("workspace:verdict.riskBasis")}
+          />
+        )}
         <p className={styles.rule}>
           {t("workspace:basis.rule", { threshold: format.number(RECHECK_CONFIDENCE, 2) })}
         </p>
-      </Disclosure>
-    </>
+      </div>
+    </Disclosure>
   )
 }

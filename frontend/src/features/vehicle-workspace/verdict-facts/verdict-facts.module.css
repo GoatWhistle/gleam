@@ -1,0 +1,52 @@
+.facts {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.fact {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.term {
+  composes: secondaryText from "../../../shared/styles/compose.module.css";
+}
+
+.reasons {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.sure {
+  --step-fill: var(--status-success);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.sure[data-tone="warning"] {
+  --step-fill: var(--status-warning);
+}
+
+.sure[data-tone="danger"] {
+  --step-fill: var(--status-danger);
+}
+
+.steps {
+  display: inline-flex;
+  gap: var(--space-4);
+}
+
+.step {
+  inline-size: var(--space-12);
+  block-size: var(--space-12);
+  border: var(--hairline) solid var(--border-control);
+  border-radius: var(--radius-pill);
+}
+
+.step[data-on] {
+  border-color: var(--step-fill);
+  background-color: var(--step-fill);
+}
