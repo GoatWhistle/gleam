@@ -9,31 +9,20 @@ from pathlib import Path
 from fastapi import FastAPI
 from psycopg_pool import AsyncConnectionPool
 
-from app.adapter.decision.lexical import LexicalDecisionModel
-from app.adapter.decision.system_one import SystemOneModel
 from app.adapter.diagnostics.neurodvs_http import NeurodvsDiagnostics
-from app.adapter.embeddings.ollama import OllamaEmbeddings
-from app.adapter.embeddings.openai_embeddings import OpenAIEmbeddings
 from app.adapter.llm.deepseek import DeepSeekModel
 from app.adapter.llm.ollama import OllamaChatModel
 from app.adapter.log.stdlib import StdlibLogger
 from app.adapter.maintenance.neurodvs_http import NeurodvsMaintenance
 from app.adapter.pdf.pdfium import PdfiumPages
-from app.adapter.rerank.openai_rerank import OpenAIReranker
 from app.controller.errors import ErrorHandlers
 from app.controller.manuals.router import ManualUseCases
 from app.controller.router import api_router_v1
 from app.controller.vehicles.router import VehicleUseCases
+from app.providers import build_decision_model, build_embeddings, build_reranker
 from app.repository.files import ManualLibraryFile
 from app.repository.postgres.uow import PostgresUnitOfWork
-from app.settings import (
-    ConfigError,
-    DecisionProvider,
-    EmbeddingProvider,
-    LanguageProvider,
-    Settings,
-    load_settings,
-)
+from app.settings import ConfigError, LanguageProvider, Settings, load_settings
 from app.usecase.agent import Agent
 from app.usecase.conversation import AnswerMessage
 from app.usecase.diagnosis import ExplainCheck, RunDiagnosis
@@ -78,46 +67,6 @@ class Providers:
         if isinstance(self.language, DeepSeekModel | OllamaChatModel):
             await self.language.aclose()
         await self.pool.close()
-
-
-def build_embeddings(settings: Settings) -> Embeddings:
-    match settings.embedding_provider:
-        case EmbeddingProvider.OLLAMA:
-            return OllamaEmbeddings(settings.ollama_url, settings.embedding_model)
-        case EmbeddingProvider.OPENAI:
-            if settings.embedding_url is None:
-                raise ConfigError("EMBEDDING_PROVIDER=openai needs EMBEDDING_URL in .env")
-            return OpenAIEmbeddings(
-                settings.embedding_url,
-                settings.embedding_model,
-                api_key=settings.embedding_api_key,
-                query_instruction=settings.embedding_query_instruction,
-                dimensions=settings.embedding_dimensions,
-            )
-
-
-def build_reranker(settings: Settings) -> Reranker | None:
-    if settings.rerank_url is None or settings.rerank_api_key is None:
-        return None
-    return OpenAIReranker(
-        settings.rerank_url,
-        settings.rerank_api_key,
-        settings.rerank_model,
-        settings.rerank_timeout_s,
-        ca_file=settings.rerank_ca_file,
-    )
-
-
-def build_decision_model(settings: Settings) -> DecisionModel:
-    match settings.decision_provider:
-        case DecisionProvider.LEXICAL:
-            return LexicalDecisionModel()
-        case DecisionProvider.SYSTEM_ONE:
-            return SystemOneModel(
-                base_url=settings.decision_url,
-                api_key=settings.decision_api_key,
-                timeout_s=settings.decision_timeout_s,
-            )
 
 
 def build_language_model(settings: Settings) -> LanguageModel | None:

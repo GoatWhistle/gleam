@@ -7,7 +7,8 @@ from app.adapter.decision.lexical import LexicalDecisionModel
 from app.adapter.decision.system_one import SystemOneModel
 from app.adapter.llm.claude_agent import ClaudeAgentModel
 from app.adapter.llm.codex_agent import CodexAgentModel
-from app.main import Providers, build_decision_model, build_language_model, create_app
+from app.main import Providers, build_language_model, create_app
+from app.providers import build_decision_model
 from app.settings import ConfigError, DecisionProvider, LanguageProvider, Settings
 
 

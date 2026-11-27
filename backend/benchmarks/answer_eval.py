@@ -11,7 +11,7 @@ from app.adapter.diagnostics.neurodvs_http import NeurodvsDiagnostics
 from app.adapter.llm.deepseek import DeepSeekModel
 from app.adapter.llm.ollama import OllamaChatModel
 from app.domain.fleet import EngineFamily
-from app.main import build_embeddings
+from app.providers import build_embeddings
 from app.repository.postgres.uow import PostgresUnitOfWork
 from app.settings import LanguageProvider, Settings, load_settings
 from app.usecase.agent import Agent

@@ -12,7 +12,7 @@ from psycopg_pool import AsyncConnectionPool
 
 from app.adapter.diagnostics.neurodvs_http import NeurodvsDiagnostics
 from app.domain.fleet import EngineFamily
-from app.main import build_embeddings
+from app.providers import build_embeddings
 from app.repository.postgres.uow import PostgresUnitOfWork
 from app.settings import load_settings
 from app.usecase.agent import Agent

@@ -12,7 +12,7 @@ from psycopg_pool import AsyncConnectionPool
 
 from app.domain.fleet import EngineFamily
 from app.domain.manual import SearchMode
-from app.main import build_embeddings, build_reranker
+from app.providers import build_embeddings, build_reranker
 from app.repository.postgres.uow import PostgresUnitOfWork
 from app.settings import load_settings
 from app.usecase.manuals import SearchManual

@@ -4,7 +4,8 @@ from app.adapter.embeddings.ollama import OllamaEmbeddings
 from app.adapter.embeddings.openai_embeddings import OpenAIEmbeddings
 from app.adapter.llm.deepseek import DeepSeekModel
 from app.adapter.llm.ollama import OllamaChatModel
-from app.main import build_embeddings, build_language_model
+from app.main import build_language_model
+from app.providers import build_embeddings
 from app.settings import ConfigError, LanguageProvider, Settings, load_settings
 
 

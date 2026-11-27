@@ -9,7 +9,7 @@ from psycopg_pool import AsyncConnectionPool
 from app.adapter.diagnostics.neurodvs_http import NeurodvsDiagnostics
 from app.adapter.pdf.pdfium import PdfiumPages
 from app.adapter.vision.openai_vision import OpenAIVision
-from app.main import build_embeddings
+from app.providers import build_embeddings
 from app.repository.files import (
     EmbeddingCacheFile,
     FigureCacheFile,
