@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import { useVehicles, VehicleList, VehicleRow } from "@/entities/vehicle"
+import { FiguresLegend, useVehicles, VehicleList, VehicleRow } from "@/entities/vehicle"
 import { useErrorText, useFormatters, useTranslation } from "@/shared/i18n"
 import { useLoadingIndicator } from "@/shared/motion"
 import { EmptyState, ErrorState, Segmented, Skeleton } from "@/shared/ui"
@@ -86,13 +86,16 @@ export function Garage({ selectedId }: GarageProps) {
           description={t("home:filtered.description")}
         />
       ) : (
-        <VehicleList
-          label={t("home:list")}
-          vehicles={visible}
-          row={(vehicle) => (
-            <VehicleRow vehicle={vehicle} selected={vehicle.vehicle_id === selectedId} />
-          )}
-        />
+        <>
+          <FiguresLegend />
+          <VehicleList
+            label={t("home:list")}
+            vehicles={visible}
+            row={(vehicle) => (
+              <VehicleRow vehicle={vehicle} selected={vehicle.vehicle_id === selectedId} />
+            )}
+          />
+        </>
       )}
     </div>
   )

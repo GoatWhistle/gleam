@@ -1,4 +1,5 @@
 export { CheckFigures } from "./check-figures/check-figures"
+export { FiguresLegend } from "./check-figures/figures-legend"
 export {
   CHECK_STATE_ICON,
   CHECK_STATE_LABEL,

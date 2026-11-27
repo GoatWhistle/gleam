@@ -54,7 +54,9 @@
     "noisy": "Noise",
     "code": "Fault code",
     "score": "Score",
-    "confidence": "Confidence"
+    "confidence": "Confidence",
+    "scoreHint": "How far the engine sound is from normal, from 0 to 1. An anomaly starts at {{threshold}}.",
+    "confidenceHint": "How sure the diagnostic model is of its result, from 0 to 1. A ticket is possible from {{threshold}}."
   },
   "verdict": {
     "outcome": {

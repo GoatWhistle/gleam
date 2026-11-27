@@ -6,6 +6,7 @@ import {
   CheckStatus,
   checkSearch,
   FaultCode,
+  FiguresLegend,
   QUALITY_LABEL,
   useVehicle,
 } from "@/entities/vehicle"
@@ -73,6 +74,7 @@ export function CheckHistory({ vehicleId }: CheckHistoryProps) {
         </Card>
       </div>
       <Card title={t("history:timeline.title")}>
+        <FiguresLegend />
         <ol className={styles.timeline}>
           {[...vehicle.checks].reverse().map((check) => (
             <li key={check.session_id}>

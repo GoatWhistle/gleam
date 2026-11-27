@@ -1,5 +1,6 @@
 import { useMemo } from "react"
 import {
+  FiguresLegend,
   FleetStatusBadge,
   useVehicles,
   VehicleList,
@@ -97,18 +98,21 @@ export function Fleet() {
           }
         />
       ) : (
-        <VehicleList
-          label={t("fleet:list")}
-          vehicles={visible}
-          row={(vehicle) => (
-            <VehicleRow
-              vehicle={vehicle}
-              to={`${vehicleHref(vehicle.vehicle_id)}/checks`}
-              status={<FleetStatusBadge status={vehicle.fleet_status} />}
-              details={<FleetReasonList vehicle={vehicle} />}
-            />
-          )}
-        />
+        <>
+          <FiguresLegend />
+          <VehicleList
+            label={t("fleet:list")}
+            vehicles={visible}
+            row={(vehicle) => (
+              <VehicleRow
+                vehicle={vehicle}
+                to={`${vehicleHref(vehicle.vehicle_id)}/checks`}
+                status={<FleetStatusBadge status={vehicle.fleet_status} />}
+                details={<FleetReasonList vehicle={vehicle} />}
+              />
+            )}
+          />
+        </>
       )}
     </div>
   )
