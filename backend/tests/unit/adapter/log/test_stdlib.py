@@ -42,3 +42,13 @@ def test_disabled_level_is_skipped(caplog: pytest.LogCaptureFixture) -> None:
     StdlibLogger("test.stdlib").info("ignored")
 
     assert caplog.records == []
+
+
+def test_configured_level_prints_info_events(capsys: pytest.CaptureFixture[str]) -> None:
+    logger = StdlibLogger("test.stdlib.configured", "INFO")
+
+    logger.info("explanation_generated", model_calls=1)
+
+    assert (
+        "INFO test.stdlib.configured explanation_generated model_calls=1" in capsys.readouterr().err
+    )

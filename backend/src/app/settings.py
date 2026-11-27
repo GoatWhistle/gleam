@@ -30,6 +30,13 @@ class LanguageProvider(StrEnum):
     OLLAMA = "ollama"
 
 
+class LogLevel(StrEnum):
+    DEBUG = "DEBUG"
+    INFO = "INFO"
+    WARNING = "WARNING"
+    ERROR = "ERROR"
+
+
 class ConfigError(Exception):
     pass
 
@@ -58,6 +65,7 @@ class Settings:
     ollama_chat_model: str = OLLAMA_CHAT_MODEL
     ollama_context_tokens: int = 12288
     page_image_cache: int = 64
+    log_level: LogLevel = LogLevel.INFO
 
 
 def load_settings(env: Mapping[str, str]) -> Settings:
@@ -86,6 +94,7 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         ollama_chat_model=env.get("OLLAMA_CHAT_MODEL") or OLLAMA_CHAT_MODEL,
         ollama_context_tokens=int(_positive(env, "OLLAMA_NUM_CTX", 12288)),
         page_image_cache=int(_positive(env, "PAGE_IMAGE_CACHE", 64)),
+        log_level=_choice(env, "LOG_LEVEL", LogLevel, LogLevel.INFO),
     )
 
 

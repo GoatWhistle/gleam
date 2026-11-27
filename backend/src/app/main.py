@@ -122,7 +122,7 @@ def _missing_llm_group(settings: Settings, exc: ModuleNotFoundError) -> ConfigEr
 def create_app(settings: Settings | None = None) -> FastAPI:
     config = settings or load_settings(os.environ)
     language = build_language_model(config)
-    logger = StdlibLogger("app")
+    logger = StdlibLogger("app", config.log_level.value)
     pool = AsyncConnectionPool(config.database_url, min_size=1, max_size=10, open=False)
     diagnostics = NeurodvsDiagnostics(config.mock_ml_url, config.mock_ml_timeout_s)
     embeddings = OllamaEmbeddings(config.ollama_url, config.embedding_model)
