@@ -6,11 +6,12 @@ import { Button } from "../button/button"
 export interface SpeakButtonProps {
   readonly text: string
   readonly lang: string | null
+  readonly fallback?: string | null
 }
 
-export function SpeakButton({ text, lang }: SpeakButtonProps) {
+export function SpeakButton({ text, lang, fallback = null }: SpeakButtonProps) {
   const { t } = useTranslation()
-  const speech = useSpeechOutput(text, lang)
+  const speech = useSpeechOutput(text, lang, fallback)
   if (!speech.available) return null
   return (
     <Button

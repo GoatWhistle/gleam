@@ -34,17 +34,39 @@ function useVoices(): readonly SpeechSynthesisVoice[] {
   return voices
 }
 
+const CHUNK_LENGTH = 200
+
+export function speechChunks(text: string): string[] {
+  const chunks: string[] = []
+  for (const sentence of text.split(/(?<=[.!?])\s+/u)) {
+    const part = sentence.trim()
+    if (part === "") continue
+    const last = chunks.at(-1)
+    if (last !== undefined && last.length + part.length < CHUNK_LENGTH)
+      chunks[chunks.length - 1] = `${last} ${part}`
+    else chunks.push(part)
+  }
+  return chunks
+}
+
 export interface SpeechOutput {
   readonly available: boolean
   readonly speaking: boolean
   readonly toggle: () => void
 }
 
-export function useSpeechOutput(text: string, lang: string | null): SpeechOutput {
+export function useSpeechOutput(
+  text: string,
+  lang: string | null,
+  fallback: string | null = null,
+): SpeechOutput {
   const voices = useVoices()
-  const voice = lang === null ? undefined : pickVoice(voices, lang)
+  const voice =
+    (lang === null ? undefined : pickVoice(voices, lang)) ??
+    (fallback === null ? undefined : pickVoice(voices, fallback))
+  const spokenLang = voice?.lang ?? lang ?? fallback
   const [speaking, setSpeaking] = useState(false)
-  const current = useRef<SpeechSynthesisUtterance | null>(null)
+  const current = useRef<object | null>(null)
   useEffect(
     () => () => {
       if (current.current !== null) synthesis()?.cancel()
@@ -54,7 +76,7 @@ export function useSpeechOutput(text: string, lang: string | null): SpeechOutput
   )
   const toggle = useCallback(() => {
     const engine = synthesis()
-    if (engine === undefined || voice === undefined) return
+    if (engine === undefined) return
     const wasSpeaking = current.current !== null
     current.current = null
     engine.cancel()
@@ -62,19 +84,29 @@ export function useSpeechOutput(text: string, lang: string | null): SpeechOutput
       setSpeaking(false)
       return
     }
-    const utterance = new SpeechSynthesisUtterance(text)
-    utterance.voice = voice
-    utterance.lang = voice.lang
+    const token = {}
     const finish = () => {
-      if (current.current !== utterance) return
+      if (current.current !== token) return
       current.current = null
       setSpeaking(false)
     }
-    utterance.onend = finish
-    utterance.onerror = finish
-    current.current = utterance
+    const parts = speechChunks(text)
+    current.current = token
     setSpeaking(true)
-    engine.speak(utterance)
-  }, [text, voice])
-  return { available: voice !== undefined && text.trim() !== "", speaking, toggle }
+    parts.forEach((part, index) => {
+      const utterance = new SpeechSynthesisUtterance(part)
+      if (voice !== undefined) utterance.voice = voice
+      if (spokenLang !== null) utterance.lang = spokenLang
+      utterance.onerror = finish
+      if (index === parts.length - 1) utterance.onend = finish
+      engine.speak(utterance)
+    })
+    engine.resume()
+  }, [text, voice, spokenLang])
+  const heard = voice !== undefined || (voices.length === 0 && spokenLang !== null)
+  return {
+    available: synthesis() !== undefined && heard && text.trim() !== "",
+    speaking,
+    toggle,
+  }
 }

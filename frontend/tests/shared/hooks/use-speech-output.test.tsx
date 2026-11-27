@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { pickVoice, useSpeechOutput } from "@/shared/hooks"
+import { pickVoice, speechChunks, useSpeechOutput } from "@/shared/hooks"
 
 class FakeUtterance {
   voice: unknown = null
@@ -25,6 +25,7 @@ function installSynthesis(voices: SpeechSynthesisVoice[]) {
     cancel: vi.fn(() => {
       for (const utterance of spoken.splice(0)) utterance.onerror?.()
     }),
+    resume: vi.fn(),
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   }
@@ -72,5 +73,40 @@ describe("useSpeechOutput", () => {
     act(() => result.current.toggle())
     act(() => spoken[0]?.onend?.())
     expect(result.current.speaking).toBe(false)
+  })
+
+  it("falls back to the voice of the text language", () => {
+    const { spoken } = installSynthesis([voice("ru-RU")])
+    const { result } = renderHook(() => useSpeechOutput("Text", "uz", "ru"))
+    expect(result.current.available).toBe(true)
+    act(() => result.current.toggle())
+    expect(spoken[0]).toMatchObject({ lang: "ru-RU" })
+  })
+
+  it("lets the browser pick a voice when it lists none", () => {
+    const { spoken } = installSynthesis([])
+    const { result } = renderHook(() => useSpeechOutput("Text", "ru"))
+    expect(result.current.available).toBe(true)
+    act(() => result.current.toggle())
+    expect(spoken[0]).toMatchObject({ voice: null, lang: "ru" })
+  })
+
+  it("speaks a long text in parts and ends after the last one", () => {
+    const sentence = "A sentence of about sixty characters for the speech test."
+    const { spoken } = installSynthesis([voice("ru-RU")])
+    const { result } = renderHook(() => useSpeechOutput(Array(8).fill(sentence).join(" "), "ru"))
+    act(() => result.current.toggle())
+    expect(spoken.length).toBeGreaterThan(1)
+    act(() => spoken[0]?.onend?.())
+    expect(result.current.speaking).toBe(true)
+    act(() => spoken.at(-1)?.onend?.())
+    expect(result.current.speaking).toBe(false)
+  })
+})
+
+describe("speechChunks", () => {
+  it("keeps sentences whole and joins short ones", () => {
+    expect(speechChunks("One. Two!  Three?")).toEqual(["One. Two! Three?"])
+    expect(speechChunks("")).toEqual([])
   })
 })

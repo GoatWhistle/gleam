@@ -21,6 +21,7 @@ function installSynthesis(lang: string) {
     getVoices: () => [voice],
     speak: vi.fn(),
     cancel: vi.fn(),
+    resume: vi.fn(),
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   })
