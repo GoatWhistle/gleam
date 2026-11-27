@@ -20,6 +20,7 @@ export {
 } from "./fleet-status"
 export { FleetStatusBadge } from "./fleet-status-badge/fleet-status-badge"
 export {
+  scoresTrend,
   scoreTrend,
   TREND_ICON,
   TREND_LABEL,
@@ -54,7 +55,13 @@ export {
   useSubmitTicket,
   vehicleMutationKeys,
 } from "./vehicle.mutations"
-export { useVehicle, useVehicles, vehicleKeys, vehiclePath } from "./vehicle.queries"
+export {
+  useFleetTimeline,
+  useVehicle,
+  useVehicles,
+  vehicleKeys,
+  vehiclePath,
+} from "./vehicle.queries"
 export type {
   Answer,
   CheckStatus as CheckStatusCode,
@@ -62,6 +69,7 @@ export type {
   Citation,
   Diagnosis,
   DraftResult,
+  FleetWeek,
   Message,
   Outcome,
   Reference,

@@ -31,6 +31,7 @@ function show(tickets: readonly Ticket[]) {
     fleet_status: "normal",
     fleet_reasons: [],
     recent_scores: [],
+    ticket: null,
     checks: [],
     messages: [],
     ticket_draft: null,

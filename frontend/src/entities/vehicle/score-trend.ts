@@ -35,10 +35,14 @@ export function trendChecks(checks: readonly CheckSummary[]): readonly CheckSumm
 }
 
 export function scoreTrend(checks: readonly CheckSummary[]): Trend {
-  const window = trendChecks(checks)
-  const first = window[0]?.anomaly_score
-  const last = window.at(-1)?.anomaly_score
-  if (window.length < 2 || first == null || last == null) return "unknown"
+  return scoresTrend(trendChecks(checks).map((check) => check.anomaly_score ?? 0))
+}
+
+export function scoresTrend(scores: readonly number[]): Trend {
+  const window = scores.slice(-WINDOW)
+  const first = window[0]
+  const last = window.at(-1)
+  if (window.length < 2 || first === undefined || last === undefined) return "unknown"
   if (last - first >= STEP) return "rising"
   if (first - last >= STEP) return "falling"
   return "stable"

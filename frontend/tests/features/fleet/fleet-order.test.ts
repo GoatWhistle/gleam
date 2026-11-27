@@ -40,6 +40,7 @@ function vehicle(
     fleet_status: fleetStatus,
     fleet_reasons: reasons,
     recent_scores: [],
+    ticket: null,
   }
 }
 
