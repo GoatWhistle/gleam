@@ -17,6 +17,7 @@ interface ConversationProps {
   readonly vehicle: VehicleDetail
   readonly actions: ChatActions
   readonly insert?: ConversationInsert | undefined
+  readonly checkedAt?: string | undefined
 }
 
 function busy(actions: ChatActions): number {
@@ -35,7 +36,7 @@ function startsDay(messages: readonly Message[], index: number): boolean {
   return current !== undefined && (previous === undefined || dayOf(previous) !== dayOf(current))
 }
 
-export function Conversation({ vehicle, actions, insert }: ConversationProps) {
+export function Conversation({ vehicle, actions, insert, checkedAt }: ConversationProps) {
   const { t } = useTranslation()
   const format = useFormatters()
   const [initial] = useState(() => new Set(vehicle.messages.map((message) => message.id)))
@@ -63,8 +64,12 @@ export function Conversation({ vehicle, actions, insert }: ConversationProps) {
       <EmptyState
         size="compact"
         icon="diagnosis"
-        title={t("workspace:empty.title")}
-        description={t("workspace:empty.description")}
+        title={
+          checkedAt === undefined
+            ? t("workspace:empty.title")
+            : t("workspace:empty.recorded", { date: format.day(checkedAt) })
+        }
+        description={checkedAt === undefined ? undefined : t("workspace:empty.description")}
       />
     )
   return (

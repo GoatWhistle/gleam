@@ -37,7 +37,12 @@ export function ChatPanel({ vehicle }: ChatPanelProps) {
           {t("workspace:picker.none")}
         </Banner>
       ) : null}
-      <Conversation vehicle={vehicle} actions={actions} insert={insert} />
+      <Conversation
+        vehicle={vehicle}
+        actions={actions}
+        insert={insert}
+        checkedAt={selected?.checked_at}
+      />
       <div className={styles.dock}>
         {canDiagnose || canChart ? (
           <ScrollArea className={styles.scroller}>

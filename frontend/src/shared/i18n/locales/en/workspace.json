@@ -1,6 +1,6 @@
 {
   "conversation": "Conversation about the vehicle",
-  "diagnose": "Get the result",
+  "diagnose": "Get the diagnostic result",
   "tabs": {
     "label": "Vehicle sections",
     "chat": "Check",
@@ -12,7 +12,8 @@
   },
   "empty": {
     "title": "No result yet",
-    "description": "Press “Get the result” below."
+    "recorded": "Engine recording from {{date}}",
+    "description": "The device recorded the sound, the result is not open yet."
   },
   "deviation": {
     "show": "Deviation chart",
