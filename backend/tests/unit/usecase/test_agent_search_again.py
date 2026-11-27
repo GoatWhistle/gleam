@@ -1,7 +1,7 @@
 from agent_replies import answering, reply
 
 REFUSAL = answering([], insufficient=True, limitations="Во фрагментах нет зазоров клапанов")
-OWN_SEARCH = {"action": "search_manual", "query": "зазор между коромыслом и клапаном"}
+OWN_SEARCH: dict[str, object] = {"action": "search_manual", "query": "зазор между коромыслом и клапаном"}
 FOUND = answering([2], checks="Зазор 0,25-0,3 мм [2].")
 
 
