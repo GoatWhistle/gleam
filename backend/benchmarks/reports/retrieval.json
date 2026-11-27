@@ -42,6 +42,14 @@
     "q29",
     "q37"
    ]
+  },
+  "hybrid_rerank_30": {
+   "hit_at_5": 0.95,
+   "hit_at_8": 0.975,
+   "wrong_family": 0,
+   "missed_at_8": [
+    "q13"
+   ]
   }
  },
  "metrics": {
