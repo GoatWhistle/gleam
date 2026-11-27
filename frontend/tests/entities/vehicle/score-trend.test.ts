@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { CheckSummary } from "@/entities/vehicle"
-import { scoreTrend } from "@/features/check-history/check-trend"
+import { scoreTrend } from "@/entities/vehicle"
 
 function check(score: number | null, status: CheckSummary["status"] = "normal"): CheckSummary {
   return {

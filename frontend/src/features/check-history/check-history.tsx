@@ -8,13 +8,16 @@ import {
   FaultCode,
   FiguresLegend,
   QUALITY_LABEL,
+  scoreTrend,
+  TREND_ICON,
+  TREND_LABEL,
+  TREND_TONE,
   useVehicle,
 } from "@/entities/vehicle"
 import { useFormatters, useTranslation } from "@/shared/i18n"
 import { Card, Icon, LineChart, StatusBadge } from "@/shared/ui"
 import { CheckDetail } from "./check-detail/check-detail"
 import styles from "./check-history.module.css"
-import { scoreTrend, TREND_ICON, TREND_LABEL, TREND_TONE } from "./check-trend"
 import { VehicleTickets } from "./vehicle-tickets/vehicle-tickets"
 
 interface CheckHistoryProps {

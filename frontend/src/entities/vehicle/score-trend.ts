@@ -1,6 +1,6 @@
-import type { CheckSummary } from "@/entities/vehicle"
 import type { MessageKey } from "@/shared/i18n"
 import type { IconName, StatusTone } from "@/shared/ui"
+import type { CheckSummary } from "./vehicle.types"
 
 export type Trend = "rising" | "stable" | "falling" | "unknown"
 
@@ -28,14 +28,17 @@ export const TREND_TONE: Readonly<Record<Trend, StatusTone>> = {
   unknown: "neutral",
 }
 
-export function scoreTrend(checks: readonly CheckSummary[]): Trend {
-  const scores = checks
-    .filter((check) => check.status !== "check_failed")
-    .flatMap((check) => (check.anomaly_score === null ? [] : [check.anomaly_score]))
+export function trendChecks(checks: readonly CheckSummary[]): readonly CheckSummary[] {
+  return checks
+    .filter((check) => check.status !== "check_failed" && check.anomaly_score !== null)
     .slice(-WINDOW)
-  const first = scores[0]
-  const last = scores.at(-1)
-  if (scores.length < 2 || first === undefined || last === undefined) return "unknown"
+}
+
+export function scoreTrend(checks: readonly CheckSummary[]): Trend {
+  const window = trendChecks(checks)
+  const first = window[0]?.anomaly_score
+  const last = window.at(-1)?.anomaly_score
+  if (window.length < 2 || first == null || last == null) return "unknown"
   if (last - first >= STEP) return "rising"
   if (first - last >= STEP) return "falling"
   return "stable"
