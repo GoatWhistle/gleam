@@ -77,6 +77,7 @@ export {
 } from "./vehicle-origin"
 export { VehicleRow, vehicleHref } from "./vehicle-row/vehicle-row"
 export {
+  BODY_ICON,
   BODY_LABEL,
   FUEL_LABEL,
   type FuelKind,
@@ -85,6 +86,7 @@ export {
   vehicleBody,
   vehicleName,
 } from "./vehicle-terms"
+export { VehicleTile } from "./vehicle-tile/vehicle-tile"
 export {
   ANOMALY_SCORE_LINE,
   allowsTicket,
@@ -102,3 +104,14 @@ export {
   WARNING_ICON,
   WARNING_TEXT,
 } from "./verdict"
+export {
+  CONFIDENCE_LABEL,
+  CONFIDENCE_STEPS,
+  CONFIDENCE_TONE,
+  type ConfidenceLevel,
+  confidenceLevel,
+  confidenceSteps,
+  type VerdictAction,
+  verdictAction,
+  verdictReasons,
+} from "./verdict-action"

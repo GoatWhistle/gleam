@@ -1,0 +1,64 @@
+.wrap {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-12);
+  inline-size: 100%;
+}
+
+.search {
+  composes: promptField from "../../../shared/styles/compose.module.css";
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-8);
+  inline-size: 100%;
+  max-inline-size: var(--prose-measure);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.search:focus-within {
+  border-color: var(--ether);
+  box-shadow: var(--shadow-agent-focus);
+}
+
+.search[data-recording] {
+  border-color: var(--status-danger);
+  box-shadow: var(--shadow-recording-focus);
+}
+
+.lens {
+  display: grid;
+  place-items: center;
+  padding-inline-start: var(--space-8);
+  color: var(--text-secondary);
+}
+
+.input {
+  composes: bareInput from "../../../shared/styles/compose.module.css";
+  min-inline-size: 0;
+  min-block-size: var(--target-min);
+  padding-block: var(--space-8);
+  font-size: var(--font-size-body-lg);
+}
+
+.input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.input::placeholder {
+  color: var(--text-secondary);
+}
+
+.mic {
+  composes: iconButton from "../../../shared/styles/compose.module.css";
+}
+
+.mic[data-recording] {
+  animation: var(--motion-pulse);
+}
+
+.hint {
+  composes: secondaryText from "../../../shared/styles/compose.module.css";
+  min-block-size: var(--space-24);
+  text-align: center;
+}

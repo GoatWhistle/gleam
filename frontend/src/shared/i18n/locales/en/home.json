@@ -1,13 +1,11 @@
 {
-  "title": "Garage",
-  "description": "Vehicles with an anomaly in their latest check come first.",
-  "list": "Fleet vehicles",
+  "title": "Which vehicle are we checking?",
   "filter": {
-    "legend": "Show vehicles",
     "all": "All",
-    "anomaly": "With anomaly",
-    "failed": "Check failed",
-    "normal": "Normal"
+    "status": "Status",
+    "body": "Vehicle type",
+    "hide": "Hide filters",
+    "show": "Show filters"
   },
   "unavailable": {
     "title": "Vehicle list unavailable"
@@ -20,5 +18,19 @@
     "title": "No vehicles with this status",
     "description": "Choose another filter."
   },
-  "refreshFailed": "Could not refresh the list"
+  "checked": "Checked {{date}}",
+  "noCheck": "No checks yet",
+  "search": {
+    "label": "Vehicle number",
+    "placeholder": "Vehicle number or make",
+    "count": "Vehicles found: {{count}}",
+    "found": "Found {{garage}}, {{name}}",
+    "open": "Open chat",
+    "speak": "Say the number",
+    "stop": "Stop recording",
+    "listening": "Listening…",
+    "transcribing": "Recognising…",
+    "voiceError": "Didn't catch that. Say the number again or type it."
+  },
+  "list": "Fleet vehicles"
 }

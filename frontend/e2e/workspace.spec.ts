@@ -18,14 +18,26 @@ async function requestVerdict(page: Page): Promise<void> {
   if (await first.isVisible()) await first.click()
 }
 
-test("the garage lists the fleet with anomalies first and filters by status", async ({ page }) => {
+test("the garage groups the fleet by status and finds a vehicle by a spoken plate", async ({
+  page,
+}) => {
   await page.goto("/")
-  const list = page.getByRole("list", { name: home.list })
-  await expect(list.getByRole("listitem")).toHaveCount(50)
-  await expect(list.getByRole("listitem").first()).toContainText(vehicle.check.state.anomaly)
-  await page.getByRole("radio", { name: new RegExp(`^${home.filter.failed}`) }).check()
-  await expect(list.getByRole("listitem")).toHaveCount(2)
-  await expect(list.getByRole("listitem").first()).toContainText(vehicle.check.state.check_failed)
+  await expect(page.locator("#main li a")).toHaveCount(50)
+  await page
+    .getByRole("radio", { name: new RegExp(`^${vehicle.fleet.status.normal}`) })
+    .first()
+    .check()
+  await expect(page.locator("#main li a")).toHaveCount(25)
+  await page
+    .getByRole("radio", { name: new RegExp(`^${home.filter.all}`) })
+    .first()
+    .check()
+  await page
+    .getByRole("searchbox", { name: home.search.label })
+    .fill(`${String.fromCodePoint(0x0430)} 001 ${String.fromCodePoint(0x043c, 0x0441)}`)
+  await expect(page.locator("#main li a")).toHaveCount(1)
+  await page.getByRole("link", { name: home.search.open }).click()
+  await expect(page).toHaveURL(/\/vehicles\/A001MC178/)
 })
 
 test("the fleet mode shows quarantine first and opens the priority vehicle history", async ({
@@ -63,7 +75,10 @@ test("a normal check returns its verdict without a ticket action", async ({ page
   await expect(page.locator("#main h1")).toBeVisible()
   await expect(page.locator("#main header").first()).toContainText("E549YT198")
   await requestVerdict(page)
-  const verdict = page.getByRole("listitem").filter({ hasText: "S-0012" }).last()
+  const verdict = page
+    .getByRole("listitem")
+    .filter({ hasText: vehicle.verdict.action.normal })
+    .last()
   await expect(verdict).toContainText(vehicle.verdict.outcome.normal)
   await expect(verdict).toContainText(vehicle.verdict.advice.normal)
   await expect(verdict.getByRole("link", { name: workspace.verdict.ticket })).toHaveCount(0)
@@ -72,7 +87,10 @@ test("a normal check returns its verdict without a ticket action", async ({ page
 test("a failed recording asks to record again and offers no ticket", async ({ page }) => {
   await page.goto("/vehicles/P456AT178?check=S-0003")
   await requestVerdict(page)
-  const verdict = page.getByRole("listitem").filter({ hasText: "S-0003" }).last()
+  const verdict = page
+    .getByRole("listitem")
+    .filter({ hasText: vehicle.verdict.action.record })
+    .last()
   await expect(verdict).toContainText(vehicle.verdict.outcome.check_failed)
   await expect(verdict).toContainText(vehicle.verdict.advice.check_failed)
   await expect(verdict.getByRole("meter")).toHaveCount(0)
