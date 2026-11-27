@@ -89,6 +89,12 @@ export function AgentAnswer({ message, vehicle, fresh, compact = false }: AgentA
   const spoken = useSpoken(message.answer, message.citations)
   const answer = message.answer
   if (answer === null) return null
+  const focus = !compact && answer.checks.trim() !== ""
+  const ban = answer.unsupported_ban ? (
+    <Banner tone="warning" icon="alert">
+      {t("workspace:answer.ban")}
+    </Banner>
+  ) : null
   return (
     <MessageShell
       author="gleam"
@@ -101,15 +107,13 @@ export function AgentAnswer({ message, vehicle, fresh, compact = false }: AgentA
         <NoInstruction text={answer.limitations} engine={vehicle.engine_model} />
       ) : (
         <>
-          {answer.unsupported_ban ? (
-            <Banner tone="warning" icon="alert">
-              {t("workspace:answer.ban")}
-            </Banner>
-          ) : null}
+          {focus ? null : ban}
           <AnswerSections
             answer={answer}
             citations={message.citations}
             compact={compact}
+            focus={focus}
+            preface={focus ? ban : null}
             onOpen={setSource}
           />
           {answer.insufficient ? null : (

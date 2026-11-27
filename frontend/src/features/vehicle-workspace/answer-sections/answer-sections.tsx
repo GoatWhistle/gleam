@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import type { SourceRef } from "@/entities/manual"
 import type { Answer, Citation } from "@/entities/vehicle"
 import { type MessageKey, useTranslation } from "@/shared/i18n"
@@ -49,6 +50,8 @@ interface AnswerSectionsProps {
   readonly answer: Answer
   readonly citations: readonly Citation[]
   readonly compact?: boolean
+  readonly focus?: boolean
+  readonly preface?: ReactNode
   readonly onOpen: (source: SourceRef) => void
 }
 
@@ -116,6 +119,25 @@ function SectionList({ sections, texts, sources, bare, ...rest }: SectionListPro
   ))
 }
 
+interface MoreSectionsProps extends Omit<SectionListProps, "bare"> {
+  readonly preface?: ReactNode
+}
+
+function MoreSections({ sections, preface, ...rest }: MoreSectionsProps) {
+  const { t } = useTranslation()
+  if (sections.length === 0 && (preface === undefined || preface === null)) return null
+  return (
+    <Disclosure summary={t("workspace:answer.more")}>
+      <div className={styles.sections}>
+        {preface}
+        <SectionList sections={sections} bare={false} {...rest} />
+      </div>
+    </Disclosure>
+  )
+}
+
+const FOCUSED: readonly Section[] = ["checks", "conflicts"]
+
 function present(texts: SectionTexts, sources: readonly Citation[]): Section[] {
   return ORDER.filter((section) =>
     section === "sources" ? sources.length > 0 : texts[section].trim() !== "",
@@ -126,13 +148,31 @@ export function AnswerSections({
   answer,
   citations,
   compact = false,
+  focus = false,
+  preface,
   onOpen,
 }: AnswerSectionsProps) {
-  const { t } = useTranslation()
   const sources = uniqueCitations(citations)
   const shared = { sources, citations, numbers: answer.unsupported_numbers, onOpen }
   const visible = present(answer, sources)
   const bare = GROUNDED.every((section) => answer[section].trim() === "")
+  if (focus && answer.checks.trim() !== "")
+    return (
+      <div className={styles.sections}>
+        <SectionList
+          sections={visible.filter((section) => FOCUSED.includes(section))}
+          texts={answer}
+          bare={false}
+          {...shared}
+        />
+        <MoreSections
+          sections={visible.filter((section) => !FOCUSED.includes(section))}
+          texts={answer}
+          preface={preface}
+          {...shared}
+        />
+      </div>
+    )
   const lead =
     compact && !bare && listItems(answer.observations).length < 2
       ? splitLead(
@@ -166,13 +206,7 @@ export function AnswerSections({
         bare={false}
         {...shared}
       />
-      {hidden.length === 0 ? null : (
-        <Disclosure summary={t("workspace:answer.more")}>
-          <div className={styles.sections}>
-            <SectionList sections={hidden} texts={details} bare={false} {...shared} />
-          </div>
-        </Disclosure>
-      )}
+      <MoreSections sections={hidden} texts={details} {...shared} />
     </div>
   )
 }
