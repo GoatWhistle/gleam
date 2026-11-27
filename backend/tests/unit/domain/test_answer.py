@@ -1,5 +1,8 @@
+import pytest
+
 from app.domain.answer import (
     about_operation,
+    bans_operation,
     hypothesis_numbers,
     keep_sentences,
     unsupported_ban,
@@ -81,3 +84,22 @@ def test_every_number_in_a_hypothesis_is_unsourced() -> None:
         "0,4",
     )
     assert hypothesis_numbers("Вероятно, ослабло натяжение ремня") == ()
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "Ехать так долго нельзя.",
+        "До ремонта эксплуатировать двигатель запрещено.",
+        "Своим ходом машину перегонять нельзя.",
+        "Нельзя выпускать машину в рейс.",
+    ],
+)
+def test_ban_in_any_word_order_without_a_source_is_flagged(answer: str) -> None:
+    assert unsupported_ban([answer], ["Проверить давление масла манометром"]) is True
+
+
+def test_cannot_about_a_repair_step_is_not_a_ban() -> None:
+    answer = ["Нельзя затягивать гайки без динамометрического ключа. Ехать можно после проверки."]
+
+    assert bans_operation(answer) is False
