@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { SourceDialog, type SourceRef } from "@/entities/manual"
+import { FigureStrip, SourcePanel, type SourceRef } from "@/entities/manual"
 import {
   type Answer,
   type Citation,
@@ -64,6 +64,12 @@ function NoInstruction({ text, engine }: { readonly text: string; readonly engin
   )
 }
 
+function figuresOf(citations: readonly Citation[]): SourceRef[] {
+  return citations
+    .filter((item) => item.figure)
+    .map((item) => ({ manual: item.manual, slug: item.slug, page: item.pdf_page, figure: true }))
+}
+
 function useSpoken(answer: Answer | null, citations: readonly Citation[]): string {
   return useMemo(() => {
     if (answer === null) return ""
@@ -106,11 +112,14 @@ export function AgentAnswer({ message, vehicle, fresh, compact = false }: AgentA
             compact={compact}
             onOpen={setSource}
           />
+          {answer.insufficient ? null : (
+            <FigureStrip figures={figuresOf(message.citations)} onOpen={setSource} />
+          )}
           <AnswerTrust answer={answer} />
         </>
       )}
       <TicketNote message={message} vehicle={vehicle} />
-      <SourceDialog source={source} onClose={() => setSource(null)} />
+      <SourcePanel source={source} onClose={() => setSource(null)} />
     </MessageShell>
   )
 }

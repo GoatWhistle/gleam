@@ -5,11 +5,12 @@ import { ScrollArea } from "../../layout/scroll-area/scroll-area"
 import { CloseButton } from "../close-button/close-button"
 import styles from "./dialog.module.css"
 
-export type DialogLayout = "card" | "sheet"
+export type DialogLayout = "card" | "sheet" | "side"
 
 const LAYOUT_CLASS: Readonly<Record<DialogLayout, string | undefined>> = {
   card: undefined,
   sheet: styles.sheet,
+  side: styles.side,
 }
 
 export interface DialogProps {

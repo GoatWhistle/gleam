@@ -1,0 +1,55 @@
+.strip {
+  display: grid;
+  gap: var(--space-8);
+  min-inline-size: 0;
+}
+
+.label {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+  font-weight: var(--weight-semibold);
+}
+
+.scroller {
+  scroll-snap-type: x proximity;
+  scrollbar-gutter: auto;
+}
+
+.list {
+  display: flex;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0 0 var(--space-4);
+  list-style: none;
+}
+
+.item {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.figure {
+  inline-size: 7.5rem;
+}
+
+.frame {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1.414;
+  background-color: var(--page-paper);
+  color: var(--text-muted);
+}
+
+.frame[data-state="loading"] {
+  animation: var(--motion-shimmer);
+}
+
+.image {
+  composes: image from "../page-sheet/page-sheet.module.css";
+  block-size: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.frame[data-state="ready"] .image {
+  opacity: 1;
+}

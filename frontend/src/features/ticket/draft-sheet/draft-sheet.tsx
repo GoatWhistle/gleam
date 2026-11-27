@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { CitationChip, SourceDialog, type SourceRef } from "@/entities/manual"
+import { CitationChip, SourcePanel, type SourceRef } from "@/entities/manual"
 import {
   FaultCode,
   type Reference,
@@ -115,7 +115,7 @@ export function DraftSheet({ draft, vehicle, flow }: DraftSheetProps) {
           {flow.confirmed ? null : <p>{t("ticket:acknowledgeHint")}</p>}
         </Banner>
       ) : null}
-      <SourceDialog source={source} onClose={() => setSource(null)} />
+      <SourcePanel source={source} onClose={() => setSource(null)} />
     </div>
   )
 }

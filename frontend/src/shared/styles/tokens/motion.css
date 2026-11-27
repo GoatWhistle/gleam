@@ -55,6 +55,8 @@
   --motion-dialog-out: kf-scale-out var(--dur-exit) var(--ease-out) both;
   --motion-sheet-in: kf-sheet-in var(--dur-panel) var(--ease-drawer) both;
   --motion-sheet-out: kf-sheet-out var(--dur-exit) var(--ease-out) both;
+  --motion-side-in: kf-side-in var(--dur-panel) var(--ease-drawer) both;
+  --motion-side-out: kf-side-out var(--dur-exit) var(--ease-out) both;
   --motion-spin: kf-spin var(--dur-spin) var(--ease-linear) infinite;
   --motion-shimmer: kf-shimmer var(--dur-breathe) var(--ease-in-out) infinite;
   --motion-pulse: kf-pulse var(--dur-pulse) var(--ease-in-out) infinite;
@@ -99,5 +101,7 @@
     --motion-dialog-out: kf-fade-out var(--reduced-fade-exit) var(--ease-out) both;
     --motion-sheet-in: kf-fade-in var(--reduced-fade) var(--ease-out) both;
     --motion-sheet-out: kf-fade-out var(--reduced-fade-exit) var(--ease-out) both;
+    --motion-side-in: kf-fade-in var(--reduced-fade) var(--ease-out) both;
+    --motion-side-out: kf-fade-out var(--reduced-fade-exit) var(--ease-out) both;
   }
 }

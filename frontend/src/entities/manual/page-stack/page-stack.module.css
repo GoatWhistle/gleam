@@ -1,0 +1,50 @@
+.view {
+  display: grid;
+  gap: var(--space-12);
+  min-block-size: 0;
+}
+
+.note {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+}
+
+.scroller {
+  min-block-size: 0;
+}
+
+.pages {
+  display: grid;
+  gap: var(--space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page {
+  display: grid;
+  gap: var(--space-8);
+  scroll-margin-block-start: var(--space-8);
+}
+
+.page:not([data-cited]) {
+  opacity: 0.72;
+  transition: var(--transition-fade);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .page:not([data-cited]):hover {
+    opacity: 1;
+  }
+}
+
+.label {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-block-size: var(--space-24);
+}

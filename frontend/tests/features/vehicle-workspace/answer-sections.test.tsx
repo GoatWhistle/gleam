@@ -12,7 +12,14 @@ const MANUAL = "M1"
 const PAGE = `${MANUAL}, ${manual.pageWord} 31`
 const REFERENCE = manual.pageRef.replace("{{page}}", "31")
 
-const citation: Citation = { manual: MANUAL, slug: "m1", pdf_page: 31, quote: "Q1", ocr: false }
+const citation: Citation = {
+  manual: MANUAL,
+  slug: "m1",
+  pdf_page: 31,
+  quote: "Q1",
+  ocr: false,
+  figure: false,
+}
 
 function answer(fields: Partial<Answer>): Answer {
   return {
@@ -55,7 +62,13 @@ describe("AnswerSections", () => {
     const block = document.querySelector<HTMLElement>('section[data-kind="conflicts"]')
     const link = within(block ?? document.body).getByRole("button", { name: REFERENCE })
     await userEvent.click(link)
-    expect(open).toHaveBeenCalledWith({ manual: MANUAL, slug: "m1", page: 31, quote: "Q1" })
+    expect(open).toHaveBeenCalledWith({
+      manual: MANUAL,
+      slug: "m1",
+      page: 31,
+      quote: "Q1",
+      figure: false,
+    })
   })
 
   it("puts the first sentence of a reply on top and folds the rest", () => {

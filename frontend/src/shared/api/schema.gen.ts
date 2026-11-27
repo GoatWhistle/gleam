@@ -260,6 +260,11 @@ export interface components {
             quote: string;
             /** Ocr */
             ocr: boolean;
+            /**
+             * Figure
+             * @default false
+             */
+            figure: boolean;
         };
         /** DiagnosisOut */
         DiagnosisOut: {
@@ -345,6 +350,8 @@ export interface components {
             ocr: boolean;
             /** Figure */
             figure: boolean;
+            /** Pages */
+            pages: number;
         };
         /** Message */
         Message: {

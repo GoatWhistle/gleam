@@ -1,5 +1,60 @@
 .text {
-  white-space: pre-wrap;
+  display: grid;
+  gap: var(--space-8);
+  min-inline-size: 0;
+}
+
+.paragraph {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding-inline-start: var(--space-20);
+}
+
+.item {
+  padding-inline-start: var(--space-4);
+  white-space: pre-line;
+}
+
+.item::marker {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.item > .list {
+  margin-block-start: var(--space-4);
+}
+
+.table {
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-ring);
+}
+
+.table table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--space-8) var(--space-12);
+  border-block-end: var(--hairline) solid var(--border-subtle);
+  text-align: start;
+  vertical-align: top;
+}
+
+.table th {
+  font-weight: var(--weight-semibold);
+}
+
+.table tr:last-child td {
+  border-block-end: 0;
 }
 
 .unverified {

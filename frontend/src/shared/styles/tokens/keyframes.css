@@ -133,3 +133,15 @@
     transform: translateY(100%);
   }
 }
+
+@keyframes kf-side-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes kf-side-out {
+  to {
+    transform: translateX(100%);
+  }
+}

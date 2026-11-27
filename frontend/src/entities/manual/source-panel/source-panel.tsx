@@ -3,9 +3,9 @@ import { useTranslation } from "@/shared/i18n"
 import { useLatched } from "@/shared/motion"
 import { Button, DataText, Dialog, Segmented } from "@/shared/ui"
 import type { SourceRef } from "../manual.queries"
-import { PageImage } from "../page-image/page-image"
+import { PageStack } from "../page-stack/page-stack"
 import { PageText } from "../page-text/page-text"
-import styles from "./source-dialog.module.css"
+import styles from "./source-panel.module.css"
 
 type PageView = "image" | "text"
 
@@ -40,7 +40,7 @@ function SourceBody({ source }: { readonly source: SourceRef }) {
         ) : null}
       </div>
       {view === "image" ? (
-        <PageImage source={source} zoomed={zoomed} onShowText={() => setView("text")} />
+        <PageStack source={source} zoomed={zoomed} onShowText={() => setView("text")} />
       ) : (
         <PageText source={source} />
       )}
@@ -48,18 +48,19 @@ function SourceBody({ source }: { readonly source: SourceRef }) {
   )
 }
 
-interface SourceDialogProps {
+interface SourcePanelProps {
   readonly source: SourceRef | null
   readonly onClose: () => void
 }
 
-export function SourceDialog({ source, onClose }: SourceDialogProps) {
+export function SourcePanel({ source, onClose }: SourcePanelProps) {
   const { t } = useTranslation()
   const open = source !== null
   const shown = useLatched(source, open)
   return (
     <Dialog
       open={open}
+      layout="side"
       onClose={onClose}
       title={
         shown === null ? t("manual:title") : <DataText tagged={false}>{shown.manual}</DataText>

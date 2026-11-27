@@ -1,25 +1,10 @@
-.view {
-  display: grid;
-  gap: var(--space-12);
-}
-
-.note {
-  composes: captionText from "../../../shared/styles/compose.module.css";
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4) var(--space-8);
-}
-
-.scroller {
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-ring);
-  background-color: var(--page-paper);
-}
-
 .sheet {
   position: relative;
   inline-size: 100%;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-ring);
+  background-color: var(--page-paper);
+  overflow: hidden;
 }
 
 .sheet[data-state="loading"] {
@@ -62,10 +47,4 @@
   background-color: var(--page-mark);
   mix-blend-mode: multiply;
   pointer-events: none;
-}
-
-.failed {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-12);
 }

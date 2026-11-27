@@ -1,5 +1,6 @@
 export { CitationChip } from "./citation-chip/citation-chip"
-export { type SourceRef, useManualPage } from "./manual.queries"
+export { FigureStrip } from "./figure-strip/figure-strip"
+export { pageImageUrl, type SourceRef, useManualPage } from "./manual.queries"
 export { excerpt, pageText } from "./manual-text"
 export { type HighlightPart, highlightQuote } from "./page-highlight"
-export { SourceDialog } from "./source-dialog/source-dialog"
+export { SourcePanel } from "./source-panel/source-panel"

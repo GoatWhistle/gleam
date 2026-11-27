@@ -25,7 +25,13 @@ export function SourceList({ sources, quotes, onOpen }: SourceListProps) {
       icon="document"
       title={t("manual:refTitle", { manual: item.manual, page: item.pdf_page })}
       onClick={() =>
-        onOpen({ manual: item.manual, slug: item.slug, page: item.pdf_page, quote: item.quote })
+        onOpen({
+          manual: item.manual,
+          slug: item.slug,
+          page: item.pdf_page,
+          quote: item.quote,
+          figure: item.figure,
+        })
       }
     >
       {t("manual:pageRef", { page: item.pdf_page })}

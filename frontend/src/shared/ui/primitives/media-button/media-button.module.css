@@ -1,0 +1,25 @@
+.button {
+  composes: pressable from "../../../styles/compose.module.css";
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-block-size: var(--target-min);
+  border-radius: var(--radius-md);
+}
+
+.media {
+  display: block;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-ring);
+  overflow: clip;
+}
+
+.caption {
+  composes: captionText from "../../../styles/compose.module.css";
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover .media {
+    box-shadow: var(--shadow-raised);
+  }
+}

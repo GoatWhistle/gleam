@@ -6,6 +6,7 @@ export interface SourceRef {
   readonly slug: string
   readonly page: number
   readonly quote?: string | undefined
+  readonly figure?: boolean | undefined
 }
 
 export function useManualPage(source: SourceRef | null) {
