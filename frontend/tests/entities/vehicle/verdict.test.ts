@@ -30,6 +30,8 @@ function diagnosis(outcome: Outcome, warnings: VerdictWarning[] = []): Diagnosis
     fault_mismatch: false,
     instruction_in_data: false,
     description: "",
+    heard: "",
+    data_commands: [],
     model_version: "v1",
     verdict: { outcome, warnings, risk: null, risk_reasons: [] },
   }

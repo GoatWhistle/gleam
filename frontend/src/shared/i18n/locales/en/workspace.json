@@ -40,8 +40,6 @@
     "basis": "What the verdict is based on",
     "ticket": "Create a ticket",
     "explain": "Explain from the manual",
-    "dataCommand": "Command in the data, ignored",
-    "dataCommandHint": "The diagnostic model description contains text that looks like a command to the agent. The agent does not follow it; the verdict is computed by rules in code.",
     "heard": "The device hears",
     "why": "Why",
     "session": "Check number",

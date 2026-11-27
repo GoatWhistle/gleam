@@ -10,7 +10,7 @@ import {
   verdictReasons,
 } from "@/entities/vehicle"
 import { useTranslation } from "@/shared/i18n"
-import { DataText, StatusBadge } from "@/shared/ui"
+import { DataText } from "@/shared/ui"
 import styles from "./verdict-facts.module.css"
 
 const STEPS = Array.from({ length: CONFIDENCE_STEPS }, (_, index) => index + 1)
@@ -35,7 +35,7 @@ function Confidence({ value }: { readonly value: number }) {
 export function VerdictFacts({ diagnosis }: { readonly diagnosis: Diagnosis }) {
   const { t } = useTranslation()
   if (OUTCOME_KIND[diagnosis.verdict.outcome] === "no_data") return null
-  const heard = diagnosis.description.trim()
+  const heard = diagnosis.heard.trim()
   const reasons = verdictReasons(diagnosis.verdict.risk_reasons).flatMap((reason) => {
     const key = urgencyReasonText(reason)
     return key === null ? [] : [{ reason, text: t(key) }]
@@ -48,14 +48,6 @@ export function VerdictFacts({ diagnosis }: { readonly diagnosis: Diagnosis }) {
           <DataText as="p" tagged={false}>
             {heard}
           </DataText>
-          {diagnosis.instruction_in_data ? (
-            <span title={t("workspace:verdict.dataCommandHint")}>
-              <StatusBadge tone="warning" icon="alert">
-                {t("workspace:verdict.dataCommand")}
-              </StatusBadge>
-              <span className="visually-hidden">{t("workspace:verdict.dataCommandHint")}</span>
-            </span>
-          ) : null}
         </div>
       )}
       {reasons.length === 0 ? null : (

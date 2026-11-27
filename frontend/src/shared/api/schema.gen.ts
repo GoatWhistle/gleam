@@ -328,6 +328,10 @@ export interface components {
             description: string;
             /** Instruction In Data */
             instruction_in_data: boolean;
+            /** Heard */
+            heard: string;
+            /** Data Commands */
+            data_commands: string[];
             /** Model Version */
             model_version: string;
             verdict: components["schemas"]["Verdict"];
