@@ -17,31 +17,56 @@ export interface ModelSetup {
 
 const TARGET_LENGTH = 5
 const GHOST_OPACITY = 0.12
+const SEE_THROUGH = 0.01
+
+interface Fade {
+  readonly material: Material
+  readonly opacity: number
+  readonly transparent: boolean
+  readonly depthWrite: boolean
+}
 
 interface Prepared {
   readonly scene: Object3D
-  readonly fading: readonly Material[]
+  readonly fading: readonly Fade[]
   readonly scale: number
   readonly offset: readonly [number, number, number]
 }
 
-function ghostable(material: Material): Material {
+function ghostable(material: Material): Fade {
   const copy = material.clone()
-  copy.transparent = true
-  return copy
+  return {
+    material: copy,
+    opacity: copy.opacity,
+    transparent: copy.transparent,
+    depthWrite: copy.depthWrite,
+  }
+}
+
+function applyFade(fade: Fade, ghost: number): void {
+  const { material } = fade
+  const seeThrough = ghost > SEE_THROUGH
+  const transparent = fade.transparent || seeThrough
+  if (material.transparent !== transparent) {
+    material.transparent = transparent
+    material.needsUpdate = true
+  }
+  material.opacity = fade.opacity * (1 - (1 - GHOST_OPACITY) * ghost)
+  material.depthWrite = fade.depthWrite && ghost < 0.5
 }
 
 function prepare(source: Object3D, turn: number): Prepared {
   const scene = clone(source)
   scene.rotation.y = turn
   scene.updateMatrixWorld(true)
-  const fading: Material[] = []
+  const fading: Fade[] = []
   scene.traverse((object) => {
     if (!(object instanceof Mesh)) return
-    const list = Array.isArray(object.material) ? object.material : [object.material]
+    const list: Material[] = Array.isArray(object.material) ? object.material : [object.material]
     const copies = list.map(ghostable)
     fading.push(...copies)
-    object.material = Array.isArray(object.material) ? copies : copies[0]
+    const materials = copies.map((fade) => fade.material)
+    object.material = Array.isArray(object.material) ? materials : materials[0]
   })
   const box = new Box3().setFromObject(scene)
   const size = box.getSize(new Vector3())
@@ -65,11 +90,7 @@ export function VehicleModel({ setup, ghost, broken, still }: VehicleModelProps)
   const gltf = useGLTF(setup.url, false, true)
   const model = useMemo(() => prepare(gltf.scene, setup.turn), [gltf.scene, setup.turn])
   useFrame(() => {
-    const opacity = 1 - (1 - GHOST_OPACITY) * ghost.current
-    for (const material of model.fading) {
-      material.opacity = opacity
-      material.depthWrite = ghost.current < 0.5
-    }
+    for (const fade of model.fading) applyFade(fade, ghost.current)
   })
   return (
     <group>
