@@ -12,8 +12,11 @@ SENTENCE_END = re.compile(r"(?<=\D[.!?;])\s+")
 ABBREVIATION = re.compile(
     r"\b(?:пп?|рис|табл|разд|стр|с|см|т\.е|т\.д|т\.п|напр|мин|макс|прим)\.$", re.IGNORECASE
 )
-BAN = re.compile(
-    r"запрещ|не допускается|нельзя (?:выпускать|эксплуатировать|ехать|двигаться)|не выпускать",
+BAN = re.compile(r"запрещ|не допускается|не выпускать", re.IGNORECASE)
+CANNOT = re.compile(r"(?<!\w)нельзя(?!\w)", re.IGNORECASE)
+TRAVEL = re.compile(
+    r"в рейс|на линию|выпускать|эксплуатир|эксплуатац|ехать|езди|поездк|двигаться|своим ходом|"
+    r"перегон|перегна",
     re.IGNORECASE,
 )
 PROHIBITION = re.compile(r"запрещ|не допускается", re.IGNORECASE)
@@ -79,8 +82,17 @@ def valid_indices(requested: Iterable[object], available: int) -> list[int]:
     return chosen
 
 
+def bans_operation(texts: Iterable[str]) -> bool:
+    return any(
+        BAN.search(sentence) or (CANNOT.search(sentence) and TRAVEL.search(sentence))
+        for text in texts
+        for line in text.split("\n")
+        for sentence in sentences(line)
+    )
+
+
 def unsupported_ban(answer: Iterable[str], sources: Iterable[str]) -> bool:
-    if not BAN.search(" ".join(answer)):
+    if not bans_operation(answer):
         return False
     return not any(
         PROHIBITION.search(sentence) and OPERATION.search(sentence)

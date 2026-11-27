@@ -1,3 +1,6 @@
+import asyncio
+from pathlib import Path
+
 import pytest
 
 from app.domain.fault_terms import (
@@ -8,6 +11,10 @@ from app.domain.fault_terms import (
     procedure_lines,
     term_coverage,
 )
+from app.domain.manual import chunk_page
+from app.repository.files import ManualLibraryFile
+
+MANUALS = Path(__file__).resolve().parents[4] / "data" / "manuals"
 
 
 @pytest.mark.parametrize(
@@ -113,3 +120,23 @@ def test_pages_covering_more_of_the_node_rank_higher() -> None:
     )
 
     assert term_coverage(table, "F03") > term_coverage(belt, "F03")
+
+
+def test_electric_fuel_pump_fault_table_is_a_petrol_supply_instruction() -> None:
+    text = (
+        "1.1. Нарушение подачи бензина\n"
+        "а) не работает электробензонасос | проверить целостность предохрани-\n"
+        "(ЭБН); | теля. Проверить исправность и надеж-\n"
+        "ность разъемов ЭБН, пускового реле"
+    )
+
+    assert is_instruction(text, "F13")
+    assert term_coverage(text, "F13") >= 2
+
+
+def test_fuel_pump_page_of_the_zmz_409_manual_is_found() -> None:
+    library = ManualLibraryFile(MANUALS)
+    pages = asyncio.run(library.pages("zmz-40904-40905-rk"))
+    table = next(page for page in pages if page.pdf_page == 102)
+
+    assert any(is_instruction(chunk, "F13") for chunk in chunk_page(table.text))

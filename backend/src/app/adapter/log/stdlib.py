@@ -2,10 +2,19 @@ import logging
 
 from app.usecase.interface import LogValue
 
+FORMAT = "%(asctime)s %(levelname)s %(name)s %(message)s"
+
 
 class StdlibLogger:
-    def __init__(self, name: str) -> None:
+    def __init__(self, name: str, level: str | None = None) -> None:
         self._logger = logging.getLogger(name)
+        if level is None:
+            return
+        self._logger.setLevel(level)
+        if not self._logger.handlers:
+            handler = logging.StreamHandler()
+            handler.setFormatter(logging.Formatter(FORMAT))
+            self._logger.addHandler(handler)
 
     def info(self, event: str, **fields: LogValue) -> None:
         self._log(logging.INFO, event, fields)

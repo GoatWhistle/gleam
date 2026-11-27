@@ -22,7 +22,8 @@ from app.controller.vehicles.schemas import (
     VehicleSummary,
 )
 from app.usecase.conversation import AnswerMessage
-from app.usecase.diagnosis import ExplainCheck, RunDiagnosis
+from app.usecase.diagnosis import RunDiagnosis
+from app.usecase.explanations import ExplanationJobs
 from app.usecase.fleet import GetVehicle, ListVehicles
 from app.usecase.tickets import DraftTicket, SubmitTicket
 
@@ -34,7 +35,7 @@ class VehicleUseCases:
     list_vehicles: ListVehicles
     get_vehicle: GetVehicle
     run_diagnosis: RunDiagnosis
-    explain_check: ExplainCheck
+    explain_check: ExplanationJobs
     answer_message: AnswerMessage
     draft_ticket: DraftTicket
     submit_ticket: SubmitTicket

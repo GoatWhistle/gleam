@@ -28,6 +28,7 @@ from app.settings import ConfigError, DecisionProvider, LanguageProvider, Settin
 from app.usecase.agent import Agent
 from app.usecase.conversation import AnswerMessage
 from app.usecase.diagnosis import ExplainCheck, RunDiagnosis
+from app.usecase.explanations import ExplanationJobs
 from app.usecase.fleet import GetVehicle, ListVehicles
 from app.usecase.instructions import FindInstructions
 from app.usecase.interface import (
@@ -122,7 +123,7 @@ def _missing_llm_group(settings: Settings, exc: ModuleNotFoundError) -> ConfigEr
 def create_app(settings: Settings | None = None) -> FastAPI:
     config = settings or load_settings(os.environ)
     language = build_language_model(config)
-    logger = StdlibLogger("app")
+    logger = StdlibLogger("app", config.log_level.value)
     pool = AsyncConnectionPool(config.database_url, min_size=1, max_size=10, open=False)
     diagnostics = NeurodvsDiagnostics(config.mock_ml_url, config.mock_ml_timeout_s)
     embeddings = OllamaEmbeddings(config.ollama_url, config.embedding_model)
@@ -150,6 +151,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             yield
         finally:
+            await explanations.aclose()
             await providers.aclose()
 
     app = FastAPI(title="app", lifespan=lifespan)
@@ -157,11 +159,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     agent = Agent(language, config.language_provider.value, search, diagnostics)
     instructions = FindInstructions(search)
     drafts = DraftTicket(uow, instructions, language, _now, _new_id)
+    explanations = ExplanationJobs(ExplainCheck(uow, agent, instructions, _now, _new_id), logger)
     app.state.vehicles = VehicleUseCases(
         list_vehicles=ListVehicles(uow),
         get_vehicle=GetVehicle(uow),
-        run_diagnosis=RunDiagnosis(uow, diagnostics, _now, _new_id),
-        explain_check=ExplainCheck(uow, agent, instructions, _now, _new_id),
+        run_diagnosis=RunDiagnosis(uow, diagnostics, _now, _new_id, explanations.start),
+        explain_check=explanations,
         answer_message=AnswerMessage(uow, agent, _now, _new_id, drafts),
         draft_ticket=drafts,
         submit_ticket=SubmitTicket(uow, maintenance, _now, _new_id),

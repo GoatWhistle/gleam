@@ -73,3 +73,17 @@ def test_rules_ask_for_a_direct_short_answer_without_retelling_the_verdict() -> 
     assert "Не пересказывай их" in SYSTEM
     assert "короткое приветствие" in SYSTEM
     assert "не пересказывай" in render_explanation(["МАШИНА: МАЗ"])
+
+
+def test_a_norm_with_a_reference_may_open_the_answer() -> None:
+    rules = " ".join(SYSTEM.split())
+
+    assert "прямой ответ на вопрос механика: значение нормы со ссылкой" in rules
+    assert "со ссылкой на них: в первом предложении observations, в checks и repair" in rules
+    assert "пиши только в checks и repair" not in rules
+
+
+def test_a_procedure_without_an_exact_value_is_still_an_answer() -> None:
+    rules = " ".join(SYSTEM.split())
+
+    assert "но нет точного значения, это ответ: insufficient = false" in rules

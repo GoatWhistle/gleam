@@ -44,6 +44,7 @@ def test_blank_values_fall_back_to_defaults() -> None:
         ({"LANGUAGE_MODEL": "gpt"}, "LANGUAGE_MODEL='gpt' is not supported; use one of: none"),
         ({"DECISION_MODEL_TIMEOUT_S": "soon"}, "DECISION_MODEL_TIMEOUT_S='soon' is not a number"),
         ({"DECISION_MODEL_TIMEOUT_S": "0"}, "DECISION_MODEL_TIMEOUT_S='0' must be positive"),
+        ({"LOG_LEVEL": "loud"}, "LOG_LEVEL='loud' is not supported; use one of: DEBUG"),
     ],
 )
 def test_invalid_value_names_the_variable(env: dict[str, str], message: str) -> None:
