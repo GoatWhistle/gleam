@@ -63,6 +63,11 @@ class IndexNotReady(ServiceUnavailable):
     message = "Manual index is not built for the configured embedding model"
 
 
+class PdfUnavailable(ServiceUnavailable):
+    code = "manual_pdf_unavailable"
+    message = "Manual PDF is not available on the server"
+
+
 class MaintenanceUnavailable(ServiceUnavailable):
     code = "maintenance_unavailable"
     message = "Maintenance system unavailable"

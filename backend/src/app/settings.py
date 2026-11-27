@@ -57,6 +57,7 @@ class Settings:
     deepseek_timeout_s: float = 90.0
     ollama_chat_model: str = OLLAMA_CHAT_MODEL
     ollama_context_tokens: int = 12288
+    page_image_cache: int = 64
 
 
 def load_settings(env: Mapping[str, str]) -> Settings:
@@ -84,6 +85,7 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         deepseek_timeout_s=_positive(env, "DEEPSEEK_TIMEOUT_S", 90.0),
         ollama_chat_model=env.get("OLLAMA_CHAT_MODEL") or OLLAMA_CHAT_MODEL,
         ollama_context_tokens=int(_positive(env, "OLLAMA_NUM_CTX", 12288)),
+        page_image_cache=int(_positive(env, "PAGE_IMAGE_CACHE", 64)),
     )
 
 
