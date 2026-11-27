@@ -15,6 +15,23 @@
   margin-inline: auto;
 }
 
+.feed {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+@media not all and (min-width: 64rem) {
+  .panel .feed {
+    overflow: visible;
+  }
+}
+
+@media (min-width: 64rem) {
+  .panel {
+    min-block-size: 0;
+  }
+}
+
 .dock {
   position: sticky;
   inset-block-end: 0;

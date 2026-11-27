@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useSelectedCheck, type VehicleDetail, verdictMessage } from "@/entities/vehicle"
 import { useTranslation } from "@/shared/i18n"
-import { Banner, Chip } from "@/shared/ui"
+import { Banner, Chip, ScrollArea } from "@/shared/ui"
 import { Composer } from "../composer/composer"
 import { Conversation, type ConversationInsert, type Reveal } from "../conversation/conversation"
 import { CHART_ANCHOR, DeviationMessage } from "../deviation-message/deviation-message"
@@ -52,13 +52,15 @@ export function ChatPanel({ vehicle, history }: ChatPanelProps) {
           {t("workspace:picker.none")}
         </Banner>
       ) : null}
-      <Conversation
-        vehicle={vehicle}
-        actions={actions}
-        insert={insert}
-        checkedAt={selected?.checked_at}
-        reveal={reveal}
-      />
+      <ScrollArea className={styles.feed}>
+        <Conversation
+          vehicle={vehicle}
+          actions={actions}
+          insert={insert}
+          checkedAt={selected?.checked_at}
+          reveal={reveal}
+        />
+      </ScrollArea>
       <div className={styles.dock}>
         <Composer
           sessionId={session ?? null}
