@@ -4,6 +4,7 @@ import { useMemo } from "react"
 import { Box3, type Material, Mesh, type Object3D, Vector3 } from "three"
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
 import type { EnginePart } from "../engine-scene/engine-parts"
+import { type Triple, useVehicleCamera } from "./vehicle-camera"
 import { EngineBay } from "./vehicle-parts"
 
 export type VehicleShape = "offroad" | "bus" | "truck"
@@ -11,7 +12,7 @@ export type VehicleShape = "offroad" | "bus" | "truck"
 export interface ModelSetup {
   readonly url: string
   readonly turn: number
-  readonly bay: readonly [number, number, number]
+  readonly bay: Triple
   readonly bayScale: number
 }
 
@@ -31,6 +32,7 @@ interface Prepared {
   readonly fading: readonly Fade[]
   readonly scale: number
   readonly offset: readonly [number, number, number]
+  readonly dims: Triple
 }
 
 function ghostable(material: Material): Fade {
@@ -71,24 +73,29 @@ function prepare(source: Object3D, turn: number): Prepared {
   const box = new Box3().setFromObject(scene)
   const size = box.getSize(new Vector3())
   const center = box.getCenter(new Vector3())
+  const scale = TARGET_LENGTH / Math.max(size.x, size.z, Number.EPSILON)
   return {
     scene,
     fading,
-    scale: TARGET_LENGTH / Math.max(size.x, size.z, Number.EPSILON),
+    scale,
     offset: [-center.x, -box.min.y, -center.z],
+    dims: [size.x * scale, size.y * scale, size.z * scale],
   }
 }
 
 interface VehicleModelProps {
   readonly setup: ModelSetup
+  readonly floor: number
+  readonly focus: number
   readonly ghost: { readonly current: number }
   readonly broken: EnginePart | null
   readonly still: boolean
 }
 
-export function VehicleModel({ setup, ghost, broken, still }: VehicleModelProps) {
+export function VehicleModel({ setup, floor, focus, ghost, broken, still }: VehicleModelProps) {
   const gltf = useGLTF(setup.url, false, true)
   const model = useMemo(() => prepare(gltf.scene, setup.turn), [gltf.scene, setup.turn])
+  useVehicleCamera({ dims: model.dims, floor, bay: setup.bay, focus, ghost })
   useFrame(() => {
     for (const fade of model.fading) applyFade(fade, ghost.current)
   })

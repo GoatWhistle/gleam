@@ -130,12 +130,7 @@
     }
   },
   "engine": {
-    "label": "Diagram of the {{engine}} engine",
-    "fault": "Faulty unit",
-    "healthy": "All units are fine",
-    "failed": "The recording failed, the unit is unknown",
-    "mismatch": "The device named a unit this engine does not have",
-    "pending": "No check yet"
+    "fault": "Faulty unit"
   },
   "scene": {
     "vehicle": "3D model: {{name}}"

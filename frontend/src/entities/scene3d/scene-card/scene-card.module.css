@@ -24,14 +24,6 @@
   touch-action: pan-y;
 }
 
-.stage[data-shape="square"] {
-  aspect-ratio: 1 / 1;
-}
-
-.stage[data-shape="tall"] {
-  aspect-ratio: 4 / 5;
-}
-
 .stage:active {
   cursor: grabbing;
 }

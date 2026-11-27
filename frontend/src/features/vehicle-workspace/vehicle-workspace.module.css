@@ -26,13 +26,8 @@
   min-inline-size: 0;
 }
 
-.aside,
-.side {
+.aside {
   min-inline-size: 0;
-}
-
-.side:empty {
-  display: none;
 }
 
 .main {
@@ -44,37 +39,12 @@
 
 @media (min-width: 64rem) {
   .layout {
-    grid-template-columns: var(--aside-width) minmax(0, 1fr);
-    grid-template-areas:
-      "aside main"
-      "side main";
-    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(var(--aside-width), 34%) minmax(0, 1fr);
     align-items: start;
-    gap: var(--space-24) var(--space-32);
+    gap: var(--space-32);
   }
 
   .aside {
-    grid-area: aside;
-  }
-
-  .side {
-    grid-area: side;
-  }
-
-  .main {
-    grid-area: main;
-  }
-}
-
-@media (min-width: 90rem) {
-  .layout {
-    grid-template-columns: var(--aside-width) minmax(0, 1fr) var(--aside-width);
-    grid-template-areas: "aside main side";
-    grid-template-rows: auto;
-  }
-
-  .aside,
-  .side {
     position: sticky;
     inset-block-start: var(--space-24);
   }

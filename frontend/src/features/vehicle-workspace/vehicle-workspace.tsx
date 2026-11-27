@@ -5,7 +5,6 @@ import { useErrorText, useTranslation } from "@/shared/i18n"
 import { useLoadingIndicator } from "@/shared/motion"
 import { ButtonLink, EmptyState, ErrorState, Skeleton } from "@/shared/ui"
 import { ChatPanel } from "./chat-panel/chat-panel"
-import { EnginePanel } from "./engine-panel/engine-panel"
 import { VehicleIdentity } from "./vehicle-identity/vehicle-identity"
 import styles from "./vehicle-workspace.module.css"
 import { type WorkspacePanel, WorkspaceTabs } from "./workspace-tabs/workspace-tabs"
@@ -81,9 +80,6 @@ export function VehicleWorkspace({ id, origin, panel, history, layer }: VehicleW
             <WorkspaceTabs vehicleId={vehicle.vehicle_id} active={panel} />
             {panel === "chat" ? <ChatPanel vehicle={vehicle} /> : history}
           </div>
-          <aside className={styles.side}>
-            <EnginePanel vehicle={vehicle} />
-          </aside>
           {layer}
         </div>
       )}

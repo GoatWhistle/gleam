@@ -57,6 +57,11 @@ export function VehicleIdentity({ vehicle }: VehicleIdentityProps) {
             <Spec label={t("vehicle:fleet.label")}>
               <FleetStatusBadge status={vehicle.fleet_status} />
             </Spec>
+            {anomaly && selected?.anomaly_title ? (
+              <Spec label={t("vehicle:engine.fault")}>
+                <DataText tagged={false}>{selected.anomaly_title}</DataText>
+              </Spec>
+            ) : null}
             <Spec label={t("vehicle:field.plate")}>
               <span className={styles.plate}>{vehicle.vehicle_id}</span>
             </Spec>

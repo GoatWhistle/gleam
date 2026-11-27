@@ -26,7 +26,7 @@ export function VehicleScene({
 }: VehicleSceneProps) {
   const wide = useMediaQuery(WIDE)
   return (
-    <SceneCard header={header} footer={footer} label={label} shape="square" className={className}>
+    <SceneCard header={header} footer={footer} label={label} className={className}>
       {wide && shape !== null ? (
         <VehicleCanvas shape={shape} broken={faultPart(faultCode)} />
       ) : undefined}

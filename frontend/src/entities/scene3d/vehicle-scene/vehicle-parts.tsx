@@ -3,7 +3,7 @@ import { EngineDrive } from "../engine-scene/engine-drive"
 import type { EnginePart } from "../engine-scene/engine-parts"
 import { Stage } from "../engine-scene/engine-stage"
 
-export type Triple = readonly [number, number, number]
+import type { Triple } from "./vehicle-camera"
 
 interface BayProps {
   readonly at: Triple
