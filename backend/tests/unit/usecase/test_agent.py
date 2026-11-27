@@ -186,7 +186,8 @@ def test_ticket_tool_without_the_mechanics_request_is_rejected() -> None:
 
 
 def test_code_search_uses_the_question_and_the_fault_title() -> None:
-    result, _ = reply([answering([], insufficient=True, limitations="нет")])
+    refusal = answering([], insufficient=True, limitations="нет")
+    result, _ = reply([refusal, refusal])
 
     assert result.tools[0].tool == "search_manual"
     assert "Клапанный механизм" in result.tools[0].summary

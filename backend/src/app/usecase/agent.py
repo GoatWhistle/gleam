@@ -1,18 +1,16 @@
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
-from app.domain.answer import OPERATION_TERMS, about_operation
-from app.domain.diagnosis import Diagnosis
 from app.domain.errors import ModelFailure, ModelTimeout, ServiceUnavailable
 from app.domain.inference import Completion, StructuredRequest
 from app.domain.manual import SearchMode
 from app.domain.ticket import asks_for_ticket
-from app.domain.verdict import Outcome, verdict_for
+from app.domain.verdict import verdict_for
 from app.usecase.agent_grounding import grounded_answer
 from app.usecase.agent_prompts import (
     ACTION_SCHEMA,
     ANSWER_SCHEMA,
+    SEARCH_AGAIN,
     SYSTEM,
     render_diagnosis,
     render_explanation,
@@ -23,6 +21,7 @@ from app.usecase.agent_prompts import (
     render_turn,
     render_vehicle,
 )
+from app.usecase.agent_search import AgentRun, code_query, conclusions_allowed
 from app.usecase.agent_types import (
     MODEL_LATE,
     NO_MODEL,
@@ -43,16 +42,7 @@ SEARCH_LIMIT = 8
 PASSAGE_LIMIT = 12
 OFFLINE_LIMIT = 3
 RETRY_PASSAGES = 5
-NO_CONCLUSIONS = frozenset({Outcome.CHECK_FAILED.value, Outcome.FAULT_MISMATCH.value})
 OFFLINE_MODE = "none"
-
-
-@dataclass(slots=True)
-class _Run:
-    passages: list[PassageHit] = field(default_factory=list)
-    tools: list[ToolCallRecord] = field(default_factory=list)
-    diagnosis: Diagnosis | None = None
-    retried: bool = False
 
 
 class Agent:
@@ -71,15 +61,16 @@ class Agent:
         self._max_steps = max_steps
 
     async def answer(self, context: AgentContext, question: str) -> AgentReply:
-        run = _Run()
+        run = AgentRun()
         if self._language is None:
             return await self._offline(context, question, run)
         try:
-            await self._find(context, _query(context, question), run)
+            await self._find(context, code_query(context, question), run)
             for _ in range(self._max_steps):
                 output = await self._ask(context, question, run, ACTION_SCHEMA)
                 action = output.get("action")
                 if action == "search_manual":
+                    run.own_search = True
                     await self._find(context, str(output.get("query") or question), run)
                 elif action == "get_diagnosis":
                     await self._diagnose(context, str(output.get("session_id") or ""), run)
@@ -93,12 +84,15 @@ class Agent:
                     run.tools.append(ToolCallRecord(tool="create_ticket_draft", summary="draft"))
                     return self._reply(empty_answer(insufficient=False), [], run, ticket=True)
                 elif action == "answer":
-                    if not _searched(run):
-                        await self._find(context, _query(context, question), run)
+                    if not run.searched():
+                        await self._find(context, code_query(context, question), run)
+                        continue
+                    if run.should_search_again(question, output.get("answer")):
+                        run.nudged, run.note = True, SEARCH_AGAIN
                         continue
                     return self._grounded(output.get("answer"), run, context)
-            if not _searched(run):
-                await self._find(context, _query(context, question), run)
+            if not run.searched():
+                await self._find(context, code_query(context, question), run)
             final = await self._ask(context, question, run, ANSWER_SCHEMA)
             return self._grounded(final, run, context)
         except ModelFailure:
@@ -109,7 +103,7 @@ class Agent:
         context: AgentContext,
         lookup: InstructionLookup,
     ) -> AgentReply:
-        run = _Run(passages=list(lookup.passages))
+        run = AgentRun(passages=list(lookup.passages))
         summary = f"{len(lookup.passages)} instruction passages"
         run.tools.append(ToolCallRecord(tool="search_manual", summary=summary))
         if not lookup.found:
@@ -132,15 +126,20 @@ class Agent:
         return self._grounded(completion.output, run, context)
 
     async def _ask(
-        self, context: AgentContext, question: str, run: _Run, schema: Mapping[str, object]
+        self, context: AgentContext, question: str, run: AgentRun, schema: Mapping[str, object]
     ) -> dict[str, object]:
+        notes = [run.note] if run.note else []
+        run.note = ""
+
         def request() -> StructuredRequest:
-            prompt = render_turn(self._parts(context, run), question)
+            prompt = render_turn(self._parts(context, run), question, notes)
             return StructuredRequest(system=SYSTEM, prompt=prompt, schema=dict(schema))
 
         return (await self._complete(run, request)).output
 
-    async def _complete(self, run: _Run, request: Callable[[], StructuredRequest]) -> Completion:
+    async def _complete(
+        self, run: AgentRun, request: Callable[[], StructuredRequest]
+    ) -> Completion:
         assert self._language is not None
         try:
             return await self._language.complete(request())
@@ -151,7 +150,7 @@ class Agent:
             del run.passages[RETRY_PASSAGES:]
             return await self._language.complete(request())
 
-    def _parts(self, context: AgentContext, run: _Run) -> list[str]:
+    def _parts(self, context: AgentContext, run: AgentRun) -> list[str]:
         record, verdict = context.diagnosis, context.verdict
         if run.diagnosis is not None:
             record = diagnosis_record(run.diagnosis, datetime.now(UTC))
@@ -166,14 +165,14 @@ class Agent:
             render_passages(run.passages),
         ]
 
-    async def _find(self, context: AgentContext, query: str, run: _Run) -> None:
+    async def _find(self, context: AgentContext, query: str, run: AgentRun) -> None:
         hits = await self._search(context.family, query, SearchMode.HYBRID, SEARCH_LIMIT)
         known = {(p.slug, p.pdf_page, p.text) for p in run.passages}
         fresh = [h for h in hits if (h.slug, h.pdf_page, h.text) not in known]
         run.passages.extend(fresh[: max(0, PASSAGE_LIMIT - len(run.passages))])
         run.tools.append(ToolCallRecord(tool="search_manual", summary=f"{query[:80]}: {len(hits)}"))
 
-    async def _diagnose(self, context: AgentContext, session_id: str, run: _Run) -> None:
+    async def _diagnose(self, context: AgentContext, session_id: str, run: AgentRun) -> None:
         wanted = session_id or context.session_id or ""
         if wanted not in context.sessions:
             run.tools.append(ToolCallRecord(tool="get_diagnosis", summary=f"{wanted}: not found"))
@@ -186,34 +185,34 @@ class Agent:
         run.tools.append(ToolCallRecord(tool="get_diagnosis", summary=tool_summary(run.diagnosis)))
 
     async def _offline(
-        self, context: AgentContext, question: str, run: _Run, failed: bool = False
+        self, context: AgentContext, question: str, run: AgentRun, failed: bool = False
     ) -> AgentReply:
         if asks_for_ticket(question) and context.session_id is not None:
             run.tools.append(ToolCallRecord(tool="create_ticket_draft", summary="draft"))
             answer = empty_answer(insufficient=False)
             return self._reply(answer, [], run, ticket=True, mode=OFFLINE_MODE)
-        query = _query(context, question)
+        query = code_query(context, question)
         hits = await self._search(context.family, query, SearchMode.HYBRID, OFFLINE_LIMIT)
         run.tools.append(ToolCallRecord(tool="search_manual", summary=f"{query[:80]}: {len(hits)}"))
         return self._offline_reply(hits, run, failed)
 
     def _offline_reply(
-        self, hits: Sequence[PassageHit], run: _Run, failed: bool = False
+        self, hits: Sequence[PassageHit], run: AgentRun, failed: bool = False
     ) -> AgentReply:
         note = MODEL_LATE if failed else NO_MODEL
         answer = empty_answer(insufficient=not hits, limitations=note)
         return self._reply(answer, hits, run, mode=OFFLINE_MODE)
 
-    def _grounded(self, raw: object, run: _Run, context: AgentContext) -> AgentReply:
+    def _grounded(self, raw: object, run: AgentRun, context: AgentContext) -> AgentReply:
         data = "\n".join(self._parts(context, run)[:3])
-        answer, cited = grounded_answer(raw, run.passages, data, _conclusions(context, run))
+        answer, cited = grounded_answer(raw, run.passages, data, conclusions_allowed(context, run))
         return self._reply(answer, cited, run)
 
     def _reply(
         self,
         answer: AnswerRecord,
         cited: Sequence[PassageHit],
-        run: _Run,
+        run: AgentRun,
         ticket: bool = False,
         mode: str | None = None,
     ) -> AgentReply:
@@ -225,24 +224,3 @@ class Agent:
             fresh_diagnosis=run.diagnosis,
             ticket_requested=ticket,
         )
-
-
-def _conclusions(context: AgentContext, run: _Run) -> bool:
-    if run.diagnosis is not None:
-        return verdict_for(run.diagnosis, context.vehicle.fuel).allows_engine_conclusions
-    if context.verdict is None:
-        return True
-    return context.verdict.outcome not in NO_CONCLUSIONS
-
-
-def _searched(run: _Run) -> bool:
-    return any(tool.tool == "search_manual" for tool in run.tools)
-
-
-def _query(context: AgentContext, question: str) -> str:
-    parts = [question]
-    if context.diagnosis is not None and context.diagnosis.anomaly_title:
-        parts.append(context.diagnosis.anomaly_title)
-    if about_operation(question):
-        parts.append(OPERATION_TERMS)
-    return " ".join(parts)

@@ -82,6 +82,12 @@ SYSTEM = """Ты — Gleam, помощник механика автопарка
   просит создать или оформить заявку. На вопросы о ремонте, рисках и поездке отвечай через answer.
 - answer: дать ответ механику."""
 
+SEARCH_AGAIN = (
+    "ПОДСКАЗКА: найденных фрагментов не хватило, а сам ты руководство ещё не искал. Если вопрос о "
+    "машине, вызови search_manual с запросом словами руководства: названия узлов, операций и "
+    "параметров. Если вопрос не о машине, снова выбери answer."
+)
+
 ANSWER_SCHEMA: JsonSchema = {
     "type": "object",
     "properties": {
@@ -187,8 +193,9 @@ def render_tools(tools: Sequence[ToolCallRecord]) -> str:
     return "ВЫЗВАННЫЕ ИНСТРУМЕНТЫ:\n" + "\n".join(f"- {t.tool}: {t.summary}" for t in tools)
 
 
-def render_turn(parts: Sequence[str], question: str) -> str:
-    return "\n\n".join([*parts, f"ВОПРОС МЕХАНИКА: {question}", "Выбери следующее действие."])
+def render_turn(parts: Sequence[str], question: str, notes: Sequence[str] = ()) -> str:
+    turn = [*parts, f"ВОПРОС МЕХАНИКА: {question}", *notes, "Выбери следующее действие."]
+    return "\n\n".join(turn)
 
 
 def render_explanation(parts: Sequence[str]) -> str:
