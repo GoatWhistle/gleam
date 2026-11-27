@@ -50,7 +50,7 @@ export function VehicleScene({
           <VehicleCanvas
             shape={shape}
             engine={engine}
-            broken={faultPart(faultCode)}
+            broken={faultPart(faultCode, engine)}
             active={active}
             intro={!still && faultCode !== null}
           />

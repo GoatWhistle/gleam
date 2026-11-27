@@ -24,7 +24,7 @@ export function EngineModel({ engine, scale, broken, still }: EngineModelProps) 
         <group position={[DRIVE_CENTER, 0, 0]}>
           <EngineCore engine={engine} frame={frame} />
           <EngineDrive frame={frame} />
-          <EngineUnits frame={frame} />
+          <EngineUnits frame={frame} units={engine.units} />
         </group>
       </Stage>
     </group>
