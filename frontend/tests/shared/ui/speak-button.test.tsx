@@ -1,0 +1,58 @@
+import { fireEvent, render, screen } from "@testing-library/react"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { createI18n, LocaleProvider } from "@/shared/i18n"
+import common from "@/shared/i18n/locales/en/common.json"
+import { SpeakButton } from "@/shared/ui"
+
+class FakeUtterance {
+  voice: unknown = null
+  lang = ""
+  onend: (() => void) | null = null
+  onerror: (() => void) | null = null
+  readonly text: string
+  constructor(text: string) {
+    this.text = text
+  }
+}
+
+function installSynthesis(lang: string) {
+  const voice = { lang, localService: true, name: lang, voiceURI: lang, default: true }
+  vi.stubGlobal("speechSynthesis", {
+    getVoices: () => [voice],
+    speak: vi.fn(),
+    cancel: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  })
+  vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance)
+}
+
+function show(lang: string | null) {
+  return render(
+    <LocaleProvider instance={createI18n("en")}>
+      <SpeakButton text="Torque 50" lang={lang} />
+    </LocaleProvider>,
+  )
+}
+
+describe("SpeakButton", () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it("reports the pressed state and names the next action, as in the catalog", async () => {
+    installSynthesis("en-US")
+    show("en")
+    const button = screen.getByRole("button", { name: common.action.speak })
+    expect(button.getAttribute("aria-pressed")).toBe("false")
+    fireEvent.click(button)
+    expect(button.getAttribute("aria-pressed")).toBe("true")
+    expect(await screen.findByRole("button", { name: common.action.stopSpeaking })).toBe(button)
+    fireEvent.click(button)
+    expect(button.getAttribute("aria-pressed")).toBe("false")
+  })
+
+  it("is absent without a voice for the answer language", () => {
+    installSynthesis("en-US")
+    const { container } = show("uz")
+    expect(container.textContent).toBe("")
+  })
+})

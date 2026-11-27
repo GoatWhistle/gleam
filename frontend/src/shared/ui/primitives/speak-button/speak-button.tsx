@@ -17,6 +17,7 @@ export function SpeakButton({ text, lang }: SpeakButtonProps) {
       variant="ghost"
       size="compact"
       icon={speech.speaking ? "stop" : "speak"}
+      aria-pressed={speech.speaking}
       onClick={speech.toggle}
     >
       <Swap swapKey={speech.speaking ? "speaking" : "idle"}>
