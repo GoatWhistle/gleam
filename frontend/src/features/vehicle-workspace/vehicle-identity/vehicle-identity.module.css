@@ -37,8 +37,3 @@
   font-weight: var(--weight-medium);
   text-align: end;
 }
-
-.plate {
-  composes: monoText from "../../../shared/styles/compose.module.css";
-  font-size: var(--font-size-body);
-}

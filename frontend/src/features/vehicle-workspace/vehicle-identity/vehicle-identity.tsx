@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { type ReactNode, useState } from "react"
 import { VehicleScene } from "@/entities/scene3d"
 import {
   BODY_LABEL,
@@ -19,9 +19,19 @@ interface VehicleIdentityProps {
   readonly vehicle: VehicleDetail
 }
 
-function Spec({ label, children }: { readonly label: string; readonly children: ReactNode }) {
+interface SpecProps {
+  readonly label: string
+  readonly onHover?: (hovering: boolean) => void
+  readonly children: ReactNode
+}
+
+function Spec({ label, onHover, children }: SpecProps) {
   return (
-    <div className={styles.spec}>
+    <div
+      className={styles.spec}
+      onPointerEnter={onHover === undefined ? undefined : () => onHover(true)}
+      onPointerLeave={onHover === undefined ? undefined : () => onHover(false)}
+    >
       <dt className={styles.term}>{label}</dt>
       <dd className={styles.value}>{children}</dd>
     </div>
@@ -35,12 +45,14 @@ export function VehicleIdentity({ vehicle }: VehicleIdentityProps) {
   const fuel = fuelKind(vehicle.fuel)
   const name = vehicleName(vehicle)
   const anomaly = checkState(selected) === "anomaly"
+  const [pointing, setPointing] = useState(false)
   return (
     <header>
       <VehicleScene
         shape={body}
         label={t("vehicle:scene.vehicle", { name })}
         faultCode={anomaly ? (selected?.anomaly_type ?? null) : null}
+        highlight={pointing}
         header={
           <>
             <h1 className={styles.title}>
@@ -58,13 +70,11 @@ export function VehicleIdentity({ vehicle }: VehicleIdentityProps) {
               <FleetStatusBadge status={vehicle.fleet_status} />
             </Spec>
             {anomaly && selected?.anomaly_title ? (
-              <Spec label={t("vehicle:engine.fault")}>
+              <Spec label={t("vehicle:engine.fault")} onHover={setPointing}>
                 <DataText tagged={false}>{selected.anomaly_title}</DataText>
               </Spec>
             ) : null}
-            <Spec label={t("vehicle:field.plate")}>
-              <span className={styles.plate}>{vehicle.vehicle_id}</span>
-            </Spec>
+            <Spec label={t("vehicle:field.plate")}>{vehicle.vehicle_id}</Spec>
             <Spec label={t("vehicle:field.body")}>
               {body === null ? <DataText>{vehicle.vehicle_type}</DataText> : t(BODY_LABEL[body])}
             </Spec>

@@ -133,6 +133,6 @@
     "fault": "Faulty unit"
   },
   "scene": {
-    "vehicle": "3D model: {{name}}"
+    "vehicle": "Show the engine through the body: {{name}}"
   }
 }

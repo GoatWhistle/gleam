@@ -6,7 +6,7 @@ export interface ExplodeTiming {
 
 const SPIN_TURN = 2 * Math.PI
 
-function easeInOut(value: number): number {
+export function easeInOut(value: number): number {
   return value < 0.5 ? 4 * value ** 3 : 1 - (-2 * value + 2) ** 3 / 2
 }
 
