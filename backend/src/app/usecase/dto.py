@@ -102,6 +102,7 @@ class AnswerRecord:
     unsupported_ban: bool = False
     conflicts: str = ""
     verified_numbers: int = 0
+    explains_check: bool = False
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

@@ -91,6 +91,7 @@ def grounded_answer(
         unsupported_numbers=tuple(removed),
         unsupported_ban=unsupported_ban([shown[name] for name in BAN_SECTIONS], sources),
         verified_numbers=len(grounding.verified),
+        explains_check=False,
         **shown,
     )
     return answer, grounding.cited

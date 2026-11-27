@@ -124,6 +124,8 @@ def message(message_id: str, vehicle_id: str, minutes: int, with_diagnosis: bool
             repair="Подтянуть ремень",
             limitations="",
             unsupported_numbers=("12",),
+            verified_numbers=3,
+            explains_check=True,
         )
         if with_diagnosis
         else None,

@@ -147,12 +147,14 @@ class Agent:
     ) -> Completion:
         assert self._language is not None
         try:
+            run.calls += 1
             return await self._language.complete(request())
         except ModelTimeout:
             if run.retried:
                 raise
             run.retried = True
             del run.passages[RETRY_PASSAGES:]
+            run.calls += 1
             return await self._language.complete(request())
 
     def _parts(self, context: AgentContext, run: AgentRun) -> list[str]:
@@ -205,6 +207,7 @@ class Agent:
         self, hits: Sequence[PassageHit], run: AgentRun, failed: bool = False
     ) -> AgentReply:
         note = MODEL_LATE if failed else NO_MODEL
+        run.failed = failed
         answer = empty_answer(insufficient=not hits, limitations=note)
         return self._reply(answer, hits, run, mode=OFFLINE_MODE)
 
@@ -228,4 +231,6 @@ class Agent:
             mode=mode or self._mode,
             fresh_diagnosis=run.diagnosis,
             ticket_requested=ticket,
+            model_calls=run.calls,
+            failed=run.failed,
         )

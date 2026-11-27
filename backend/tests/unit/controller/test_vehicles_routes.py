@@ -17,6 +17,7 @@ from app.usecase.agent import Agent
 from app.usecase.conversation import AnswerMessage
 from app.usecase.diagnosis import ExplainCheck, RunDiagnosis
 from app.usecase.dto import FaultTypeRecord
+from app.usecase.explanations import ExplanationJobs
 from app.usecase.fleet import GetVehicle, ListVehicles
 from app.usecase.instructions import FindInstructions
 from app.usecase.manuals import SearchManual
@@ -56,8 +57,11 @@ def client() -> TestClient:
             lambda: NOW,
             lambda: "00000000-0000-4000-8000-000000000001",
         ),
-        explain_check=ExplainCheck(
-            lambda: MemoryUnitOfWork(store), agent, FindInstructions(manuals), lambda: NOW, str
+        explain_check=ExplanationJobs(
+            ExplainCheck(
+                lambda: MemoryUnitOfWork(store), agent, FindInstructions(manuals), lambda: NOW, str
+            ),
+            StdlibLogger("test"),
         ),
         answer_message=AnswerMessage(
             lambda: MemoryUnitOfWork(store), agent, lambda: NOW, lambda: "m-1"

@@ -100,3 +100,30 @@ def test_verdict_keeps_the_date_of_the_check() -> None:
 
     assert message.diagnosis is not None
     assert message.diagnosis.checked_at == check("S-1", "A1", 1).checked_at
+
+
+@pytest.mark.parametrize(
+    ("status", "quality", "started"),
+    [
+        (CheckStatus.ANOMALY, SignalQuality.GOOD, [("A1", "S-1")]),
+        (CheckStatus.ANOMALY, SignalQuality.WARNING, [("A1", "S-1")]),
+        (CheckStatus.NORMAL, SignalQuality.GOOD, []),
+        (CheckStatus.ANOMALY, SignalQuality.BAD, []),
+    ],
+)
+def test_only_an_anomaly_starts_the_explanation_in_the_background(
+    status: CheckStatus, quality: SignalQuality, started: list[tuple[str, str]]
+) -> None:
+    calls: list[tuple[str, str]] = []
+    store = store_with_check()
+    use_case = RunDiagnosis(
+        lambda: MemoryUnitOfWork(store),
+        ScriptedDiagnostics(answer(status, quality, 0.85)),
+        lambda: NOW,
+        lambda: "m-1",
+        lambda vehicle_id, session_id: calls.append((vehicle_id, session_id)),
+    )
+
+    asyncio.run(use_case("A1", "S-1"))
+
+    assert calls == started

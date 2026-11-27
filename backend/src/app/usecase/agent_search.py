@@ -21,6 +21,8 @@ class AgentRun:
     nudged: bool = False
     note: str = ""
     russian: bool = True
+    calls: int = 0
+    failed: bool = False
 
     def searched(self) -> bool:
         return any(tool.tool == "search_manual" for tool in self.tools)

@@ -1,4 +1,5 @@
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, replace
 from datetime import datetime
 
 from app.domain.errors import NotFound, NothingToExplain
@@ -19,6 +20,13 @@ from app.usecase.instructions import FindInstructions
 from app.usecase.interface import DiagnosticsService, UnitOfWorkFactory
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Explanation:
+    message: MessageRecord
+    generated: bool
+    model_calls: int
+
+
 class RunDiagnosis:
     def __init__(
         self,
@@ -26,11 +34,13 @@ class RunDiagnosis:
         diagnostics: DiagnosticsService,
         clock: Callable[[], datetime],
         ids: Callable[[], str],
+        explain_later: Callable[[str, str], None] | None = None,
     ) -> None:
         self._uow = uow
         self._diagnostics = diagnostics
         self._clock = clock
         self._ids = ids
+        self._explain_later = explain_later
 
     async def __call__(self, vehicle_id: str, session_id: str) -> MessageRecord:
         async with self._uow() as uow:
@@ -70,6 +80,9 @@ class RunDiagnosis:
             await uow.fleet.save_diagnosis(record)
             await uow.conversations.add(message)
             await uow.commit()
+        anomaly = verdict_for(diagnosis, vehicle.fuel).is_anomaly
+        if self._explain_later is not None and anomaly and diagnosis.anomaly_type is not None:
+            self._explain_later(vehicle_id, session_id)
         return message
 
 
@@ -89,6 +102,9 @@ class ExplainCheck:
         self._ids = ids
 
     async def __call__(self, vehicle_id: str, session_id: str) -> MessageRecord:
+        return (await self.prepare(vehicle_id, session_id)).message
+
+    async def prepare(self, vehicle_id: str, session_id: str) -> Explanation:
         async with self._uow() as uow:
             vehicle = await uow.fleet.get_vehicle(vehicle_id)
             if vehicle is None:
@@ -105,6 +121,9 @@ class ExplainCheck:
         verdict = verdict_for(diagnosis_from_record(vehicle_id, record), vehicle.fuel)
         if not verdict.is_anomaly:
             raise NothingToExplain()
+        stored = stored_explanation(history, session_id)
+        if stored is not None:
+            return Explanation(message=stored, generated=False, model_calls=0)
         family = engine_family(vehicle.engine_model)
         context = AgentContext(
             vehicle=vehicle,
@@ -126,6 +145,7 @@ class ExplainCheck:
             record.description,
         )
         reply = await self._agent.explain(context, lookup)
+        answer = replace(reply.answer, explains_check=not reply.failed)
         message = MessageRecord(
             id=self._ids(),
             vehicle_id=vehicle_id,
@@ -134,7 +154,7 @@ class ExplainCheck:
             text="",
             diagnosis=None,
             verdict=None,
-            answer=reply.answer,
+            answer=answer,
             citations=reply.citations,
             tools=reply.tools,
             mode=reply.mode,
@@ -143,4 +163,19 @@ class ExplainCheck:
         async with self._uow() as uow:
             await uow.conversations.add(message)
             await uow.commit()
-        return message
+        return Explanation(message=message, generated=True, model_calls=reply.model_calls)
+
+
+def stored_explanation(history: Sequence[MessageRecord], session_id: str) -> MessageRecord | None:
+    own = [m for m in history if m.session_id == session_id]
+    checked = max((m.created_at for m in own if m.diagnosis is not None), default=None)
+    return next(
+        (
+            m
+            for m in reversed(own)
+            if m.answer is not None
+            and m.answer.explains_check
+            and (checked is None or m.created_at > checked)
+        ),
+        None,
+    )

@@ -50,6 +50,8 @@ class AgentReply:
     mode: str
     fresh_diagnosis: Diagnosis | None
     ticket_requested: bool
+    model_calls: int = 0
+    failed: bool = False
 
 
 def empty_answer(
