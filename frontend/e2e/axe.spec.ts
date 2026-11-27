@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, type Page, test } from "@playwright/test"
 
-const ROUTES = ["/", "/fleet", "/vehicles/M333YK47", "/missing-page"]
+const ROUTES = ["/", "/fleet", "/fleet?view=analytics", "/vehicles/M333YK47", "/missing-page"]
 const THEMES = ["light", "dark"] as const
 const LOCALES = ["ru", "en"] as const
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
