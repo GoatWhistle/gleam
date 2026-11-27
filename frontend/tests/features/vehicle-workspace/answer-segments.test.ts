@@ -99,6 +99,13 @@ describe("listItems", () => {
     ])
   })
 
+  it("splits items numbered with a bracket", () => {
+    expect(listItems("1) Measure the pressure. 2) Check the sensor.")).toEqual([
+      "Measure the pressure.",
+      "Check the sensor.",
+    ])
+  })
+
   it("keeps plain text whole", () => {
     expect(listItems("Tighten to 2. Then check.")).toEqual(["Tighten to 2. Then check."])
   })

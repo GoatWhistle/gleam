@@ -35,6 +35,14 @@ const NOTE: Readonly<Partial<Record<Section, MessageKey>>> = {
   conflicts: "workspace:answer.conflictsNote",
 }
 
+const GROUNDED: readonly TextSection[] = [
+  "observations",
+  "hypotheses",
+  "checks",
+  "repair",
+  "conflicts",
+]
+
 interface AnswerSectionsProps {
   readonly answer: Answer
   readonly citations: readonly Citation[]
@@ -78,15 +86,24 @@ export function AnswerSections({ answer, citations, onOpen }: AnswerSectionsProp
   const visible = ORDER.filter((section) =>
     section === "sources" ? sources.length > 0 : answer[section].trim() !== "",
   )
-  const quotes = visible.length === 1 && visible[0] === "sources"
+  const bare = GROUNDED.every((section) => answer[section].trim() === "")
+  const quotes = bare && sources.length > 0
+  const ordered = bare
+    ? [
+        ...visible.filter((section) => section === "limitations"),
+        ...visible.filter((section) => section !== "limitations"),
+      ]
+    : visible
   return (
     <div className={styles.sections}>
-      {visible.map((section) => (
+      {ordered.map((section) => (
         <section key={section} className={styles.section} data-kind={section}>
-          <p className={styles.label}>
-            {t(LABEL[section])}
-            {section === "sources" && !quotes ? null : <DataTag />}
-          </p>
+          {bare && section === "limitations" ? null : (
+            <p className={styles.label}>
+              {t(LABEL[section])}
+              {section === "sources" && !quotes ? null : <DataTag />}
+            </p>
+          )}
           {NOTE[section] === undefined ? null : <p className={styles.note}>{t(NOTE[section])}</p>}
           {section === "sources" ? (
             <SourceList sources={sources} quotes={quotes} onOpen={onOpen} />

@@ -76,7 +76,7 @@ export function answerSegments(
 
 const OPENING = /\(\s*$/
 const JOINER = /^\s*[;,]\s*$/
-const LIST_START = /(?:^|\s+)(?=\d{1,2}\.\s+\p{Lu})/u
+const LIST_START = /(?:^|\s+)(?=\d{1,2}[.)]\s+\p{Lu})/u
 
 function samePage(left: AnswerSegment | undefined, right: AnswerSegment): boolean {
   return (
@@ -137,7 +137,9 @@ export function listItems(text: string): string[] {
     .split(LIST_START)
     .map((part) => part.trim())
     .filter((part) => part !== "")
-  const numbered = parts.every((part, index) => part.startsWith(`${(index + 1).toString()}. `))
+  const numbered = parts.every((part, index) =>
+    new RegExp(`^${(index + 1).toString()}[.)] `).test(part),
+  )
   if (parts.length < 2 || !numbered) return [text]
-  return parts.map((part) => part.replace(/^\d{1,2}\.\s+/, ""))
+  return parts.map((part) => part.replace(/^\d{1,2}[.)]\s+/, ""))
 }

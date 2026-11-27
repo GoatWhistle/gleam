@@ -66,11 +66,6 @@ export function AgentAnswer({ message, vehicle, fresh }: AgentAnswerProps) {
         <NoInstruction text={answer.limitations} engine={vehicle.engine_model} />
       ) : (
         <>
-          {answer.insufficient ? (
-            <Banner tone="info" icon="info">
-              {t("workspace:answer.insufficient")}
-            </Banner>
-          ) : null}
           {answer.unsupported_ban ? (
             <Banner tone="warning" icon="alert">
               {t("workspace:answer.ban")}
