@@ -16,6 +16,7 @@ DEEPSEEK_URL = "https://api.deepseek.com"
 DEEPSEEK_MODEL = "deepseek-flash"
 OLLAMA_CHAT_MODEL = "qwen2.5:7b-instruct"
 VISION_MODEL = "qwen3.8-27b"
+RERANK_MODEL = "bge-reranker-v2-m3"
 
 
 class DecisionProvider(StrEnum):
@@ -70,6 +71,12 @@ class Settings:
     vision_model: str = VISION_MODEL
     vision_api_key: str | None = None
     vision_ca_file: str | None = None
+    rerank_url: str | None = None
+    rerank_model: str = RERANK_MODEL
+    rerank_api_key: str | None = None
+    rerank_ca_file: str | None = None
+    rerank_timeout_s: float = 10.0
+    rerank_candidates: int = 30
     log_level: LogLevel = LogLevel.INFO
 
 
@@ -103,6 +110,12 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         vision_model=env.get("VISION_MODEL") or VISION_MODEL,
         vision_api_key=env.get("VISION_API_KEY") or None,
         vision_ca_file=env.get("VISION_CA_FILE") or None,
+        rerank_url=env.get("RERANK_URL") or None,
+        rerank_model=env.get("RERANK_MODEL") or RERANK_MODEL,
+        rerank_api_key=env.get("RERANK_API_KEY") or None,
+        rerank_ca_file=env.get("RERANK_CA_FILE") or None,
+        rerank_timeout_s=_positive(env, "RERANK_TIMEOUT_S", 10.0),
+        rerank_candidates=int(_positive(env, "RERANK_CANDIDATES", 30)),
         log_level=_choice(env, "LOG_LEVEL", LogLevel, LogLevel.INFO),
     )
 

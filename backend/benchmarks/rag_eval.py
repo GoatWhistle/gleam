@@ -12,6 +12,7 @@ from psycopg_pool import AsyncConnectionPool
 from app.adapter.embeddings.ollama import OllamaEmbeddings
 from app.domain.fleet import EngineFamily
 from app.domain.manual import SearchMode
+from app.main import build_reranker
 from app.repository.postgres.uow import PostgresUnitOfWork
 from app.settings import load_settings
 from app.usecase.manuals import SearchManual
@@ -45,38 +46,57 @@ def load_questions() -> list[Question]:
     return items
 
 
+async def run_mode(
+    search: SearchManual, mode: SearchMode, questions: Sequence[Question]
+) -> tuple[dict[str, object], float]:
+    at5, at8, wrong, misses, timings = 0, 0, 0, [], []
+    for question in questions:
+        started = time.perf_counter()
+        hits = await search(question.family, question.text, mode, LIMIT)
+        timings.append(time.perf_counter() - started)
+        pages = [(hit.slug, hit.pdf_page) for hit in hits]
+        wrong += sum(hit.engine_family != question.family.value for hit in hits)
+        at5 += any(page in question.pages for page in pages[:5])
+        found = any(page in question.pages for page in pages[:LIMIT])
+        at8 += found
+        if not found:
+            misses.append(question.id)
+    total = len(questions)
+    stats: dict[str, object] = {
+        "hit_at_5": round(at5 / total, 4),
+        "hit_at_8": round(at8 / total, 4),
+        "wrong_family": wrong,
+        "missed_at_8": misses,
+    }
+    return stats, statistics.median(timings)
+
+
 async def evaluate(questions: Sequence[Question]) -> tuple[dict[str, object], dict[str, float]]:
     config = load_settings(os.environ)
     pool = AsyncConnectionPool(config.database_url, min_size=1, max_size=2, open=False)
     await pool.open()
     embeddings = OllamaEmbeddings(config.ollama_url, config.embedding_model)
-    search = SearchManual(lambda: PostgresUnitOfWork(pool), embeddings, config.embedding_model)
+    reranker = build_reranker(config)
+
+    def uow() -> PostgresUnitOfWork:
+        return PostgresUnitOfWork(pool)
+
+    search = SearchManual(uow, embeddings, config.embedding_model)
     modes: dict[str, object] = {}
     latency: dict[str, float] = {}
     try:
         for mode in SearchMode:
-            at5, at8, wrong, misses, timings = 0, 0, 0, [], []
-            for question in questions:
-                started = time.perf_counter()
-                hits = await search(question.family, question.text, mode, LIMIT)
-                timings.append(time.perf_counter() - started)
-                pages = [(hit.slug, hit.pdf_page) for hit in hits]
-                wrong += sum(hit.engine_family != question.family.value for hit in hits)
-                at5 += any(page in question.pages for page in pages[:5])
-                found = any(page in question.pages for page in pages[:LIMIT])
-                at8 += found
-                if not found:
-                    misses.append(question.id)
-            total = len(questions)
-            modes[mode.value] = {
-                "hit_at_5": round(at5 / total, 4),
-                "hit_at_8": round(at8 / total, 4),
-                "wrong_family": wrong,
-                "missed_at_8": misses,
-            }
-            latency[mode.value] = statistics.median(timings)
+            modes[mode.value], latency[mode.value] = await run_mode(search, mode, questions)
+        if reranker is not None:
+            reranking = SearchManual(
+                uow, embeddings, config.embedding_model, reranker, config.rerank_candidates
+            )
+            name = f"hybrid_rerank_{config.rerank_candidates}"
+            modes[name], latency[name] = await run_mode(reranking, SearchMode.HYBRID, questions)
     finally:
         await embeddings.aclose()
+        if reranker is not None:
+            await reranker.aclose()
         await pool.close()
     return modes, latency
 

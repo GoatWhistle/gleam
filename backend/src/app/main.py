@@ -18,6 +18,7 @@ from app.adapter.llm.ollama import OllamaChatModel
 from app.adapter.log.stdlib import StdlibLogger
 from app.adapter.maintenance.neurodvs_http import NeurodvsMaintenance
 from app.adapter.pdf.pdfium import PdfiumPages
+from app.adapter.rerank.openai_rerank import OpenAIReranker
 from app.controller.errors import ErrorHandlers
 from app.controller.manuals.router import ManualUseCases
 from app.controller.router import api_router_v1
@@ -39,6 +40,7 @@ from app.usecase.interface import (
     Logger,
     MaintenanceSystem,
     ManualPdf,
+    Reranker,
 )
 from app.usecase.manual_pages import GetManualPage, GetPageImage, LocateQuote
 from app.usecase.manuals import SearchManual
@@ -55,8 +57,11 @@ class Providers:
     embeddings: Embeddings
     maintenance: MaintenanceSystem
     pdf: ManualPdf
+    reranker: Reranker | None = None
 
     async def aclose(self) -> None:
+        if self.reranker is not None:
+            await self.reranker.aclose()
         await self.decision.aclose()
         await self.pdf.aclose()
         await self.diagnostics.aclose()
@@ -65,6 +70,18 @@ class Providers:
         if isinstance(self.language, DeepSeekModel | OllamaChatModel):
             await self.language.aclose()
         await self.pool.close()
+
+
+def build_reranker(settings: Settings) -> Reranker | None:
+    if settings.rerank_url is None or settings.rerank_api_key is None:
+        return None
+    return OpenAIReranker(
+        settings.rerank_url,
+        settings.rerank_api_key,
+        settings.rerank_model,
+        settings.rerank_timeout_s,
+        ca_file=settings.rerank_ca_file,
+    )
 
 
 def build_decision_model(settings: Settings) -> DecisionModel:
@@ -130,6 +147,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     maintenance = NeurodvsMaintenance(config.mock_toir_url)
     library = ManualLibraryFile(Path(config.manuals_dir))
     pdf = PdfiumPages(Path(config.manuals_dir), config.page_image_cache)
+    reranker = build_reranker(config)
 
     def uow() -> PostgresUnitOfWork:
         return PostgresUnitOfWork(pool)
@@ -146,6 +164,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             embeddings=embeddings,
             maintenance=maintenance,
             pdf=pdf,
+            reranker=reranker,
         )
         app.state.providers = providers
         try:
@@ -155,7 +174,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await providers.aclose()
 
     app = FastAPI(title="app", lifespan=lifespan)
-    search = SearchManual(uow, embeddings, config.embedding_model)
+    search = SearchManual(
+        uow, embeddings, config.embedding_model, reranker, config.rerank_candidates
+    )
     agent = Agent(language, config.language_provider.value, search, diagnostics)
     instructions = FindInstructions(search)
     drafts = DraftTicket(uow, instructions, language, _now, _new_id)

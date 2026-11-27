@@ -23,10 +23,13 @@ from app.usecase.interface import (
     EmbeddingCache,
     Embeddings,
     ManualLibrary,
+    Reranker,
     UnitOfWorkFactory,
 )
+from app.usecase.rerank import reranked
 
 DEFAULT_LIMIT = 8
+RERANK_CANDIDATES = 30
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -160,11 +163,18 @@ class ExportEmbeddings:
 
 class SearchManual:
     def __init__(
-        self, uow: UnitOfWorkFactory, embeddings: Embeddings, embedding_model: str
+        self,
+        uow: UnitOfWorkFactory,
+        embeddings: Embeddings,
+        embedding_model: str,
+        reranker: Reranker | None = None,
+        candidates: int = RERANK_CANDIDATES,
     ) -> None:
         self._uow = uow
         self._embeddings = embeddings
         self._model = embedding_model
+        self._reranker = reranker
+        self._candidates = candidates
 
     async def __call__(
         self,
@@ -192,8 +202,11 @@ class SearchManual:
                 if mode is SearchMode.SEMANTIC:
                     raise
                 mode = SearchMode.LEXICAL
+        rerank = self._reranker if mode is SearchMode.HYBRID else None
+        pool = max(limit, self._candidates) if rerank is not None else limit
         async with self._uow() as uow:
-            return await uow.passages.search(family.value, query, vector, mode, limit)
+            hits = await uow.passages.search(family.value, query, vector, mode, pool)
+        return await reranked(rerank, query, hits, limit)
 
 
 def manual_family(source: ManualSource) -> EngineFamily:
