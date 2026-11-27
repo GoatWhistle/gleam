@@ -72,6 +72,23 @@ export function refusalText(reason: string | null | undefined): MessageKey {
     : "vehicle:refusal.unknown"
 }
 
+const REASON_ORDER: readonly string[] = [
+  "failure_risk",
+  "rising_score",
+  "noisy_recording",
+  "low_confidence",
+  "routine_fault",
+]
+
+function reasonRank(reason: string): number {
+  const rank = REASON_ORDER.indexOf(reason)
+  return rank === -1 ? REASON_ORDER.length : rank
+}
+
+export function orderedReasons(reasons: readonly string[]): string[] {
+  return reasons.toSorted((left, right) => reasonRank(left) - reasonRank(right))
+}
+
 export function urgencyReasonText(reason: string): MessageKey | null {
   return reason in URGENCY_REASON_TEXT ? URGENCY_REASON_TEXT[reason as UrgencyReason] : null
 }

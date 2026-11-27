@@ -25,7 +25,7 @@ export function AnswerTrust({ answer }: { readonly answer: Answer }) {
       ) : null}
       {removed > 0 ? (
         <p className={styles.line}>
-          <Icon name="minus" size="sm" />
+          <Icon name="mismatch" size="sm" />
           {t("workspace:answer.removedCount", { count: removed })}
         </p>
       ) : null}

@@ -42,5 +42,6 @@
 }
 
 .summary {
-  composes: monoText from "../../../shared/styles/compose.module.css";
+  font-size: var(--font-size-body-sm);
+  line-height: var(--line-height-body-sm);
 }

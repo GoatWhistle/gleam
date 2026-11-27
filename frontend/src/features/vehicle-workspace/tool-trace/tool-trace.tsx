@@ -2,6 +2,7 @@ import { Fragment } from "react"
 import type { Message, ToolCall } from "@/entities/vehicle"
 import { type MessageKey, useTranslation } from "@/shared/i18n"
 import { DataText, Disclosure, Icon, type IconName } from "@/shared/ui"
+import { statusKey, toolSummary } from "./tool-summary"
 import styles from "./tool-trace.module.css"
 
 type KnownTool = "get_diagnosis" | "search_manual" | "create_ticket_draft"
@@ -26,6 +27,20 @@ const MODE_LABEL: Readonly<Record<NonNullable<Message["mode"]>, MessageKey>> = {
 
 function isKnown(tool: string): tool is KnownTool {
   return tool in TOOL_LABEL
+}
+
+function SummaryLine({ call }: { readonly call: ToolCall }) {
+  const { t } = useTranslation()
+  const text = toolSummary(call.tool, call.summary)
+  if (text === null)
+    return (
+      <DataText tagged={false} className={styles.summary}>
+        {call.summary}
+      </DataText>
+    )
+  const status = typeof text.values.status === "string" ? statusKey(text.values.status) : null
+  const values = status === null ? text.values : { ...text.values, status: t(status) }
+  return <span className={styles.summary}>{t(text.key, values)}</span>
 }
 
 interface ToolTraceProps {
@@ -57,9 +72,7 @@ export function ToolTrace({ tools, mode }: ToolTraceProps) {
             {tools.map((call, index) => (
               <li key={`${call.tool}-${index.toString()}`}>
                 <span className={styles.term}>{label(call)}</span>
-                <DataText tagged={false} className={styles.summary}>
-                  {call.summary}
-                </DataText>
+                <SummaryLine call={call} />
               </li>
             ))}
             {mode === null || mode === "none" ? null : (

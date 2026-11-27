@@ -34,7 +34,11 @@ export function CheckHistory({ vehicleId }: CheckHistoryProps) {
       <div className={styles.chart}>
         <Card
           title={t("history:chart.title")}
-          description={t("history:chart.description")}
+          description={
+            vehicle.checks.some((check) => check.status === "check_failed")
+              ? t("history:chart.descriptionGap")
+              : t("history:chart.description")
+          }
           actions={
             <StatusBadge tone={TREND_TONE[trend]} icon={TREND_ICON[trend]}>
               {t(TREND_LABEL[trend])}

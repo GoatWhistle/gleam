@@ -20,6 +20,7 @@ export {
 export { FleetStatusBadge } from "./fleet-status-badge/fleet-status-badge"
 export {
   needsAcknowledgement,
+  orderedReasons,
   type RefusalReason,
   refusalText,
   URGENCY_ICON,

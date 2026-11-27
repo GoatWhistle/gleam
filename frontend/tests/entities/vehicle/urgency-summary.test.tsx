@@ -19,7 +19,7 @@ describe("UrgencySummary", () => {
     expect(screen.getByText(vehicle.urgencyMeaning.high)).toBeTruthy()
     expect(screen.getByText(workspace.verdict.riskBasis)).toBeTruthy()
     const items = screen.getAllByRole("listitem").map((item) => item.textContent)
-    expect(items).toEqual([vehicle.urgencyReason.routine_fault, vehicle.urgencyReason.rising_score])
+    expect(items).toEqual([vehicle.urgencyReason.rising_score, vehicle.urgencyReason.routine_fault])
   })
 
   it("omits the basis when no reason is known", () => {

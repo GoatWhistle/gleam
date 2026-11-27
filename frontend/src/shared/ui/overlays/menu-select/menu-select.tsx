@@ -123,7 +123,7 @@ export function MenuSelect<T extends string>({
     <>
       <Button
         ref={trigger}
-        variant="ghost"
+        variant="secondary"
         size="compact"
         className={clsx(styles.trigger, className)}
         disabled={disabled}
@@ -138,8 +138,10 @@ export function MenuSelect<T extends string>({
             : setPlacement(placementOf(trigger.current ?? document.body, options.length))
         }
       >
-        <span className={styles.short}>{current.short}</span>
-        <Icon name="expand" size="sm" className={styles.chevron} />
+        <span className={styles.face}>
+          <span className={styles.short}>{current.short}</span>
+          <Icon name="expand" size="sm" className={styles.chevron} />
+        </span>
       </Button>
       {presence.mounted && shown !== null
         ? createPortal(
@@ -170,7 +172,6 @@ export function MenuSelect<T extends string>({
                   }}
                 >
                   <span>{option.label}</span>
-                  <span className={styles.code}>{option.short}</span>
                   <Icon name="selected" size="sm" className={styles.check} />
                 </button>
               ))}

@@ -5,6 +5,11 @@
 }
 
 .tools {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--layer-raised);
+  padding-block: var(--space-4);
+  background-color: var(--surface-overlay);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

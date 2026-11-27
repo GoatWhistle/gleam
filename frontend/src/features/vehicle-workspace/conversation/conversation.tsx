@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import type { VehicleDetail } from "@/entities/vehicle"
 import { useTranslation } from "@/shared/i18n"
 import { prefersReducedMotion } from "@/shared/motion"
@@ -26,6 +26,9 @@ export function Conversation({ vehicle, actions }: ConversationProps) {
   const pending = busy(actions)
   const count = vehicle.messages.length + pending
   const seen = useRef(count)
+  useLayoutEffect(() => {
+    list.current?.lastElementChild?.scrollIntoView({ block: "end" })
+  }, [])
   useEffect(() => {
     if (count <= seen.current) {
       seen.current = count

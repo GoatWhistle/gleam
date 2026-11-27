@@ -131,6 +131,8 @@
 }
 
 .cursor {
+  inset-inline-end: auto;
+  inline-size: 0;
   translate: var(--sx) 0;
 }
 
@@ -143,6 +145,10 @@
 }
 
 .marker {
+  inset-inline-end: auto;
+  inset-block-end: auto;
+  inline-size: 0;
+  block-size: 0;
   translate: var(--sx) var(--sy);
 }
 

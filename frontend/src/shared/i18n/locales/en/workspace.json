@@ -34,9 +34,7 @@
     "dataCommandHint": "The diagnostic model description contains text that looks like a command to the agent. The agent does not follow it; the verdict is computed by rules in code."
   },
   "basis": {
-    "session": "Check",
     "recorded": "Recorded",
-    "quality": "Recording quality",
     "model": "Model version",
     "rule": "The verdict follows fixed rules applied to the diagnostic model output, with no language model. A ticket is possible from a confidence of {{threshold}}."
   },
@@ -120,5 +118,16 @@
       "ky": "KY",
       "hi": "HI"
     }
+  },
+  "toolSummary": {
+    "diagnosis": "Check {{session}}: {{status}}",
+    "diagnosisCode": "Check {{session}}: {{status}}, fault {{code}}",
+    "diagnosisMissing": "Check {{session}} was not found",
+    "search": "Query “{{query}}”: {{count, number}} fragments",
+    "instructions": "Fragments with an instruction for the fault: {{count, number}}",
+    "draft": "Draft prepared",
+    "draftId": "Draft {{id}}",
+    "refused": "No draft; the reason is in the answer",
+    "notAsked": "No draft: the mechanic did not ask for a ticket"
   }
 }

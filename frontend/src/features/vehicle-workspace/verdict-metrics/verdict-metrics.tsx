@@ -40,10 +40,12 @@ export function VerdictMetrics({ diagnosis }: VerdictMetricsProps) {
           }}
         />
       )}
-      <p className={styles.quality} data-quality={diagnosis.signal_quality}>
-        <Icon name={QUALITY_ICON[diagnosis.signal_quality]} size="sm" />
-        {t(QUALITY_LABEL[diagnosis.signal_quality])}
-      </p>
+      {diagnosis.verdict.warnings.includes("noisy_recording") ? null : (
+        <p className={styles.quality} data-quality={diagnosis.signal_quality}>
+          <Icon name={QUALITY_ICON[diagnosis.signal_quality]} size="sm" />
+          {t(QUALITY_LABEL[diagnosis.signal_quality])}
+        </p>
+      )}
     </div>
   )
 }

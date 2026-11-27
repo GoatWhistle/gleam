@@ -2,6 +2,12 @@
   --button-padding: var(--space-8);
 }
 
+.face {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
 .short {
   font-variant-numeric: var(--font-numeric);
 }
@@ -71,7 +77,7 @@
 .item {
   composes: controlText pressable from "../../../styles/compose.module.css";
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto var(--space-16);
+  grid-template-columns: minmax(0, 1fr) var(--space-16);
   align-items: center;
   gap: var(--space-12);
   min-block-size: var(--target-min);
@@ -89,11 +95,6 @@
   .item:hover {
     background-color: var(--action-ghost-hover);
   }
-}
-
-.code {
-  color: var(--text-secondary);
-  font-variant-numeric: var(--font-numeric);
 }
 
 .check {

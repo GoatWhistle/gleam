@@ -15,7 +15,11 @@ export const router = createBrowserRouter([
       {
         path: "vehicles/:vehicleId",
         lazy: lazyPage(() => import("@/pages/vehicle/vehicle-page"), "VehiclePage"),
-        children: [{ index: true }, { path: "checks" }, { path: "order" }],
+        children: [
+          { index: true, element: null },
+          { path: "checks", element: null },
+          { path: "order", element: null },
+        ],
       },
       {
         path: "*",

@@ -1,7 +1,7 @@
 {
   "title": "Defect inspection ticket",
   "check": "Check <id>{{session}}</id>",
-  "back": "Back to the chat",
+  "back": "Back to the conversation",
   "send": "Send to maintenance",
   "preparing": "The agent is drafting the ticket from the manual",
   "slow": "Work items and references come only from the manual for this engine. It can take several minutes.",

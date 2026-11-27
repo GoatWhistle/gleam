@@ -1,6 +1,7 @@
 import { useTranslation } from "@/shared/i18n"
 import { StatusBadge } from "@/shared/ui"
 import {
+  orderedReasons,
   URGENCY_ICON,
   URGENCY_MEANING,
   URGENCY_TONE,
@@ -16,7 +17,7 @@ interface UrgencyBasisProps {
 
 export function UrgencyBasis({ reasons, label }: UrgencyBasisProps) {
   const { t } = useTranslation()
-  const texts = reasons.flatMap((reason) => {
+  const texts = orderedReasons(reasons).flatMap((reason) => {
     const key = urgencyReasonText(reason)
     return key === null ? [] : [{ reason, text: t(key) }]
   })

@@ -1,6 +1,6 @@
-import { type Diagnosis, OUTCOME_KIND, QUALITY_LABEL, RECHECK_CONFIDENCE } from "@/entities/vehicle"
+import { type Diagnosis, OUTCOME_KIND, RECHECK_CONFIDENCE } from "@/entities/vehicle"
 import { useFormatters, useTranslation } from "@/shared/i18n"
-import { DataText, Disclosure, NoValue, StatusBadge } from "@/shared/ui"
+import { DataText, Disclosure, StatusBadge } from "@/shared/ui"
 import styles from "./verdict-basis.module.css"
 
 interface VerdictBasisProps {
@@ -11,7 +11,6 @@ export function VerdictBasis({ diagnosis }: VerdictBasisProps) {
   const { t } = useTranslation()
   const format = useFormatters()
   const failed = OUTCOME_KIND[diagnosis.verdict.outcome] === "no_data"
-  const figure = (value: number | null) => (value === null ? <NoValue /> : format.number(value, 2))
   return (
     <>
       {failed || diagnosis.description.trim() === "" ? null : (
@@ -35,24 +34,8 @@ export function VerdictBasis({ diagnosis }: VerdictBasisProps) {
       <Disclosure summary={t("workspace:verdict.basis")} icon="info">
         <dl className={styles.basis}>
           <div>
-            <dt className={styles.term}>{t("workspace:basis.session")}</dt>
-            <dd className={styles.mono}>{diagnosis.session_id}</dd>
-          </div>
-          <div>
             <dt className={styles.term}>{t("workspace:basis.recorded")}</dt>
             <dd>{format.dateTime(diagnosis.checked_at)}</dd>
-          </div>
-          <div>
-            <dt className={styles.term}>{t("workspace:basis.quality")}</dt>
-            <dd>{t(QUALITY_LABEL[diagnosis.signal_quality])}</dd>
-          </div>
-          <div>
-            <dt className={styles.term}>{t("workspace:verdict.score")}</dt>
-            <dd className={styles.mono}>{figure(diagnosis.anomaly_score)}</dd>
-          </div>
-          <div>
-            <dt className={styles.term}>{t("workspace:verdict.confidence")}</dt>
-            <dd className={styles.mono}>{figure(diagnosis.confidence)}</dd>
           </div>
           <div>
             <dt className={styles.term}>{t("workspace:basis.model")}</dt>

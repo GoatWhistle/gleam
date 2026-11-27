@@ -112,7 +112,7 @@ describe("fleet filter", () => {
 })
 
 describe("fleet reasons", () => {
-  it("keeps the backend reasons in their order and drops unknown codes", () => {
+  it("puts the decisive reasons first and drops unknown codes", () => {
     const noisy = vehicle("G-300", "attention", check("anomaly", 0.7), [
       "routine_fault",
       "rising_score",
@@ -120,9 +120,9 @@ describe("fleet reasons", () => {
       "unknown_reason",
     ])
     expect(fleetReasons(noisy)).toEqual([
-      "vehicle:urgencyReason.routine_fault",
       "vehicle:urgencyReason.rising_score",
       "vehicle:urgencyReason.noisy_recording",
+      "vehicle:urgencyReason.routine_fault",
     ])
   })
 
