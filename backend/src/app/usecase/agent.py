@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from app.domain.errors import ModelFailure, ModelTimeout, ServiceUnavailable
 from app.domain.inference import Completion, StructuredRequest
 from app.domain.manual import SearchMode
+from app.domain.question import writes_russian
 from app.domain.ticket import asks_for_ticket
 from app.domain.verdict import verdict_for
 from app.usecase.agent_grounding import grounded_answer
@@ -11,6 +12,7 @@ from app.usecase.agent_prompts import (
     ACTION_SCHEMA,
     ANSWER_SCHEMA,
     SEARCH_AGAIN,
+    SEARCH_FIRST,
     SYSTEM,
     render_diagnosis,
     render_explanation,
@@ -61,11 +63,12 @@ class Agent:
         self._max_steps = max_steps
 
     async def answer(self, context: AgentContext, question: str) -> AgentReply:
-        run = AgentRun()
+        run = AgentRun(russian=writes_russian(question))
         if self._language is None:
             return await self._offline(context, question, run)
         try:
-            await self._find(context, code_query(context, question), run)
+            if run.russian:
+                await self._find(context, code_query(context, question), run)
             for _ in range(self._max_steps):
                 output = await self._ask(context, question, run, ACTION_SCHEMA)
                 action = output.get("action")
@@ -85,7 +88,10 @@ class Agent:
                     return self._reply(empty_answer(insufficient=False), [], run, ticket=True)
                 elif action == "answer":
                     if not run.searched():
-                        await self._find(context, code_query(context, question), run)
+                        if run.should_search_first():
+                            run.nudged, run.note = True, SEARCH_FIRST
+                        else:
+                            await self._find(context, code_query(context, question), run)
                         continue
                     if run.should_search_again(question, output.get("answer")):
                         run.nudged, run.note = True, SEARCH_AGAIN
@@ -128,8 +134,7 @@ class Agent:
     async def _ask(
         self, context: AgentContext, question: str, run: AgentRun, schema: Mapping[str, object]
     ) -> dict[str, object]:
-        notes = [run.note] if run.note else []
-        run.note = ""
+        notes = run.take_notes()
 
         def request() -> StructuredRequest:
             prompt = render_turn(self._parts(context, run), question, notes)

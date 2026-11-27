@@ -4,6 +4,7 @@ from app.domain.answer import OPERATION_TERMS, about_operation
 from app.domain.diagnosis import Diagnosis
 from app.domain.question import small_talk
 from app.domain.verdict import Outcome, verdict_for
+from app.usecase.agent_prompts import FOREIGN_QUESTION
 from app.usecase.agent_types import AgentContext, claims_insufficient
 from app.usecase.dto import PassageHit, ToolCallRecord
 
@@ -19,9 +20,20 @@ class AgentRun:
     own_search: bool = False
     nudged: bool = False
     note: str = ""
+    russian: bool = True
 
     def searched(self) -> bool:
         return any(tool.tool == "search_manual" for tool in self.tools)
+
+    def take_notes(self) -> list[str]:
+        notes = [] if self.russian else [FOREIGN_QUESTION]
+        if self.note:
+            notes.append(self.note)
+        self.note = ""
+        return notes
+
+    def should_search_first(self) -> bool:
+        return not self.russian and not self.nudged
 
     def should_search_again(self, question: str, raw: object) -> bool:
         return (
