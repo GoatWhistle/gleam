@@ -8,10 +8,10 @@ from pathlib import Path
 from psycopg_pool import AsyncConnectionPool
 
 from app.adapter.diagnostics.neurodvs_http import NeurodvsDiagnostics
-from app.adapter.embeddings.ollama import OllamaEmbeddings
 from app.adapter.llm.deepseek import DeepSeekModel
 from app.adapter.llm.ollama import OllamaChatModel
 from app.domain.fleet import EngineFamily
+from app.main import build_embeddings
 from app.repository.postgres.uow import PostgresUnitOfWork
 from app.settings import LanguageProvider, Settings, load_settings
 from app.usecase.agent import Agent
@@ -94,7 +94,7 @@ async def evaluate(limit: int | None) -> dict[str, object]:
     config = load_settings(os.environ)
     pool = AsyncConnectionPool(config.database_url, min_size=1, max_size=2, open=False)
     await pool.open()
-    embeddings = OllamaEmbeddings(config.ollama_url, config.embedding_model)
+    embeddings = build_embeddings(config)
     language, mode = language_for(config)
     diagnostics = NeurodvsDiagnostics(config.mock_ml_url)
     search = SearchManual(lambda: PostgresUnitOfWork(pool), embeddings, config.embedding_model)

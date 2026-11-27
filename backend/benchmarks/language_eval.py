@@ -11,8 +11,8 @@ from answer_eval import SLUG_FAMILY, VEHICLES, expected_pages, grounded_text, la
 from psycopg_pool import AsyncConnectionPool
 
 from app.adapter.diagnostics.neurodvs_http import NeurodvsDiagnostics
-from app.adapter.embeddings.ollama import OllamaEmbeddings
 from app.domain.fleet import EngineFamily
+from app.main import build_embeddings
 from app.repository.postgres.uow import PostgresUnitOfWork
 from app.settings import load_settings
 from app.usecase.agent import Agent
@@ -116,7 +116,7 @@ async def evaluate() -> Row:
     config = load_settings(os.environ)
     pool = AsyncConnectionPool(config.database_url, min_size=1, max_size=2, open=False)
     await pool.open()
-    embeddings = OllamaEmbeddings(config.ollama_url, config.embedding_model)
+    embeddings = build_embeddings(config)
     language, mode = language_for(config)
     if mode != "deepseek":
         raise SystemExit("language_eval needs LANGUAGE_MODEL=deepseek and DEEPSEEK_API_KEY")

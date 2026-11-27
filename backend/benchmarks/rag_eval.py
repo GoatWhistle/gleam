@@ -1,3 +1,4 @@
+import argparse
 import asyncio
 import json
 import os
@@ -9,10 +10,9 @@ from pathlib import Path
 
 from psycopg_pool import AsyncConnectionPool
 
-from app.adapter.embeddings.ollama import OllamaEmbeddings
 from app.domain.fleet import EngineFamily
 from app.domain.manual import SearchMode
-from app.main import build_reranker
+from app.main import build_embeddings, build_reranker
 from app.repository.postgres.uow import PostgresUnitOfWork
 from app.settings import load_settings
 from app.usecase.manuals import SearchManual
@@ -75,7 +75,7 @@ async def evaluate(questions: Sequence[Question]) -> tuple[dict[str, object], di
     config = load_settings(os.environ)
     pool = AsyncConnectionPool(config.database_url, min_size=1, max_size=2, open=False)
     await pool.open()
-    embeddings = OllamaEmbeddings(config.ollama_url, config.embedding_model)
+    embeddings = build_embeddings(config)
     reranker = build_reranker(config)
 
     def uow() -> PostgresUnitOfWork:
@@ -128,17 +128,34 @@ def verdicts(modes: dict[str, object]) -> dict[str, object]:
     }
 
 
+def config_label() -> dict[str, object]:
+    config = load_settings(os.environ)
+    return {
+        "model": config.embedding_model,
+        "dimensions": config.embedding_dimensions,
+        "reranker": config.rerank_model if config.rerank_url else None,
+        "rerank_candidates": config.rerank_candidates,
+    }
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description="retrieval metrics M1-M3 on the D1 questions")
+    parser.add_argument("--report", type=Path, default=REPORT)
+    args = parser.parse_args()
     questions = load_questions()
     modes, latency = asyncio.run(evaluate(questions))
     report = {
         "plan": "docs/validation-plan.md",
         "dataset": {"file": "benchmarks/data/rag_questions.jsonl", "questions": len(questions)},
+        "config": config_label(),
         "limit": LIMIT,
         "modes": modes,
+        "median_search_ms": {mode: round(sec * 1000) for mode, sec in latency.items()},
         "metrics": verdicts(modes),
     }
-    REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    args.report.write_text(
+        json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+    )
     for mode, seconds in latency.items():
         print(f"{mode}: median search {seconds * 1000:.0f} ms")
     print(json.dumps(report["metrics"], ensure_ascii=False, indent=1))
