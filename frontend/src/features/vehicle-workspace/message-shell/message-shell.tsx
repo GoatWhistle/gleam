@@ -13,32 +13,40 @@ interface MessageShellProps {
   readonly children: ReactNode
 }
 
-export function MessageShell({ author, time, status, fresh = true, children }: MessageShellProps) {
-  const { t } = useTranslation()
+function Clock({ time }: { readonly time: string }) {
   const format = useFormatters()
   return (
+    <time className={styles.time} dateTime={time} title={format.dateTime(time)}>
+      {format.time(time)}
+    </time>
+  )
+}
+
+export function MessageShell({ author, time, status, fresh = true, children }: MessageShellProps) {
+  const { t } = useTranslation()
+  const agent = author === "gleam"
+  const footer = agent ? (
+    status
+  ) : (
+    <>
+      {status}
+      {time === undefined ? null : <Clock time={time} />}
+    </>
+  )
+  const hasFooter = agent ? status !== undefined : status !== undefined || time !== undefined
+  return (
     <li className={styles.message} data-author={author} data-fresh={fresh} data-motion="fade">
-      {author === "gleam" ? (
-        <span className={styles.author}>
+      {agent ? (
+        <p className={styles.author}>
           <BrandMark />
-          <span className="visually-hidden">{t("common:app.name")}</span>
-        </span>
+          <span className={styles.name}>{t("common:app.name")}</span>
+          {time === undefined ? null : <Clock time={time} />}
+        </p>
       ) : (
         <span className="visually-hidden">{t("vehicle:chat.technician")}</span>
       )}
-      <div className={styles.bubble}>
-        {children}
-        {time === undefined && status === undefined ? null : (
-          <footer className={styles.meta}>
-            {status}
-            {time === undefined ? null : (
-              <time dateTime={time} title={format.dateTime(time)}>
-                {format.time(time)}
-              </time>
-            )}
-          </footer>
-        )}
-      </div>
+      <div className={styles.body}>{children}</div>
+      {hasFooter ? <footer className={styles.meta}>{footer}</footer> : null}
     </li>
   )
 }

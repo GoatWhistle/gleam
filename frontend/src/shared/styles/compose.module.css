@@ -158,3 +158,18 @@
   color: var(--text-primary);
   box-shadow: var(--shadow-float);
 }
+
+.promptField {
+  padding: var(--space-8);
+  border: var(--hairline) solid var(--border-control);
+  border-radius: var(--radius-2xl);
+  background-color: var(--surface-raised);
+  box-shadow: var(--shadow-raised);
+  caret-color: var(--ether);
+}
+
+.bareInput {
+  border: 0;
+  outline: 0;
+  background-color: transparent;
+}

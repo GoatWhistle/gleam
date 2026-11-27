@@ -1,7 +1,18 @@
 .panel {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-20);
+  inline-size: 100%;
+  min-block-size: calc(
+    100dvh -
+    var(--header-height) -
+    2 *
+    var(--space-80) -
+    var(--space-page-wide)
+  );
+  max-inline-size: var(--prose-measure);
   min-inline-size: 0;
+  margin-inline: auto;
 }
 
 .dock {
@@ -10,9 +21,9 @@
   z-index: var(--layer-sticky);
   display: grid;
   gap: var(--space-12);
+  margin-block-start: auto;
   margin-inline: calc(-1 * var(--space-16));
-  padding: var(--space-12) var(--space-16) max(var(--space-12), env(safe-area-inset-bottom));
-  border-block-start: var(--hairline) solid var(--border-subtle);
+  padding: var(--space-8) var(--space-16) max(var(--space-12), env(safe-area-inset-bottom));
   background-color: var(--surface-base);
 }
 

@@ -5,8 +5,8 @@
 }
 
 .label {
-  composes: captionText from "../../../shared/styles/compose.module.css";
-  font-weight: var(--weight-semibold);
+  composes: secondaryText from "../../../shared/styles/compose.module.css";
+  font-weight: var(--weight-medium);
 }
 
 .scroller {

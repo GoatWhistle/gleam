@@ -1,24 +1,23 @@
 import { useRef, useState } from "react"
+import { type DictationEnd, useDictation } from "@/entities/speech"
 import { useStoredChoice } from "@/shared/hooks"
 import { dataPhrase, type MessageKey, useTranslation } from "@/shared/i18n"
-import { Button, Icon, ScrollArea } from "@/shared/ui"
+import { Button, Chip, Icon, ScrollArea } from "@/shared/ui"
 import type { ChatActions } from "../use-chat-actions"
 import {
   DICTATION_CODE,
   DICTATION_LANGUAGES,
   DICTATION_STORAGE_KEY,
 } from "../voice-input/dictation-languages"
-import { type DictationEnd, useDictation } from "../voice-input/use-dictation"
 import { VoiceButton, VoiceError } from "../voice-input/voice-input"
 import styles from "./composer.module.css"
 
 const QUICK_QUESTIONS: readonly {
   readonly key: MessageKey
-  readonly icon: "manual" | "vehicle" | "order"
+  readonly icon: "manual" | "vehicle"
 }[] = [
   { key: "workspace:quick.checks", icon: "manual" },
   { key: "workspace:quick.drive", icon: "vehicle" },
-  { key: "workspace:quick.ticket", icon: "order" },
 ]
 
 const MAX_QUESTION = 2000
@@ -69,23 +68,17 @@ export function Composer({ sessionId, actions, quick }: ComposerProps) {
   }
   return (
     <div className={styles.composer}>
-      {quick ? (
+      {quick && !sending ? (
         <ScrollArea className={styles.scroller}>
-          <fieldset className={styles.quick}>
-            <legend className="visually-hidden">{t("workspace:quick.label")}</legend>
+          <ul className={styles.quick} aria-label={t("workspace:quick.label")}>
             {QUICK_QUESTIONS.map((item) => (
-              <Button
-                key={item.key}
-                variant="secondary"
-                size="compact"
-                icon={item.icon}
-                disabled={sending}
-                onClick={() => send(dataPhrase(item.key), false)}
-              >
-                {t(item.key)}
-              </Button>
+              <li key={item.key}>
+                <Chip icon={item.icon} onClick={() => send(dataPhrase(item.key), false)}>
+                  {t(item.key)}
+                </Chip>
+              </li>
             ))}
-          </fieldset>
+          </ul>
         </ScrollArea>
       ) : null}
       <form
@@ -115,13 +108,15 @@ export function Composer({ sessionId, actions, quick }: ComposerProps) {
             if (canSend) send(text.trim(), true)
           }}
         />
-        <VoiceButton
-          voice={voice}
-          disabled={sending}
-          language={language}
-          onLanguage={setLanguage}
-          onStart={dictate}
-        />
+        <div className={styles.tools}>
+          <VoiceButton
+            voice={voice}
+            disabled={sending}
+            language={language}
+            onLanguage={setLanguage}
+            onStart={dictate}
+          />
+        </div>
         <Button
           type="submit"
           className={styles.send}

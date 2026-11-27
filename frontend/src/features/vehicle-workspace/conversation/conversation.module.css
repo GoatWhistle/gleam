@@ -1,7 +1,7 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-20);
+  gap: var(--space-24);
   min-inline-size: 0;
   padding-block: var(--space-8);
   scroll-margin-block-end: var(--space-80);
@@ -9,4 +9,13 @@
 
 .list > * {
   scroll-margin-block-end: calc(var(--space-80) * 2);
+}
+
+.day {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+  align-self: center;
+  padding: var(--space-2) var(--space-12);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-sunken);
+  font-variant-numeric: var(--font-numeric);
 }

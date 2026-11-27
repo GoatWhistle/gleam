@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
-import type { VehicleDetail } from "@/entities/vehicle"
-import { useTranslation } from "@/shared/i18n"
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react"
+import type { Message, VehicleDetail } from "@/entities/vehicle"
+import { useFormatters, useTranslation } from "@/shared/i18n"
 import { prefersReducedMotion } from "@/shared/motion"
 import { EmptyState } from "@/shared/ui"
 import { MessageItem } from "../message-item/message-item"
@@ -19,8 +19,19 @@ function busy(actions: ChatActions): number {
   ).length
 }
 
+function dayOf(message: Message): string {
+  return new Date(message.created_at).toDateString()
+}
+
+function startsDay(messages: readonly Message[], index: number): boolean {
+  const previous = messages[index - 1]
+  const current = messages[index]
+  return current !== undefined && (previous === undefined || dayOf(previous) !== dayOf(current))
+}
+
 export function Conversation({ vehicle, actions }: ConversationProps) {
   const { t } = useTranslation()
+  const format = useFormatters()
   const [initial] = useState(() => new Set(vehicle.messages.map((message) => message.id)))
   const list = useRef<HTMLOListElement>(null)
   const pending = busy(actions)
@@ -57,14 +68,20 @@ export function Conversation({ vehicle, actions }: ConversationProps) {
       aria-live="polite"
       aria-relevant="additions"
     >
-      {vehicle.messages.map((message) => (
-        <MessageItem
-          key={message.id}
-          message={message}
-          vehicle={vehicle}
-          actions={actions}
-          fresh={!initial.has(message.id)}
-        />
+      {vehicle.messages.map((message, index) => (
+        <Fragment key={message.id}>
+          {startsDay(vehicle.messages, index) ? (
+            <li className={styles.day}>
+              <time dateTime={message.created_at}>{format.day(message.created_at)}</time>
+            </li>
+          ) : null}
+          <MessageItem
+            message={message}
+            vehicle={vehicle}
+            actions={actions}
+            fresh={!initial.has(message.id)}
+          />
+        </Fragment>
       ))}
       <PendingItems vehicle={vehicle} actions={actions} />
     </ol>

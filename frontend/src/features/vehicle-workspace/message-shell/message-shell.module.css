@@ -1,48 +1,64 @@
 .message {
+  --author-indent: calc(var(--icon-lg) + var(--space-8));
+
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
   gap: var(--space-8);
   inline-size: 100%;
+  min-inline-size: 0;
 }
 
 .message[data-fresh="true"] {
   animation: var(--motion-message-in);
 }
 
-.message[data-author="technician"] {
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: end;
-}
-
 .author {
-  margin-block-start: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
 }
 
-.bubble {
+.name {
+  composes: labelText from "../../../shared/styles/compose.module.css";
+  font-weight: var(--weight-semibold);
+}
+
+.time {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+  font-variant-numeric: var(--font-numeric);
+}
+
+.body {
   display: grid;
   gap: var(--space-12);
-  inline-size: fit-content;
-  max-inline-size: var(--prose-measure);
   min-inline-size: 0;
-  padding: var(--space-12) var(--space-16);
-  border-radius: var(--radius-xs) var(--radius-xl) var(--radius-xl) var(--radius-xl);
-  background-color: var(--chat-incoming);
   overflow-wrap: anywhere;
 }
 
-.message[data-author="technician"] .bubble {
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.message[data-author="technician"] {
+  justify-items: end;
+}
+
+.message[data-author="technician"] .body {
   margin-inline-start: var(--space-48);
+  padding: var(--space-12) var(--space-16);
   border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xs) var(--radius-xl);
   background-color: var(--ether-soft);
 }
 
-.meta {
-  composes: captionText from "../../../shared/styles/compose.module.css";
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+.message[data-author="technician"] .meta {
   justify-content: end;
-  gap: var(--space-8);
-  font-variant-numeric: var(--font-numeric);
+}
+
+@media (min-width: 48rem) {
+  .message[data-author="gleam"] .body,
+  .message[data-author="gleam"] .meta {
+    padding-inline-start: var(--author-indent);
+  }
 }
