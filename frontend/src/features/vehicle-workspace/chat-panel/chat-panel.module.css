@@ -27,17 +27,24 @@
   background-color: var(--surface-base);
 }
 
-.primary {
-  inline-size: 100%;
+.scroller {
+  scrollbar-width: none;
+}
+
+.starters {
+  display: flex;
+  gap: var(--space-8);
+  inline-size: max-content;
 }
 
 @media (min-width: 48rem) {
+  .starters {
+    flex-wrap: wrap;
+    inline-size: auto;
+  }
+
   .dock {
     margin-inline: 0;
     padding-inline: 0;
-  }
-
-  .primary {
-    inline-size: fit-content;
   }
 }

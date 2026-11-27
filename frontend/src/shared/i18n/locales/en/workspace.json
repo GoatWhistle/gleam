@@ -1,6 +1,6 @@
 {
   "conversation": "Conversation about the vehicle",
-  "diagnose": "Get the diagnostic result",
+  "diagnose": "Get the result",
   "tabs": {
     "label": "Vehicle sections",
     "chat": "Check",
@@ -12,10 +12,10 @@
   },
   "empty": {
     "title": "No result yet",
-    "description": "Press “Get the diagnostic result”. The verdict arrives at once, the manual-based explanation follows."
+    "description": "Press “Get the result” below."
   },
   "deviation": {
-    "show": "Show the deviation chart",
+    "show": "Deviation chart",
     "title": "How the engine has changed",
     "lead": "How far the engine sound is from normal at each check.",
     "rising": "Getting worse",

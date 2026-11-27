@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useSelectedCheck, type VehicleDetail, verdictMessage } from "@/entities/vehicle"
 import { useTranslation } from "@/shared/i18n"
-import { Banner, Button } from "@/shared/ui"
+import { Banner, Chip, ScrollArea } from "@/shared/ui"
 import { Composer } from "../composer/composer"
 import { Conversation, type ConversationInsert } from "../conversation/conversation"
 import { DeviationMessage } from "../deviation-message/deviation-message"
@@ -27,16 +27,9 @@ export function ChatPanel({ vehicle }: ChatPanelProps) {
     chart?.vehicle === vehicle.vehicle_id
       ? { after: chart.after, node: <DeviationMessage checks={vehicle.checks} /> }
       : undefined
-  const chartAction =
-    vehicle.checks.length === 0 ? undefined : (
-      <Button
-        variant="secondary"
-        icon="chart"
-        onClick={() => setChart({ vehicle: vehicle.vehicle_id, after: vehicle.messages.length })}
-      >
-        {t("workspace:deviation.show")}
-      </Button>
-    )
+  const canDiagnose = verdict === undefined && session !== undefined && !diagnosing
+  const canChart = verdict === undefined && insert === undefined && vehicle.checks.length > 0
+  const showChart = () => setChart({ vehicle: vehicle.vehicle_id, after: vehicle.messages.length })
   return (
     <div className={styles.panel}>
       {selected === undefined ? (
@@ -44,17 +37,27 @@ export function ChatPanel({ vehicle }: ChatPanelProps) {
           {t("workspace:picker.none")}
         </Banner>
       ) : null}
-      <Conversation vehicle={vehicle} actions={actions} insert={insert} emptyAction={chartAction} />
+      <Conversation vehicle={vehicle} actions={actions} insert={insert} />
       <div className={styles.dock}>
-        {verdict === undefined && session !== undefined ? (
-          <Button
-            icon="diagnosis"
-            pending={diagnosing}
-            className={styles.primary}
-            onClick={request}
-          >
-            {t("workspace:diagnose")}
-          </Button>
+        {canDiagnose || canChart ? (
+          <ScrollArea className={styles.scroller}>
+            <ul className={styles.starters}>
+              {canDiagnose ? (
+                <li>
+                  <Chip icon="diagnosis" onClick={request}>
+                    {t("workspace:diagnose")}
+                  </Chip>
+                </li>
+              ) : null}
+              {canChart ? (
+                <li>
+                  <Chip icon="chart" onClick={showChart}>
+                    {t("workspace:deviation.show")}
+                  </Chip>
+                </li>
+              ) : null}
+            </ul>
+          </ScrollArea>
         ) : null}
         <Composer sessionId={session ?? null} actions={actions} quick={verdict !== undefined} />
       </div>
