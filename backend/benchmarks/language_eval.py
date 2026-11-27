@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 import re
+import sys
 import time
 import unicodedata
 from pathlib import Path
@@ -40,7 +41,7 @@ def script_counts(text: str) -> dict[str, int]:
 
 def answer_language(text: str) -> str | None:
     counts = script_counts(text)
-    if counts["DEVANAGARI"] > max(counts["CYRILLIC"], counts["LATIN"]):
+    if counts["DEVANAGARI"] > 0:
         return "hi"
     if counts["LATIN"] > counts["CYRILLIC"]:
         return "uz" if UZBEK_LATIN.search(text) else "en"
@@ -151,8 +152,17 @@ async def evaluate() -> Row:
     return summarize(rows, mode, config.deepseek_model)
 
 
+def rejudge() -> Row:
+    previous = json.loads(REPORT.read_text(encoding="utf-8"))
+    rows: list[Row] = []
+    for row in previous["results"]:
+        detected = answer_language(str(row["observations"]))
+        rows.append(row | {"detected": detected, "language_ok": detected == row["lang"]})
+    return summarize(rows, str(previous["mode"]), str(previous["model"]))
+
+
 def main() -> None:
-    report = asyncio.run(evaluate())
+    report = rejudge() if "--rejudge" in sys.argv[1:] else asyncio.run(evaluate())
     REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in report.items() if k != "results"}, ensure_ascii=False))
 
