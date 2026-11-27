@@ -7,6 +7,7 @@
 .scroller {
   max-block-size: calc(100dvh - var(--header-height) - var(--space-32));
   border-radius: var(--radius-lg);
+  overscroll-behavior: auto;
   scrollbar-gutter: auto;
 }
 

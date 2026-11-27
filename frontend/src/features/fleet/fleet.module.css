@@ -8,6 +8,7 @@
   display: flex;
   gap: var(--space-16);
   min-inline-size: 0;
+  overscroll-behavior: auto;
   scroll-snap-type: x mandatory;
   scrollbar-gutter: auto;
 }
@@ -29,7 +30,7 @@
   .insights {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--panel-min)), 1fr));
-    overflow-x: visible;
+    overflow: visible;
   }
 }
 
