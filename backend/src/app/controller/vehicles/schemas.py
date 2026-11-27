@@ -75,6 +75,7 @@ class Answer(BaseModel):
     limitations: str
     unsupported_numbers: list[str]
     unsupported_ban: bool
+    verified_numbers: int
     conflicts: str = ""
 
 

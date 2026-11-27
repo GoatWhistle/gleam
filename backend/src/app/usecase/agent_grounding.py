@@ -35,12 +35,14 @@ class _Grounding:
     passages: Sequence[PassageHit]
     data: str
     removed: list[str] = field(default_factory=list)
+    verified: list[str] = field(default_factory=list)
 
     def keep(self, sentence: str) -> bool:
+        numbers = value_numbers(strip_markers(sentence))
         known = normalized(
             [*(p.text for p in self.cited), *(p.designation for p in self.passages), self.data]
         )
-        missing = [n for n in value_numbers(strip_markers(sentence)) if not supported(n, known)]
+        missing = [n for n in numbers if not supported(n, known)]
         extra: list[PassageHit] = []
         for number in missing:
             hit = next((p for p in self.passages if supported(number, normalized([p.text]))), None)
@@ -49,6 +51,11 @@ class _Grounding:
                 return False
             extra.append(hit)
         self.cited.extend(hit for hit in dict.fromkeys(extra) if hit not in self.cited)
+        pages = normalized([p.text for p in self.cited])
+        for number in numbers:
+            value = number.replace(",", ".")
+            if supported(value, pages) and value not in self.verified:
+                self.verified.append(value)
         return True
 
 
@@ -83,6 +90,7 @@ def grounded_answer(
         no_instruction=False,
         unsupported_numbers=tuple(removed),
         unsupported_ban=unsupported_ban([shown[name] for name in BAN_SECTIONS], sources),
+        verified_numbers=len(grounding.verified),
         **shown,
     )
     return answer, grounding.cited

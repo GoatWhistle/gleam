@@ -101,6 +101,7 @@ class AnswerRecord:
     unsupported_numbers: tuple[str, ...]
     unsupported_ban: bool = False
     conflicts: str = ""
+    verified_numbers: int = 0
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
