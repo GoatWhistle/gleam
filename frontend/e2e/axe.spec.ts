@@ -18,6 +18,7 @@ async function settle(page: Page): Promise<void> {
 async function audit(page: Page, route: string): Promise<void> {
   await page.goto(route)
   await expect(page.locator("#main h1")).toBeVisible()
+  await page.waitForLoadState("networkidle")
   await settle(page)
   const result = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
   const violations = result.violations.map((violation) => ({
