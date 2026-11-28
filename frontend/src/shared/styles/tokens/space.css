@@ -50,3 +50,9 @@
   --side-panel-width: 720px;
   --rail-width: 400px;
 }
+
+@media (pointer: coarse) {
+  :root {
+    --control-height-compact: var(--target-min);
+  }
+}

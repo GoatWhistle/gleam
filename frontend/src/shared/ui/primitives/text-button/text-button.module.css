@@ -16,6 +16,10 @@
   transition: var(--transition-control);
 }
 
+.reference {
+  position: relative;
+}
+
 .reference:active {
   scale: var(--press-scale);
 }
@@ -32,5 +36,13 @@
   .reference:hover {
     border-color: var(--text-accent);
     background-color: var(--surface-hover);
+  }
+}
+
+@media (pointer: coarse) {
+  .reference::after {
+    position: absolute;
+    inset: calc(-1 * var(--space-12)) calc(-1 * var(--space-2));
+    content: "";
   }
 }
