@@ -1,11 +1,13 @@
 import { OrbitControls } from "@react-three/drei"
 import { Canvas, useFrame } from "@react-three/fiber"
 import { Suspense, useMemo, useRef } from "react"
+import { useMediaQuery } from "@/shared/hooks"
 import { motionMs, useReducedMotion } from "@/shared/motion"
 import { easeInOut } from "../engine-scene/engine-motion"
 import type { EnginePart } from "../engine-scene/engine-parts"
 import type { EngineSpec } from "../engine-scene/engine-specs"
 import { Studio } from "../studio/studio"
+import { TouchPan } from "./touch-pan"
 import { MAX_ELEVATION } from "./vehicle-camera"
 import { type ModelSetup, VehicleModel, type VehicleShape } from "./vehicle-model"
 
@@ -83,6 +85,7 @@ interface VehicleCanvasProps {
 
 export function VehicleCanvas({ shape, engine, broken, active, intro }: VehicleCanvasProps) {
   const still = useReducedMotion()
+  const touch = useMediaQuery("(pointer: coarse)")
   return (
     <Canvas
       dpr={[1, 2]}
@@ -104,12 +107,14 @@ export function VehicleCanvas({ shape, engine, broken, active, intro }: VehicleC
       <OrbitControls
         makeDefault
         zoomSpeed={ZOOM_SPEED}
+        enableZoom={!touch}
         enablePan={false}
         autoRotate={!still}
         autoRotateSpeed={0.7}
         minPolarAngle={Math.PI / 2 - MAX_ELEVATION}
         maxPolarAngle={Math.PI / 2.1}
       />
+      <TouchPan />
     </Canvas>
   )
 }
