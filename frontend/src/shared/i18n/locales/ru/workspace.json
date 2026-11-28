@@ -92,7 +92,8 @@
     "openDraft": "Открыть черновик",
     "openRefusal": "Подробнее",
     "removedCount": "Убрано без источника: {{count, number}}",
-    "more": "Подробнее"
+    "more": "Подробнее",
+    "less": "Свернуть"
   },
   "tools": {
     "get_diagnosis": "Получил результат проверки",

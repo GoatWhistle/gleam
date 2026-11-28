@@ -92,7 +92,8 @@
     "openDraft": "Жобаны ашу",
     "openRefusal": "Толығырақ",
     "removedCount": "Дереккөзсіз алынып тасталды: {{count, number}}",
-    "more": "Толығырақ"
+    "more": "Толығырақ",
+    "less": "Жасыру"
   },
   "tools": {
     "get_diagnosis": "Тексеру нәтижесін алды",

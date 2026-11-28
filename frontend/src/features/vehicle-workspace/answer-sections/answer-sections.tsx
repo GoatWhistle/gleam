@@ -129,7 +129,11 @@ function MoreSections({ sections, preface, trailing, ...rest }: MoreSectionsProp
   const { t } = useTranslation()
   if (sections.length === 0 && (preface === undefined || preface === null)) return trailing ?? null
   return (
-    <Disclosure summary={t("workspace:answer.more")} trailing={trailing}>
+    <Disclosure
+      summary={t("workspace:answer.more")}
+      collapseLabel={t("workspace:answer.less")}
+      trailing={trailing}
+    >
       <div className={styles.sections}>
         {preface}
         <SectionList sections={sections} bare={false} {...rest} />

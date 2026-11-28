@@ -92,7 +92,8 @@
     "openDraft": "Qoralamani ochish",
     "openRefusal": "Batafsil",
     "removedCount": "Manbasiz olib tashlandi: {{count, number}}",
-    "more": "Batafsil"
+    "more": "Batafsil",
+    "less": "Yigʻish"
   },
   "tools": {
     "get_diagnosis": "Tekshiruv natijasini oldi",

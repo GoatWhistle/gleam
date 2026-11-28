@@ -92,7 +92,8 @@
     "openDraft": "Open the draft",
     "openRefusal": "Details",
     "removedCount": "Removed without a source: {{count, number}}",
-    "more": "Details"
+    "more": "Details",
+    "less": "Show less"
   },
   "tools": {
     "get_diagnosis": "Got the check result",

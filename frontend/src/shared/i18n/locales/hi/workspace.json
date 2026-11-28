@@ -92,7 +92,8 @@
     "openDraft": "ड्राफ्ट खोलें",
     "openRefusal": "ज्यादा जानकारी",
     "removedCount": "बिना स्रोत के हटाए गए: {{count, number}}",
-    "more": "ज्यादा जानकारी"
+    "more": "ज्यादा जानकारी",
+    "less": "कम दिखाएं"
   },
   "tools": {
     "get_diagnosis": "जांच का नतीजा लिया",
