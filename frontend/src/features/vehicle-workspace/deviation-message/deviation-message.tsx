@@ -52,7 +52,7 @@ function useChangeText(checks: readonly CheckSummary[]): string | null {
 
 function Change({ checks }: DeviationMessageProps) {
   const text = useChangeText(checks)
-  return text === null ? null : <p className={styles.change}>{text}</p>
+  return text === null ? null : <p className="visually-hidden">{text}</p>
 }
 
 export function DeviationMessage({ checks }: DeviationMessageProps) {
@@ -80,7 +80,7 @@ export function DeviationMessage({ checks }: DeviationMessageProps) {
           <Change checks={checks} />
         </div>
         <BarChart
-          title={t("workspace:deviation.title")}
+          title={t("workspace:deviation.chart")}
           bars={checks.map((check) => {
             const tone = toneOf(check)
             return {

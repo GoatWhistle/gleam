@@ -42,6 +42,7 @@ export function CheckHistory({ checks }: CheckHistoryProps) {
   const { t } = useTranslation()
   const format = useFormatters()
   const bars = useBars(checks)
+  const notable = [...checks].reverse().filter((check) => checkState(check) !== "normal")
   return (
     <Card variant="plain" titleSize="compact" title={t("fleet:history.checks")}>
       {checks.length === 0 ? (
@@ -49,18 +50,20 @@ export function CheckHistory({ checks }: CheckHistoryProps) {
       ) : (
         <>
           <BarChart title={t("fleet:history.chart")} bars={bars} />
-          <ol className={styles.checks}>
-            {[...checks].reverse().map((check) => (
-              <HistoryLine key={check.session_id}>
-                <time className={styles.date} dateTime={check.checked_at}>
-                  {format.day(check.checked_at)}
-                </time>
-                <span className={styles.result}>
-                  <CheckResult check={check} />
-                </span>
-              </HistoryLine>
-            ))}
-          </ol>
+          {notable.length === 0 ? null : (
+            <ol className={styles.checks}>
+              {notable.map((check) => (
+                <HistoryLine key={check.session_id}>
+                  <time className={styles.date} dateTime={check.checked_at}>
+                    {format.day(check.checked_at)}
+                  </time>
+                  <span className={styles.result}>
+                    <CheckResult check={check} />
+                  </span>
+                </HistoryLine>
+              ))}
+            </ol>
+          )}
         </>
       )}
     </Card>

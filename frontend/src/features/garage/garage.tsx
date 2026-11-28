@@ -23,7 +23,9 @@ function Hint({ query, found }: { readonly query: string; readonly found: readon
   if (single !== undefined)
     return (
       <span className={styles.found}>
-        {t("home:search.found", { garage: single.garage_no, name: vehicleName(single) })}
+        <span className="visually-hidden">
+          {t("home:search.found", { garage: single.garage_no, name: vehicleName(single) })}
+        </span>
         <ButtonLink to={vehicleHref(single.vehicle_id)} size="compact" icon="chat">
           {t("home:search.open")}
         </ButtonLink>

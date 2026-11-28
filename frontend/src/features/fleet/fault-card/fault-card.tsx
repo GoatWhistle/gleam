@@ -17,11 +17,7 @@ export function FaultCard({ vehicles, motionIndex }: FaultCardProps) {
   const faults = useMemo(() => faultLoads(vehicles), [vehicles])
   const largest = Math.max(1, ...faults.map((fault) => fault.count))
   return (
-    <Card
-      title={t("fleet:faults.title")}
-      description={t("fleet:faults.description")}
-      motionIndex={motionIndex}
-    >
+    <Card title={t("fleet:faults.title")} motionIndex={motionIndex}>
       {faults.length === 0 ? (
         <p className={styles.empty}>{t("fleet:faults.empty")}</p>
       ) : (

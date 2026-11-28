@@ -23,7 +23,8 @@
     "good": "Meʼyor",
     "bad": "Ogʻish",
     "missing": "Yozuv yoʻq",
-    "none": "yoʻq"
+    "none": "yoʻq",
+    "chart": "Tekshiruvlar boʻyicha ogʻish bahosi"
   },
   "picker": {
     "none": "Bu mashinada tekshiruvlar yoʻq."

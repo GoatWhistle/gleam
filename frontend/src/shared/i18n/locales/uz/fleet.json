@@ -1,6 +1,6 @@
 {
   "title": "Avtopark",
-  "description": "Har bir mashinaning oxirgi tekshiruv boʻyicha holati, eng shoshilinchlari yuqorida.",
+  "description": "Har bir mashinaning oxirgi tekshiruv boʻyicha holati.",
   "summary": {
     "legend": "Avtopark mashinalarini koʻrsatish",
     "all": "Hammasi"
@@ -20,7 +20,6 @@
   },
   "faults": {
     "title": "Koʻp uchraydigan nosozliklar",
-    "description": "Har bir mashinaning oxirgi tekshiruvi boʻyicha",
     "empty": "Oxirgi tekshiruvlarda nosozlik yoʻq",
     "count": "Shu nosozlikli mashinalar"
   },
@@ -35,11 +34,9 @@
   "table": {
     "vehicle": "Mashina",
     "fault": "Nosozlik",
-    "score": "Ogʻish",
+    "score": "Ogʻish bahosi",
     "checked": "Tekshiruv",
     "ticket": "Ariza",
-    "noTicket": "Ariza yoʻq",
-    "noScore": "Baho yoʻq",
     "showNormal": "Meʼyordagi mashinalarni koʻrsatish"
   },
   "history": {

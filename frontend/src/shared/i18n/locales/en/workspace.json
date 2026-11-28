@@ -23,7 +23,8 @@
     "good": "Normal",
     "bad": "Deviation",
     "missing": "No recording",
-    "none": "none"
+    "none": "none",
+    "chart": "Deviation score by check"
   },
   "picker": {
     "none": "This vehicle has no checks."

@@ -1,18 +1,16 @@
 {
   "title": "Источник",
-  "page": "Страница PDF {{page}}",
   "chip": "{{manual}}, с. {{page}}",
   "open": "Открыть страницу руководства",
   "pageWord": "с.",
   "pageRef": "с. {{page}}",
   "kindRef": "{{kind}}, с. {{page}}",
-  "refTitle": "{{manual}}, с. {{page}}. Открыть страницу",
   "kind": {
     "re": "РЭ",
     "rk": "РК"
   },
   "imageUnavailable": "Изображение страницы не загрузилось",
-  "imageAlt": "Страница PDF {{page}}, {{manual}}",
+  "imageAlt": "Скан страницы руководства",
   "markMissing": "Цитату на изображении найти не удалось.",
   "backToQuote": "Вернуться к выделенному",
   "cited": "Цитата",

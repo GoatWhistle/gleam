@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { createContext, type ReactNode, use } from "react"
 import { textLanguage, useFormatters, useTranslation } from "@/shared/i18n"
 import { SpeakButton } from "@/shared/ui"
 import { BrandMark } from "@/shared/ui/brand/brand-mark"
@@ -6,6 +6,8 @@ import { useSpeechLanguage } from "../voice-input/speech-language"
 import styles from "./message-shell.module.css"
 
 export type MessageAuthor = "gleam" | "technician"
+
+export const ContinuedContext = createContext(false)
 
 interface MessageShellProps {
   readonly author: MessageAuthor
@@ -31,6 +33,20 @@ function Clock({ time }: { readonly time: string }) {
   )
 }
 
+function Author({ agent, time }: { readonly agent: boolean; readonly time?: string | undefined }) {
+  const { t } = useTranslation()
+  const continued = use(ContinuedContext)
+  if (!agent) return <span className="visually-hidden">{t("vehicle:chat.technician")}</span>
+  if (continued) return null
+  return (
+    <p className={styles.author}>
+      <BrandMark />
+      <span className={styles.name}>{t("common:app.name")}</span>
+      {time === undefined ? null : <Clock time={time} />}
+    </p>
+  )
+}
+
 export function MessageShell({
   author,
   time,
@@ -40,7 +56,6 @@ export function MessageShell({
   speech,
   children,
 }: MessageShellProps) {
-  const { t } = useTranslation()
   const agent = author === "gleam"
   const spoken = agent && speech !== undefined && speech.trim() !== ""
   const footer = agent ? (
@@ -65,15 +80,7 @@ export function MessageShell({
       data-anchor={anchor}
       data-motion="fade"
     >
-      {agent ? (
-        <p className={styles.author}>
-          <BrandMark />
-          <span className={styles.name}>{t("common:app.name")}</span>
-          {time === undefined ? null : <Clock time={time} />}
-        </p>
-      ) : (
-        <span className="visually-hidden">{t("vehicle:chat.technician")}</span>
-      )}
+      <Author agent={agent} time={time} />
       <div className={styles.body}>{children}</div>
       {hasFooter ? <footer className={styles.meta}>{footer}</footer> : null}
     </li>

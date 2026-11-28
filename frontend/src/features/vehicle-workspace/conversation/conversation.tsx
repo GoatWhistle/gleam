@@ -4,6 +4,7 @@ import { useFormatters, useTranslation } from "@/shared/i18n"
 import { prefersReducedMotion } from "@/shared/motion"
 import { EmptyState } from "@/shared/ui"
 import { MessageItem } from "../message-item/message-item"
+import { ContinuedContext } from "../message-shell/message-shell"
 import { PendingItems } from "../pending-items/pending-items"
 import type { ChatActions } from "../use-chat-actions"
 import styles from "./conversation.module.css"
@@ -40,6 +41,20 @@ function startsDay(messages: readonly Message[], index: number): boolean {
   const previous = messages[index - 1]
   const current = messages[index]
   return current !== undefined && (previous === undefined || dayOf(previous) !== dayOf(current))
+}
+
+const MINUTE_MS = 60_000
+
+function minuteOf(message: Message): number {
+  return Math.floor(Date.parse(message.created_at) / MINUTE_MS)
+}
+
+function continues(messages: readonly Message[], index: number, insertAfter?: number): boolean {
+  const previous = messages[index - 1]
+  const current = messages[index]
+  if (previous === undefined || current === undefined || insertAfter === index) return false
+  if (previous.role === "technician" || current.role === "technician") return false
+  return minuteOf(previous) === minuteOf(current)
 }
 
 export function Conversation({ vehicle, actions, insert, checkedAt, reveal }: ConversationProps) {
@@ -101,12 +116,14 @@ export function Conversation({ vehicle, actions, insert, checkedAt, reveal }: Co
               <time dateTime={message.created_at}>{format.day(message.created_at)}</time>
             </li>
           ) : null}
-          <MessageItem
-            message={message}
-            vehicle={vehicle}
-            actions={actions}
-            fresh={!initial.has(message.id)}
-          />
+          <ContinuedContext value={continues(vehicle.messages, index, insert?.after)}>
+            <MessageItem
+              message={message}
+              vehicle={vehicle}
+              actions={actions}
+              fresh={!initial.has(message.id)}
+            />
+          </ContinuedContext>
           {insert !== undefined && insert.after === index + 1 ? insert.node : null}
         </Fragment>
       ))}

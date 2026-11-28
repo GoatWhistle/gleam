@@ -10,7 +10,7 @@ import {
 import { useTranslation } from "@/shared/i18n"
 import { Button, ButtonLink, DataText } from "@/shared/ui"
 import { AgentAnswer } from "../agent-answer/agent-answer"
-import { MessageShell } from "../message-shell/message-shell"
+import { ContinuedContext, MessageShell } from "../message-shell/message-shell"
 import type { ChatActions } from "../use-chat-actions"
 import { VerdictMessage } from "../verdict-message/verdict-message"
 import styles from "./message-item.module.css"
@@ -70,7 +70,9 @@ export function MessageItem(props: MessageItemProps) {
     return (
       <>
         <VerdictItem {...props} />
-        <AgentAnswer message={message} vehicle={vehicle} fresh={fresh} compact={compact} />
+        <ContinuedContext value={true}>
+          <AgentAnswer message={message} vehicle={vehicle} fresh={fresh} compact={compact} />
+        </ContinuedContext>
       </>
     )
   if (message.diagnosis !== null) return <VerdictItem {...props} />

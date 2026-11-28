@@ -1,18 +1,16 @@
 {
   "title": "Manba",
-  "page": "PDF {{page}}-bet",
   "chip": "{{manual}}, b. {{page}}",
   "open": "Qoʻllanma sahifasini ochish",
   "pageWord": "b.",
   "pageRef": "b. {{page}}",
   "kindRef": "{{kind}}, b. {{page}}",
-  "refTitle": "{{manual}}, b. {{page}}. Sahifani ochish",
   "kind": {
     "re": "FQ",
     "rk": "TQ"
   },
   "imageUnavailable": "Sahifa rasmi yuklanmadi",
-  "imageAlt": "PDF {{page}}-bet, {{manual}}",
+  "imageAlt": "Qoʻllanma sahifasining skani",
   "markMissing": "Iqtibosni rasmdan topib boʻlmadi.",
   "backToQuote": "Belgilangan joyga qaytish",
   "cited": "Iqtibos",

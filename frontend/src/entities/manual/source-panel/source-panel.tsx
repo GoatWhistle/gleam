@@ -24,7 +24,7 @@ export function SourcePanel({ source, onClose }: SourcePanelProps) {
       title={
         shown === null ? t("manual:title") : <DataText tagged={false}>{shown.manual}</DataText>
       }
-      description={shown === null ? undefined : t("manual:page", { page: shown.page })}
+      description={shown === null ? undefined : t("manual:pageRef", { page: shown.page })}
     >
       {shown === null ? null : (
         <PageStack key={`${shown.slug}-${shown.page.toString()}`} source={shown} scroller={body} />

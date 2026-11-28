@@ -50,7 +50,7 @@ function Score({ vehicle }: { readonly vehicle: Vehicle }) {
   const { t } = useTranslation()
   const format = useFormatters()
   const score = vehicle.latest_check?.anomaly_score ?? null
-  if (score === null) return <span className="visually-hidden">{t("fleet:table.noScore")}</span>
+  if (score === null) return null
   const trend = scoresTrend(vehicle.recent_scores)
   return (
     <>
@@ -118,10 +118,7 @@ export function FleetRow({ vehicle, selected, replace }: FleetRowProps) {
       </span>
       <span className={styles.checked}>
         {check ? (
-          <time dateTime={check.checked_at}>
-            <span className="visually-hidden">{t("fleet:table.checked")}</span>
-            {format.day(check.checked_at)}
-          </time>
+          <time dateTime={check.checked_at}>{format.day(check.checked_at)}</time>
         ) : (
           <NoValue />
         )}
@@ -132,9 +129,7 @@ export function FleetRow({ vehicle, selected, replace }: FleetRowProps) {
             <span className="visually-hidden">{t("fleet:table.ticket")}</span>
             {vehicle.ticket.ticket_id}
           </span>
-        ) : (
-          <span className="visually-hidden">{t("fleet:table.noTicket")}</span>
-        )}
+        ) : null}
       </span>
       <Icon name="chevron" size="sm" className={styles.arrow} />
     </Link>

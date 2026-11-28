@@ -1,6 +1,6 @@
 {
   "title": "Fleet",
-  "description": "Each vehicle's status from its latest check, the most urgent first.",
+  "description": "Each vehicle's status from its latest check.",
   "summary": {
     "legend": "Show fleet vehicles",
     "all": "All"
@@ -20,7 +20,6 @@
   },
   "faults": {
     "title": "Common faults",
-    "description": "From each vehicle's latest check",
     "empty": "No faults in the latest checks",
     "count": "Vehicles with this fault"
   },
@@ -35,11 +34,9 @@
   "table": {
     "vehicle": "Vehicle",
     "fault": "Fault",
-    "score": "Deviation",
+    "score": "Anomaly score",
     "checked": "Check",
     "ticket": "Ticket",
-    "noTicket": "No ticket",
-    "noScore": "No score",
     "showNormal": "Show normal vehicles"
   },
   "history": {

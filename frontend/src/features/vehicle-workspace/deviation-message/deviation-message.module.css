@@ -13,10 +13,6 @@
   gap: var(--space-8) var(--space-12);
 }
 
-.change {
-  font-variant-numeric: var(--font-numeric);
-}
-
 .legend {
   display: flex;
   flex-wrap: wrap;

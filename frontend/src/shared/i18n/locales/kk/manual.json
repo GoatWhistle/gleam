@@ -1,18 +1,16 @@
 {
   "title": "Дереккөз",
-  "page": "PDF {{page}}-бет",
   "chip": "{{manual}}, {{page}}-б.",
   "open": "Нұсқаулық бетін ашу",
   "pageWord": "б.",
   "pageRef": "{{page}}-б.",
   "kindRef": "{{kind}}, {{page}}-б.",
-  "refTitle": "{{manual}}, {{page}}-б. Бетті ашу",
   "kind": {
     "re": "ПН",
     "rk": "ЖН"
   },
   "imageUnavailable": "Бет суреті жүктелмеді",
-  "imageAlt": "PDF {{page}}-бет, {{manual}}",
+  "imageAlt": "Нұсқаулық бетінің сканы",
   "markMissing": "Дәйексөз суреттен табылмады.",
   "backToQuote": "Белгіленген жерге оралу",
   "cited": "Дәйексөз",

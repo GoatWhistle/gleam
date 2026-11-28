@@ -50,7 +50,7 @@ export function PageSheet({ source, rects = [], markRef, onState }: PageSheetPro
         key={attempt}
         className={styles.image}
         src={pageImageUrl(source)}
-        alt={t("manual:imageAlt", { page: source.page, manual: source.manual })}
+        alt={t("manual:imageAlt")}
         decoding="async"
         loading="lazy"
         onLoad={() => change("ready")}

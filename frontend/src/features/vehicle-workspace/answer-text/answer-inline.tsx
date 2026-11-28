@@ -35,7 +35,6 @@ interface PageRefProps {
 }
 
 function PageRef({ source, follows, label, onOpen }: PageRefProps) {
-  const { t } = useTranslation()
   return (
     <>
       {follows ? ", " : null}
@@ -43,7 +42,7 @@ function PageRef({ source, follows, label, onOpen }: PageRefProps) {
         variant="reference"
         icon={follows ? undefined : "document"}
         onClick={() => onOpen(source)}
-        title={t("manual:refTitle", { manual: source.manual, page: source.page })}
+        title={source.manual}
       >
         {follows ? (
           <>

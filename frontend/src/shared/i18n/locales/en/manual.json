@@ -1,18 +1,16 @@
 {
   "title": "Source",
-  "page": "PDF page {{page}}",
   "chip": "{{manual}}, p. {{page}}",
   "open": "Open the manual page",
   "pageWord": "p.",
   "pageRef": "p. {{page}}",
   "kindRef": "{{kind}}, p. {{page}}",
-  "refTitle": "{{manual}}, p. {{page}}. Open the page",
   "kind": {
     "re": "OM",
     "rk": "RM"
   },
   "imageUnavailable": "The page image did not load",
-  "imageAlt": "PDF page {{page}}, {{manual}}",
+  "imageAlt": "Scan of the manual page",
   "markMissing": "The quote could not be found on the image.",
   "backToQuote": "Back to the highlight",
   "cited": "Quote",
