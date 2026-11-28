@@ -24,6 +24,11 @@
 }
 
 @media not all and (min-width: 64rem) {
+  .panel {
+    flex: 1 1 auto;
+    min-block-size: 0;
+  }
+
   .panel .feed {
     overflow: visible;
   }

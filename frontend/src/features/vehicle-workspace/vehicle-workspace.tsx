@@ -52,7 +52,7 @@ function CompactLayout({ vehicle, origin, layer }: CompactProps) {
   const { t } = useTranslation()
   const about = useSearchLayer("about")
   return (
-    <div className={styles.layout}>
+    <div className={styles.compact}>
       <VehicleBar
         vehicle={vehicle}
         backTo={originHref(origin, vehicle.vehicle_id)}
