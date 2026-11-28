@@ -7,6 +7,7 @@ import { easeInOut } from "../engine-scene/engine-motion"
 import type { EnginePart } from "../engine-scene/engine-parts"
 import type { EngineSpec } from "../engine-scene/engine-specs"
 import { Studio } from "../studio/studio"
+import { ModelReady } from "./model-ready"
 import { TouchPan } from "./touch-pan"
 import { MAX_ELEVATION } from "./vehicle-camera"
 import { type ModelSetup, VehicleModel, type VehicleShape } from "./vehicle-model"
@@ -81,9 +82,17 @@ interface VehicleCanvasProps {
   readonly broken: EnginePart | null
   readonly active: boolean
   readonly intro: boolean
+  readonly onReady: () => void
 }
 
-export function VehicleCanvas({ shape, engine, broken, active, intro }: VehicleCanvasProps) {
+export function VehicleCanvas({
+  shape,
+  engine,
+  broken,
+  active,
+  intro,
+  onReady,
+}: VehicleCanvasProps) {
   const still = useReducedMotion()
   const touch = useMediaQuery("(pointer: coarse)")
   return (
@@ -103,6 +112,7 @@ export function VehicleCanvas({ shape, engine, broken, active, intro }: VehicleC
           active={active}
           intro={intro}
         />
+        <ModelReady onReady={onReady} />
       </Suspense>
       <OrbitControls
         makeDefault

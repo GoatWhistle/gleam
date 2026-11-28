@@ -1,0 +1,16 @@
+.poster {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-slow) var(--ease-out),
+    filter var(--dur-slow) var(--ease-out);
+}
+
+.poster[data-ready] {
+  opacity: 0;
+  filter: blur(var(--blur-soft));
+}

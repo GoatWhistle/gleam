@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo, useState } from "react"
+import { type ReactNode, useCallback, useMemo, useState } from "react"
 import { useMediaQuery } from "@/shared/hooks"
 import { useReducedMotion } from "@/shared/motion"
 import { faultPart } from "../engine-scene/engine-parts"
@@ -7,8 +7,15 @@ import { SceneCard } from "../scene-card/scene-card"
 import { SceneStage } from "../scene-stage/scene-stage"
 import { VehicleCanvas } from "./vehicle-canvas"
 import type { VehicleShape } from "./vehicle-model"
+import styles from "./vehicle-scene.module.css"
 
 const WIDE = "(min-width: 64rem)"
+
+const POSTER: Readonly<Record<VehicleShape, string>> = {
+  offroad: "/renders/offroad.webp",
+  truck: "/renders/truck.webp",
+  bus: "/renders/bus.webp",
+}
 
 interface VehicleSceneProps {
   readonly shape: VehicleShape | null
@@ -40,6 +47,8 @@ export function VehicleScene({
   const [pinned, setPinned] = useState(false)
   const live = (wide || alwaysLive) && shape !== null
   const active = hovered || pinned || highlight
+  const [ready, setReady] = useState(false)
+  const markReady = useCallback(() => setReady(true), [])
   return (
     <SceneCard header={header} footer={footer} className={className}>
       {live ? (
@@ -55,6 +64,13 @@ export function VehicleScene({
             broken={faultPart(faultCode, engine)}
             active={active}
             intro={!still && faultCode !== null}
+            onReady={markReady}
+          />
+          <img
+            src={POSTER[shape]}
+            alt=""
+            className={styles.poster}
+            data-ready={ready || undefined}
           />
         </SceneStage>
       ) : undefined}
