@@ -17,7 +17,7 @@ def test_environment_selects_paid_providers() -> None:
             "DECISION_MODEL_URL": "http://laya:8000",
             "DECISION_MODEL_API_KEY": "secret",
             "DECISION_MODEL_TIMEOUT_S": "2.5",
-            "LANGUAGE_MODEL": "codex",
+            "LANGUAGE_MODEL": "claude",
         }
     )
 
@@ -26,7 +26,7 @@ def test_environment_selects_paid_providers() -> None:
         decision_url="http://laya:8000",
         decision_api_key="secret",
         decision_timeout_s=2.5,
-        language_provider=LanguageProvider.CODEX,
+        language_provider=LanguageProvider.CLAUDE,
     )
 
 

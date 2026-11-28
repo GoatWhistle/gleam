@@ -96,12 +96,6 @@ def build_language_model(settings: Settings) -> LanguageModel | None:
             except ModuleNotFoundError as exc:
                 raise _missing_llm_group(settings, exc) from exc
             return ClaudeAgentModel()
-        case LanguageProvider.CODEX:
-            try:
-                from app.adapter.llm.codex_agent import CodexAgentModel
-            except ModuleNotFoundError as exc:
-                raise _missing_llm_group(settings, exc) from exc
-            return CodexAgentModel()
         case LanguageProvider.DEEPSEEK:
             if not settings.deepseek_api_key:
                 raise ConfigError("LANGUAGE_MODEL=deepseek needs DEEPSEEK_API_KEY in .env")

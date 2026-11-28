@@ -28,7 +28,6 @@ class DecisionProvider(StrEnum):
 class LanguageProvider(StrEnum):
     NONE = "none"
     CLAUDE = "claude"
-    CODEX = "codex"
     DEEPSEEK = "deepseek"
     OLLAMA = "ollama"
 

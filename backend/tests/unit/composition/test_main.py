@@ -6,7 +6,6 @@ from fastapi.testclient import TestClient
 from app.adapter.decision.lexical import LexicalDecisionModel
 from app.adapter.decision.system_one import SystemOneModel
 from app.adapter.llm.claude_agent import ClaudeAgentModel
-from app.adapter.llm.codex_agent import CodexAgentModel
 from app.main import Providers, build_language_model, create_app
 from app.providers import build_decision_model
 from app.settings import ConfigError, DecisionProvider, LanguageProvider, Settings
@@ -30,7 +29,6 @@ def anyio_backend() -> str:
             SystemOneModel,
             ClaudeAgentModel,
         ),
-        (Settings(language_provider=LanguageProvider.CODEX), LexicalDecisionModel, CodexAgentModel),
     ],
 )
 async def test_settings_select_implementations(
@@ -62,14 +60,9 @@ def test_invalid_environment_fails_at_startup(monkeypatch: pytest.MonkeyPatch) -
         create_app()
 
 
-@pytest.mark.parametrize("provider", [LanguageProvider.CLAUDE, LanguageProvider.CODEX])
-def test_missing_llm_group_fails_at_startup(
-    monkeypatch: pytest.MonkeyPatch, provider: LanguageProvider
-) -> None:
-    for module in ("claude_agent_sdk", "openai_codex"):
-        monkeypatch.setitem(sys.modules, module, None)
-    for module in ("app.adapter.llm.claude_agent", "app.adapter.llm.codex_agent"):
-        monkeypatch.delitem(sys.modules, module, raising=False)
+def test_missing_llm_group_fails_at_startup(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(sys.modules, "claude_agent_sdk", None)
+    monkeypatch.delitem(sys.modules, "app.adapter.llm.claude_agent", raising=False)
 
-    with pytest.raises(ConfigError, match=f"LANGUAGE_MODEL={provider.value} needs package"):
-        create_app(Settings(language_provider=provider))
+    with pytest.raises(ConfigError, match="LANGUAGE_MODEL=claude needs package"):
+        create_app(Settings(language_provider=LanguageProvider.CLAUDE))
