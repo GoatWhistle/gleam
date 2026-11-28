@@ -9,6 +9,12 @@
   padding: var(--space-8) var(--space-16) max(var(--space-8), env(safe-area-inset-bottom));
   border-block-start: var(--hairline) solid var(--border-subtle);
   background-color: var(--surface-raised);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.bar[data-hidden] {
+  transform: translateY(100%);
+  transition-duration: var(--dur-exit);
 }
 
 .indicator {
