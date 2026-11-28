@@ -80,10 +80,7 @@
 }
 
 .label {
-  composes: captionText from "../../../styles/compose.module.css";
+  composes: captionText truncate from "../../../styles/compose.module.css";
   max-inline-size: 100%;
-  overflow: hidden;
   font-variant-numeric: var(--font-numeric);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }

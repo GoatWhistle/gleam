@@ -18,6 +18,7 @@ interface VehicleSceneProps {
   readonly footer: ReactNode
   readonly faultCode: string | null
   readonly highlight?: boolean
+  readonly alwaysLive?: boolean
   readonly className?: string | undefined
 }
 
@@ -29,6 +30,7 @@ export function VehicleScene({
   footer,
   faultCode,
   highlight = false,
+  alwaysLive = false,
   className,
 }: VehicleSceneProps) {
   const wide = useMediaQuery(WIDE)
@@ -36,7 +38,7 @@ export function VehicleScene({
   const engine = useMemo(() => engineSpec(engineModel), [engineModel])
   const [hovered, setHovered] = useState(false)
   const [pinned, setPinned] = useState(false)
-  const live = wide && shape !== null
+  const live = (wide || alwaysLive) && shape !== null
   const active = hovered || pinned || highlight
   return (
     <SceneCard header={header} footer={footer} className={className}>

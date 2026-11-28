@@ -1,0 +1,62 @@
+.bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--layer-sticky);
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-8);
+  margin-block-start: calc(-1 * var(--space-16));
+  margin-inline: calc(-1 * var(--space-16));
+  padding: max(var(--space-8), env(safe-area-inset-top)) var(--space-8) var(--space-8);
+  border-block-end: var(--hairline) solid var(--border-subtle);
+  background-color: var(--surface-raised);
+}
+
+.back {
+  composes: iconButton from "../../../shared/styles/compose.module.css";
+  position: relative;
+  z-index: var(--layer-raised);
+}
+
+.back:active {
+  scale: var(--press-scale);
+}
+
+.text {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.name {
+  composes: labelText truncate from "../../../shared/styles/compose.module.css";
+  font-size: var(--font-size-body);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  min-inline-size: 0;
+}
+
+.garage {
+  composes: monoText from "../../../shared/styles/compose.module.css";
+  color: var(--text-secondary);
+}
+
+.about::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+@media (min-width: 48rem) {
+  .bar {
+    margin-block-start: calc(-1 * var(--space-page));
+    margin-inline: calc(-1 * var(--space-page));
+    padding-inline: var(--space-16);
+  }
+}

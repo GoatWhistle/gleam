@@ -108,5 +108,9 @@
       "microphone": "Mikrofon topilmadi. Uni ulang yoki savolni yozib yuboring.",
       "failed": "Nutqni tanib boʻlmadi. Savolni yozib yuboring."
     }
+  },
+  "bar": {
+    "back": "«{{place}}» ga qaytish",
+    "about": "Mashina haqida"
   }
 }

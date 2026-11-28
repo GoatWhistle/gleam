@@ -12,7 +12,7 @@ interface SceneCardProps {
 export function SceneCard({ header, footer, className, children }: SceneCardProps) {
   return (
     <figure className={clsx(styles.card, className)}>
-      <div className={styles.header}>{header}</div>
+      {header === null ? null : <div className={styles.header}>{header}</div>}
       {children}
       {footer}
     </figure>

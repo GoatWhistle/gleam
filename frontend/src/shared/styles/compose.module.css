@@ -191,3 +191,9 @@
   border-radius: var(--radius-pill);
   color: var(--text-secondary);
 }
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

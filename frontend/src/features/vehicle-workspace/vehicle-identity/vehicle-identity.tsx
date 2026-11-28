@@ -20,6 +20,7 @@ import styles from "./vehicle-identity.module.css"
 
 interface VehicleIdentityProps {
   readonly vehicle: VehicleDetail
+  readonly inSheet?: boolean
 }
 
 interface SpecProps {
@@ -41,7 +42,7 @@ function Spec({ label, onHover, children }: SpecProps) {
   )
 }
 
-export function VehicleIdentity({ vehicle }: VehicleIdentityProps) {
+export function VehicleIdentity({ vehicle, inSheet = false }: VehicleIdentityProps) {
   const { t } = useTranslation()
   const { selected } = useSelectedCheck(vehicle.checks)
   const body = vehicleBody(vehicle.vehicle_type)
@@ -58,16 +59,19 @@ export function VehicleIdentity({ vehicle }: VehicleIdentityProps) {
         label={t("vehicle:scene.vehicle", { name })}
         faultCode={anomaly ? (selected?.anomaly_type ?? null) : null}
         highlight={pointing}
+        alwaysLive={inSheet}
         header={
-          <>
-            <h1 className={styles.title}>
-              <DataText tagged={false}>{name}</DataText>
-            </h1>
-            <span className={styles.garage}>
-              <span className="visually-hidden">{t("vehicle:field.garage")}</span>
-              <DataText tagged={false}>{vehicle.garage_no}</DataText>
-            </span>
-          </>
+          inSheet ? null : (
+            <>
+              <h1 className={styles.title}>
+                <DataText tagged={false}>{name}</DataText>
+              </h1>
+              <span className={styles.garage}>
+                <span className="visually-hidden">{t("vehicle:field.garage")}</span>
+                <DataText tagged={false}>{vehicle.garage_no}</DataText>
+              </span>
+            </>
+          )
         }
         footer={
           <dl className={styles.specs}>
