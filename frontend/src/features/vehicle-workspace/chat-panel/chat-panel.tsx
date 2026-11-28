@@ -1,5 +1,7 @@
 import { useRef, useState } from "react"
+import { useServerVoice } from "@/entities/speech"
 import { useSelectedCheck, type VehicleDetail, verdictMessage } from "@/entities/vehicle"
+import { ServerVoiceContext } from "@/shared/hooks"
 import { useLocale, useTranslation } from "@/shared/i18n"
 import { Banner, Chip, ScrollArea } from "@/shared/ui"
 import { Composer } from "../composer/composer"
@@ -30,6 +32,7 @@ export function ChatPanel({ vehicle, history }: ChatPanelProps) {
   useStickToBottom(feed, feedBody)
   const { locale } = useLocale()
   const language = DICTATION_LANGUAGES.find((item) => DICTATION_CODE[item] === locale) ?? "ru-RU"
+  const voice = useServerVoice()
   const show = (target: string) => setReveal((last) => ({ target, key: (last?.key ?? 0) + 1 }))
   const request = () => {
     if (session === undefined || diagnosing) return
@@ -55,52 +58,54 @@ export function ChatPanel({ vehicle, history }: ChatPanelProps) {
   }
   return (
     <SpeechLanguageContext value={DICTATION_CODE[language]}>
-      <div className={styles.panel}>
-        {selected === undefined ? (
-          <Banner tone="info" icon="info">
-            {t("workspace:picker.none")}
-          </Banner>
-        ) : null}
-        <ScrollArea ref={feed} className={styles.feed}>
-          <div ref={feedBody}>
-            <Conversation
-              vehicle={vehicle}
+      <ServerVoiceContext value={voice}>
+        <div className={styles.panel}>
+          {selected === undefined ? (
+            <Banner tone="info" icon="info">
+              {t("workspace:picker.none")}
+            </Banner>
+          ) : null}
+          <ScrollArea ref={feed} className={styles.feed}>
+            <div ref={feedBody}>
+              <Conversation
+                vehicle={vehicle}
+                actions={actions}
+                insert={insert}
+                checkedAt={selected?.checked_at}
+                reveal={reveal}
+              />
+            </div>
+          </ScrollArea>
+          <div className={styles.dock}>
+            <Composer
+              sessionId={session ?? null}
               actions={actions}
-              insert={insert}
-              checkedAt={selected?.checked_at}
-              reveal={reveal}
+              quick={verdict !== undefined}
+              language={language}
+              starters={
+                canDiagnose || canChart ? (
+                  <>
+                    {canDiagnose ? (
+                      <li>
+                        <Chip icon="diagnosis" onClick={request}>
+                          {t("workspace:diagnose")}
+                        </Chip>
+                      </li>
+                    ) : null}
+                    {canChart ? (
+                      <li>
+                        <Chip icon="chart" onClick={showChart}>
+                          {t("workspace:deviation.show")}
+                        </Chip>
+                      </li>
+                    ) : null}
+                  </>
+                ) : undefined
+              }
             />
           </div>
-        </ScrollArea>
-        <div className={styles.dock}>
-          <Composer
-            sessionId={session ?? null}
-            actions={actions}
-            quick={verdict !== undefined}
-            language={language}
-            starters={
-              canDiagnose || canChart ? (
-                <>
-                  {canDiagnose ? (
-                    <li>
-                      <Chip icon="diagnosis" onClick={request}>
-                        {t("workspace:diagnose")}
-                      </Chip>
-                    </li>
-                  ) : null}
-                  {canChart ? (
-                    <li>
-                      <Chip icon="chart" onClick={showChart}>
-                        {t("workspace:deviation.show")}
-                      </Chip>
-                    </li>
-                  ) : null}
-                </>
-              ) : undefined
-            }
-          />
         </div>
-      </div>
+      </ServerVoiceContext>
     </SpeechLanguageContext>
   )
 }

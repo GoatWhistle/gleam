@@ -31,9 +31,9 @@ export function SpeakButton({ text, lang, fallback = null }: SpeakButtonProps) {
       >
         <Icon name={speech.speaking ? "stop" : "speak"} />
       </button>
-      {noVoice ? (
+      {noVoice || speech.failed ? (
         <span className={styles.notice} role="status">
-          {t("common:action.noVoice")}
+          {t(noVoice ? "common:action.noVoice" : "common:action.speechFailed")}
         </span>
       ) : null}
     </span>

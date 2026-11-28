@@ -25,7 +25,8 @@
     "home": "Bosh sahifaga",
     "speak": "Ovozda oʻqish",
     "stopSpeaking": "Oʻqishni toʻxtatish",
-    "noVoice": "Brauzerda bu til uchun ovoz yoʻq"
+    "noVoice": "Brauzerda bu til uchun ovoz yoʻq",
+    "speechFailed": "Ovoz bilan oʻqib boʻlmadi. Qayta urinib koʻring"
   },
   "state": {
     "loading": "Yuklanmoqda"

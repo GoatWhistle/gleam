@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useContext, useEffect, useRef, useState } from "react"
+import { ServerVoiceContext } from "./server-voice"
+import { browserPlay, type Play, Playback, serverPlay } from "./speech-playback"
 
 function synthesis(): SpeechSynthesis | undefined {
   return "speechSynthesis" in window && "SpeechSynthesisUtterance" in window
@@ -53,7 +55,35 @@ export interface SpeechOutput {
   readonly available: boolean
   readonly missing: boolean
   readonly speaking: boolean
+  readonly failed: boolean
   readonly toggle: () => void
+}
+
+type Route =
+  | { readonly kind: "server"; readonly language: string }
+  | {
+      readonly kind: "browser"
+      readonly voice: SpeechSynthesisVoice | undefined
+      readonly lang: string | null
+    }
+
+function route(
+  served: readonly string[],
+  voices: readonly SpeechSynthesisVoice[],
+  candidates: readonly (string | null)[],
+): Route {
+  for (const candidate of candidates) {
+    if (candidate === null) continue
+    const language = served.find((code) => primaryTag(code) === primaryTag(candidate))
+    if (language !== undefined) return { kind: "server", language }
+    const voice = pickVoice(voices, candidate)
+    if (voice !== undefined) return { kind: "browser", voice, lang: voice.lang }
+  }
+  return {
+    kind: "browser",
+    voice: undefined,
+    lang: candidates.find((item) => item !== null) ?? null,
+  }
 }
 
 export function useSpeechOutput(
@@ -61,54 +91,43 @@ export function useSpeechOutput(
   lang: string | null,
   fallback: string | null = null,
 ): SpeechOutput {
+  const server = useContext(ServerVoiceContext)
   const voices = useVoices()
-  const voice =
-    (lang === null ? undefined : pickVoice(voices, lang)) ??
-    (fallback === null ? undefined : pickVoice(voices, fallback))
-  const spokenLang = voice?.lang ?? lang ?? fallback
+  const engine = synthesis()
+  const target = route(server?.languages ?? [], voices, [lang, fallback])
   const [speaking, setSpeaking] = useState(false)
-  const current = useRef<object | null>(null)
-  useEffect(
-    () => () => {
-      if (current.current !== null) synthesis()?.cancel()
-      current.current = null
-    },
-    [],
-  )
-  const missing = voice === undefined && (voices.length > 0 || spokenLang === null)
+  const [failed, setFailed] = useState(false)
+  const current = useRef<Playback | null>(null)
+  useEffect(() => () => current.current?.stop(), [])
+  const missing =
+    target.kind === "browser" &&
+    target.voice === undefined &&
+    (voices.length > 0 || target.lang === null)
+  const available = text.trim() !== "" && (target.kind === "server" || engine !== undefined)
   const toggle = useCallback(() => {
-    const engine = synthesis()
-    if (engine === undefined || missing) return
-    const wasSpeaking = current.current !== null
-    current.current = null
-    engine.cancel()
-    if (wasSpeaking) {
-      setSpeaking(false)
+    const active = current.current
+    if (active !== null) {
+      active.stop()
       return
     }
-    const token = {}
-    const finish = () => {
-      if (current.current !== token) return
+    if (!available || missing) return
+    const parts = speechChunks(text)
+    let play: Play | null = null
+    if (target.kind === "server" && server !== null)
+      play = serverPlay(parts, (part) => server.load(part, target.language))
+    else if (target.kind === "browser" && engine !== undefined)
+      play = browserPlay(engine, parts, target.voice, target.lang)
+    if (play === null) return
+    const playback = new Playback((failure) => {
+      if (current.current !== playback) return
       current.current = null
       setSpeaking(false)
-    }
-    const parts = speechChunks(text)
-    current.current = token
-    setSpeaking(true)
-    parts.forEach((part, index) => {
-      const utterance = new SpeechSynthesisUtterance(part)
-      if (voice !== undefined) utterance.voice = voice
-      if (spokenLang !== null) utterance.lang = spokenLang
-      utterance.onerror = finish
-      if (index === parts.length - 1) utterance.onend = finish
-      engine.speak(utterance)
+      setFailed(failure)
     })
-    engine.resume()
-  }, [text, voice, spokenLang, missing])
-  return {
-    available: synthesis() !== undefined && text.trim() !== "",
-    missing,
-    speaking,
-    toggle,
-  }
+    current.current = playback
+    setFailed(false)
+    setSpeaking(true)
+    playback.start(play)
+  }, [text, target, server, engine, available, missing])
+  return { available, missing, speaking, failed, toggle }
 }
