@@ -63,7 +63,16 @@ export function Composer({ sessionId, actions, quick, starters, language }: Comp
   return (
     <div className={styles.composer}>
       {asking || starters !== undefined ? (
-        <ScrollArea className={styles.scroller}>
+        <ScrollArea
+          className={styles.scroller}
+          onWheel={(event) => {
+            const row = event.currentTarget
+            if (row.scrollWidth <= row.clientWidth) return
+            if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
+            row.scrollLeft += event.deltaY
+            event.stopPropagation()
+          }}
+        >
           <ul className={styles.quick} aria-label={t("workspace:quick.label")}>
             {asking
               ? QUICK_QUESTIONS.map((item) => (

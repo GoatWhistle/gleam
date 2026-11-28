@@ -73,11 +73,6 @@
 }
 
 @media (min-width: 48rem) {
-  .quick {
-    flex-wrap: wrap;
-    inline-size: auto;
-  }
-
   .form {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
