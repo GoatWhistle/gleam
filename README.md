@@ -34,7 +34,7 @@
   <!-- /readme:stack -->
 </p>
 
-<p align="center"><b>Стенд:</b> <a href="https://51-250-66-167.sslip.io">51-250-66-167.sslip.io</a>, Yandex Cloud, 28.11–03.12.2026</p>
+<p align="center"><b>Стенд:</b> <a href="https://gleam.goatwhistle.ru">gleam.goatwhistle.ru</a>, Yandex Cloud, 28.11–03.12.2026</p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero.dark.png">
@@ -217,7 +217,7 @@ FastAPI разделён на правила, сценарии, хранилищ
   без модели.
 - **Поиск промахивается на давлении масла.** 3 из 40 контрольных вопросов, все про давление масла.
   Вопросы составила команда, скрытые вопросы жюри могут отличаться.
-- **Публичный стенд на одной машине.** [51-250-66-167.sslip.io](https://51-250-66-167.sslip.io): Yandex Cloud,
+- **Публичный стенд на одной машине.** [gleam.goatwhistle.ru](https://gleam.goatwhistle.ru): Yandex Cloud,
   8 vCPU и 16 ГБ без GPU, ответы пишет DeepSeek. Локально без скачанных моделей поиск идёт только по
   словам: нужная страница в первых 8 фрагментах в 80 % контрольных вопросов против 92,5 %.
 
