@@ -6,7 +6,7 @@
   "status": [
     { "label": "поиск по руководствам", "value": "92,5 % в первых 8", "href": "docs/evidence.md", "tone": "accent" },
     { "label": "без платных ключей", "value": "Ollama" },
-    { "label": "интерфейс", "value": "RU и EN" }
+    { "label": "интерфейс", "value": "RU, EN, UZ, KK, KY" }
   ],
   "stack": [
     { "label": "фронтенд", "value": "React 19" },
