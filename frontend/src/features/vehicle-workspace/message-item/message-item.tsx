@@ -70,7 +70,7 @@ export function MessageItem(props: MessageItemProps) {
     return (
       <>
         <VerdictItem {...props} />
-        <ContinuedContext value={true}>
+        <ContinuedContext value={false}>
           <AgentAnswer message={message} vehicle={vehicle} fresh={fresh} compact={compact} />
         </ContinuedContext>
       </>

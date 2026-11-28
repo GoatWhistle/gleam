@@ -56,6 +56,7 @@ function continues(messages: readonly Message[], index: number, insertAfter?: nu
   const current = messages[index]
   if (previous === undefined || current === undefined || insertAfter === index) return false
   if (previous.role === "technician" || current.role === "technician") return false
+  if (previous.diagnosis !== null) return false
   return minuteOf(previous) === minuteOf(current)
 }
 
