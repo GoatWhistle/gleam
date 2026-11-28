@@ -104,6 +104,7 @@ export function VehicleCanvas({
       camera={{ position: [...CAMERA], fov: FOV }}
       gl={{ antialias: true, alpha: true }}
       fallback={null}
+      onPointerDown={() => setHeld(true)}
     >
       <Studio floor={0} />
       <Suspense fallback={null}>
@@ -125,7 +126,6 @@ export function VehicleCanvas({
         enableDamping={!still}
         dampingFactor={DAMPING}
         rotateSpeed={touch ? TOUCH_ROTATE_SPEED : 1}
-        onStart={() => setHeld(true)}
         autoRotate={!still && !held}
         autoRotateSpeed={0.7}
         minPolarAngle={Math.PI / 2 - MAX_ELEVATION}
