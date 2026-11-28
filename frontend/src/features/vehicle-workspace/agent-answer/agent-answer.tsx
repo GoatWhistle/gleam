@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react"
-import { FigureStrip, SourcePanel, type SourceRef } from "@/entities/manual"
+import { useMemo } from "react"
+import { FigureStrip, SourcePanel, type SourceRef, sourceKey } from "@/entities/manual"
 import {
   type Answer,
   type Citation,
@@ -8,6 +8,7 @@ import {
   refusalText,
   type VehicleDetail,
 } from "@/entities/vehicle"
+import { useBackLayer } from "@/shared/hooks"
 import { dataPhrase, useTranslation } from "@/shared/i18n"
 import { Banner, ButtonLink, CopyButton, DataText } from "@/shared/ui"
 import { AnswerSections } from "../answer-sections/answer-sections"
@@ -92,7 +93,9 @@ function useSpoken(answer: Answer | null, citations: readonly Citation[], focus:
 
 export function AgentAnswer({ message, vehicle, fresh, compact = false }: AgentAnswerProps) {
   const { t } = useTranslation()
-  const [source, setSource] = useState<SourceRef | null>(null)
+  const sources = useBackLayer<SourceRef>("source", sourceKey)
+  const source = sources.value
+  const setSource = sources.open
   const answer = message.answer
   const focus = !compact && answer !== null && answer.checks.trim() !== ""
   const spoken = useSpoken(answer, message.citations, focus)
@@ -130,7 +133,7 @@ export function AgentAnswer({ message, vehicle, fresh, compact = false }: AgentA
         </>
       )}
       <TicketNote message={message} vehicle={vehicle} />
-      <SourcePanel source={source} onClose={() => setSource(null)} />
+      <SourcePanel source={source} onClose={sources.close} />
     </MessageShell>
   )
 }

@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react"
+import { MemoryRouter } from "react-router"
 import { describe, expect, it } from "vitest"
 import type { TicketDraft, VehicleDetail } from "@/entities/vehicle"
 import { DraftSheet } from "@/features/ticket/draft-sheet/draft-sheet"
@@ -29,13 +30,15 @@ const flow = {
 describe("DraftSheet", () => {
   it("lists works without a second number and without the priority reasons", () => {
     render(
-      <LocaleProvider instance={createI18n("en")}>
-        <DraftSheet
-          draft={draft}
-          vehicle={{ messages: [] } as unknown as VehicleDetail}
-          flow={flow}
-        />
-      </LocaleProvider>,
+      <MemoryRouter>
+        <LocaleProvider instance={createI18n("en")}>
+          <DraftSheet
+            draft={draft}
+            vehicle={{ messages: [] } as unknown as VehicleDetail}
+            flow={flow}
+          />
+        </LocaleProvider>
+      </MemoryRouter>,
     )
     const works = screen.getAllByRole("listitem").map((item) => item.textContent)
     expect(works).toContain("Fit the seal ring.")

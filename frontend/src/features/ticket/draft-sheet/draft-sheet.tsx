@@ -1,5 +1,4 @@
-import { useState } from "react"
-import { CitationChip, SourcePanel, type SourceRef } from "@/entities/manual"
+import { CitationChip, SourcePanel, type SourceRef, sourceKey } from "@/entities/manual"
 import {
   FaultCode,
   type Reference,
@@ -8,6 +7,7 @@ import {
   UrgencySummary,
   type VehicleDetail,
 } from "@/entities/vehicle"
+import { useBackLayer } from "@/shared/hooks"
 import { useTranslation } from "@/shared/i18n"
 import { Banner, Checkbox, DataTag, DataText } from "@/shared/ui"
 import { UrgencyChoice } from "../urgency-choice/urgency-choice"
@@ -36,7 +36,9 @@ function referenceSource(vehicle: VehicleDetail, reference: Reference): SourceRe
 
 export function DraftSheet({ draft, vehicle, flow }: DraftSheetProps) {
   const { t } = useTranslation()
-  const [source, setSource] = useState<SourceRef | null>(null)
+  const sources = useBackLayer<SourceRef>("source", sourceKey)
+  const source = sources.value
+  const setSource = sources.open
   return (
     <div className={styles.sheet}>
       {flow.ticket === undefined ? <p className={styles.review}>{t("ticket:review")}</p> : null}
@@ -117,7 +119,7 @@ export function DraftSheet({ draft, vehicle, flow }: DraftSheetProps) {
           {flow.confirmed ? null : <p>{t("ticket:acknowledgeHint")}</p>}
         </Banner>
       ) : null}
-      <SourcePanel source={source} onClose={() => setSource(null)} />
+      <SourcePanel source={source} onClose={sources.close} />
     </div>
   )
 }

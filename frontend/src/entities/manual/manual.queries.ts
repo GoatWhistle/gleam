@@ -9,6 +9,10 @@ export interface SourceRef {
   readonly figure?: boolean | undefined
 }
 
+export function sourceKey(source: SourceRef): string {
+  return `${source.slug}-${source.page.toString()}`
+}
+
 export function useManualPage(source: SourceRef | null) {
   return useQuery({
     queryKey: ["manual-page", source?.slug, source?.page],
