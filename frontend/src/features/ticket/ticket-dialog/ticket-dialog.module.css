@@ -17,3 +17,14 @@
 .text {
   white-space: pre-wrap;
 }
+
+@media (max-width: 47.99rem) {
+  .back,
+  .send {
+    flex: 1 1 100%;
+  }
+
+  .back:has(+ .send) {
+    display: none;
+  }
+}

@@ -47,12 +47,13 @@ function Footer({ flow, onClose }: { readonly flow: TicketFlow; readonly onClose
   const { t } = useTranslation()
   return (
     <>
-      <Button variant="secondary" icon="back" onClick={onClose}>
+      <Button variant="secondary" icon="back" onClick={onClose} className={styles.back}>
         {t("ticket:back")}
       </Button>
       {flow.draft !== null && flow.ticket === undefined ? (
         <Button
           icon="send"
+          className={styles.send}
           disabled={!flow.canSend && !flow.sending}
           pending={flow.sending}
           onClick={flow.send}
