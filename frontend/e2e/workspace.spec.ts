@@ -44,26 +44,32 @@ test("the fleet mode shows quarantine first and opens the priority vehicle with 
   await page.goto("/")
   await page.getByRole("link", { name: common.shell.fleet }).click()
   await expect(page).toHaveURL(/\/fleet$/)
-  const list = page.getByRole("list", { name: fleet.list })
-  await expect(list.getByRole("listitem")).toHaveCount(50)
-  await expect(list.getByRole("listitem").first()).toContainText(vehicle.fleet.status.quarantine)
+  const table = page.getByRole("region", { name: fleet.list })
+  const quarantined = table.getByRole("list", { name: vehicle.fleet.status.quarantine })
+  await expect(table.getByRole("link")).toHaveCount(25)
+  await expect(quarantined.getByRole("link")).toHaveCount(17)
   const quarantine = page.getByRole("radio", {
     name: new RegExp(`^${vehicle.fleet.status.quarantine}`),
   })
   await expect(quarantine).toHaveAccessibleName(/\b17\b/)
   await quarantine.check()
-  await expect(list.getByRole("listitem")).toHaveCount(17)
-  const first = list.getByRole("listitem").first().getByRole("link")
-  const href = (await first.getAttribute("href")) ?? ""
-  expect(href).toMatch(/^\/vehicles\/[^/]+$/)
+  await expect(table.getByRole("link")).toHaveCount(17)
+  const first = quarantined.getByRole("link").first()
+  const garage = (await first.locator("strong").textContent()) ?? ""
   await first.click()
-  await expect(page).toHaveURL(new RegExp(`${href}$`))
+  await expect(page).toHaveURL(/\/fleet\?vehicle=/)
+  const history = page.getByRole("dialog", { name: garage })
+  await expect(history.getByRole("heading", { name: fleet.history.checks })).toBeVisible()
+  await expect(history.getByRole("img", { name: vehicle.fleet.status.quarantine })).toBeVisible()
+  await history.getByRole("link", { name: fleet.history.open }).click()
+  await expect(page).toHaveURL(/\/vehicles\/[^/?]+$/)
+  const vehicleId = new URL(page.url()).pathname.split("/").at(-1) ?? ""
   await page.getByRole("button", { name: workspace.deviation.show }).click()
   await expect(page.getByText(workspace.deviation.title, { exact: true }).first()).toBeVisible()
   await expect(page.locator("#main header").first()).toContainText(vehicle.fleet.status.quarantine)
-  await page.goBack()
-  await expect(page).toHaveURL(/\/fleet$/)
-  await expect(list.getByRole("listitem")).toHaveCount(17)
+  await page.locator("#main").getByRole("link", { name: common.shell.fleet }).click()
+  await expect(page).toHaveURL(new RegExp(`/fleet\\?vehicle=${vehicleId}$`))
+  await expect(page.getByRole("dialog", { name: garage })).toBeVisible()
   await expect(page.getByRole("radio", { checked: true })).toHaveAccessibleName(
     new RegExp(`^${vehicle.fleet.status.quarantine}`),
   )

@@ -29,6 +29,7 @@ from app.usecase.conversation import AnswerMessage
 from app.usecase.diagnosis import ExplainCheck, RunDiagnosis
 from app.usecase.explanations import ExplanationJobs
 from app.usecase.fleet import GetVehicle, ListVehicles
+from app.usecase.fleet_timeline import FleetTimeline
 from app.usecase.instructions import FindInstructions
 from app.usecase.interface import (
     DecisionModel,
@@ -170,6 +171,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         answer_message=AnswerMessage(uow, agent, _now, _new_id, drafts),
         draft_ticket=drafts,
         submit_ticket=SubmitTicket(uow, maintenance, _now, _new_id),
+        fleet_timeline=FleetTimeline(uow),
     )
     app.state.manuals = ManualUseCases(
         get_page=GetManualPage(library),

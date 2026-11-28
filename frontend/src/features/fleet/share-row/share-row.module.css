@@ -1,0 +1,36 @@
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label value"
+    "track track";
+  align-items: baseline;
+  gap: var(--space-4) var(--space-12);
+  font-size: var(--font-size-body-sm);
+  line-height: var(--line-height-body-sm);
+}
+
+.label {
+  grid-area: label;
+  min-inline-size: 0;
+}
+
+.value {
+  grid-area: value;
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  font-variant-numeric: var(--font-numeric);
+}
+
+.track {
+  grid-area: track;
+  display: flex;
+  gap: var(--space-2);
+  inline-size: calc(var(--share, 1) * 100%);
+  block-size: var(--space-8);
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  animation: var(--motion-grow-right);
+  animation-delay: calc(var(--row, 0) * var(--stagger) * 2);
+}

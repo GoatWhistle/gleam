@@ -41,6 +41,7 @@ export {
   type SegmentedLayout,
   type SegmentedOption,
   type SegmentedProps,
+  type SegmentedTone,
 } from "./forms/segmented/segmented"
 export { Card, type CardProps } from "./layout/card/card"
 export { Disclosure, type DisclosureProps } from "./layout/disclosure/disclosure"

@@ -1,0 +1,17 @@
+.rows {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.count {
+  font-weight: var(--weight-semibold);
+}
+
+.fill {
+  flex: 1 1 auto;
+  background-color: var(--status-neutral);
+}
+
+.empty {
+  composes: secondaryText from "../../../shared/styles/compose.module.css";
+}

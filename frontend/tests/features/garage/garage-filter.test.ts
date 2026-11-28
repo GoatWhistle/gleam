@@ -37,6 +37,7 @@ function vehicle(garageNo: string, latest: CheckSummary | null): Vehicle {
     fleet_status: latest?.status === "normal" ? "normal" : "attention",
     fleet_reasons: [],
     recent_scores: [],
+    ticket: null,
   }
 }
 

@@ -5,6 +5,7 @@ import styles from "./card.module.css"
 
 export interface CardProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   readonly variant?: "raised" | "plain"
+  readonly titleSize?: "regular" | "compact"
   readonly as?: "section" | "article" | "aside" | "div"
   readonly title?: ReactNode
   readonly eyebrow?: ReactNode
@@ -39,6 +40,7 @@ function CardHeader({ titleId, title, eyebrow, description, actions }: CardHeade
 
 export function Card({
   variant = "raised",
+  titleSize = "regular",
   as: Tag = "section",
   title,
   eyebrow,
@@ -60,6 +62,7 @@ export function Card({
       className={clsx(
         styles.card,
         variant === "raised" && styles.raised,
+        titleSize === "compact" && styles.compact,
         entering && styles.entering,
         className,
       )}

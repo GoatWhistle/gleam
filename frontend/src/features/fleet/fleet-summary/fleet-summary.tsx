@@ -1,35 +1,23 @@
-import {
-  FLEET_STATUS_ICON,
-  FLEET_STATUS_LABEL,
-  FLEET_STATUS_MEANING,
-  FLEET_STATUS_TONE,
-} from "@/entities/vehicle"
+import { FLEET_STATUS_ICON, FLEET_STATUS_LABEL } from "@/entities/vehicle"
 import { type MessageKey, useFormatters, useTranslation } from "@/shared/i18n"
-import { type IconName, RadioCards, Stat, StatusBadge, type StatusTone } from "@/shared/ui"
+import { type IconName, Segmented, type SegmentedTone } from "@/shared/ui"
 import { FLEET_FILTERS, type FleetFilter } from "../fleet-order"
 
-interface FilterFace {
-  readonly label: MessageKey
-  readonly meaning: MessageKey
-  readonly tone: StatusTone
-  readonly icon: IconName
+const FILTER_LABEL: Readonly<Record<FleetFilter, MessageKey>> = {
+  ...FLEET_STATUS_LABEL,
+  all: "fleet:summary.all",
 }
 
-const WHOLE_FLEET: FilterFace = {
-  label: "fleet:summary.all",
-  meaning: "fleet:summary.allMeaning",
-  tone: "neutral",
-  icon: "vehicle",
+const FILTER_ICON: Readonly<Record<FleetFilter, IconName>> = {
+  ...FLEET_STATUS_ICON,
+  all: "fleet",
 }
 
-function faceOf(filter: FleetFilter): FilterFace {
-  if (filter === "all") return WHOLE_FLEET
-  return {
-    label: FLEET_STATUS_LABEL[filter],
-    meaning: FLEET_STATUS_MEANING[filter],
-    tone: FLEET_STATUS_TONE[filter],
-    icon: FLEET_STATUS_ICON[filter],
-  }
+const FILTER_TONE: Readonly<Record<FleetFilter, SegmentedTone | undefined>> = {
+  quarantine: "danger",
+  attention: "warning",
+  normal: "success",
+  all: undefined,
 }
 
 interface FleetSummaryProps {
@@ -42,30 +30,18 @@ export function FleetSummary({ counts, value, onChange }: FleetSummaryProps) {
   const { t } = useTranslation()
   const format = useFormatters()
   return (
-    <RadioCards
+    <Segmented
       label={t("fleet:summary.legend")}
-      layout="grid"
+      layout="wrap"
       value={value}
       onChange={onChange}
-      options={FLEET_FILTERS.map((filter) => {
-        const face = faceOf(filter)
-        const alarm = filter === "quarantine" && counts[filter] > 0
-        return {
-          value: filter,
-          content: (
-            <Stat
-              label={
-                <StatusBadge tone={face.tone} icon={face.icon}>
-                  {t(face.label)}
-                </StatusBadge>
-              }
-              value={format.integer(counts[filter])}
-              caption={t(face.meaning)}
-              tone={alarm ? "danger" : "default"}
-            />
-          ),
-        }
-      })}
+      options={FLEET_FILTERS.map((filter) => ({
+        value: filter,
+        label: t(FILTER_LABEL[filter]),
+        icon: FILTER_ICON[filter],
+        tone: FILTER_TONE[filter],
+        count: format.integer(counts[filter]),
+      }))}
     />
   )
 }

@@ -19,6 +19,7 @@ from app.usecase.diagnosis import ExplainCheck, RunDiagnosis
 from app.usecase.dto import FaultTypeRecord
 from app.usecase.explanations import ExplanationJobs
 from app.usecase.fleet import GetVehicle, ListVehicles
+from app.usecase.fleet_timeline import FleetTimeline
 from app.usecase.instructions import FindInstructions
 from app.usecase.manuals import SearchManual
 from app.usecase.tickets import DraftTicket, SubmitTicket
@@ -72,6 +73,7 @@ def client() -> TestClient:
         submit_ticket=SubmitTicket(
             lambda: MemoryUnitOfWork(store), Maintenance(), lambda: NOW, str
         ),
+        fleet_timeline=FleetTimeline(lambda: MemoryUnitOfWork(store)),
     )
     ErrorHandlers(StdlibLogger("test")).register(app)
     app.include_router(api_router_v1)
@@ -89,6 +91,17 @@ def test_garage_lists_vehicles_with_their_latest_check() -> None:
     assert body[0]["latest_check"]["status"] == "anomaly"
     assert body[0]["latest_check"]["anomaly_score"] == 0.7
     assert body[1]["latest_check"] is None
+    assert body[0]["ticket"] is None
+
+
+def test_fleet_timeline_counts_vehicles_by_week() -> None:
+    response = client().get("/api/v1/fleet/timeline")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert [week["week_end"] for week in body] == ["2026-10-04"]
+    assert body[0]["unchecked"] == 1
+    assert body[0]["normal"] + body[0]["attention"] + body[0]["quarantine"] == 1
 
 
 def test_vehicle_detail_lists_checks_oldest_first() -> None:

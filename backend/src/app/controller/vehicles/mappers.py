@@ -2,6 +2,7 @@ from datetime import datetime
 
 from app.controller.vehicles.schemas import (
     CheckSummary,
+    FleetWeek,
     Message,
     Ticket,
     TicketDraft,
@@ -18,6 +19,7 @@ from app.usecase.dto import (
     VehicleRecord,
 )
 from app.usecase.fleet import VehicleDetails, VehicleOverview
+from app.usecase.fleet_timeline import FleetWeek as FleetWeekRecord
 
 
 def message_out(message: MessageRecord, checked_at: datetime | None = None) -> Message:
@@ -117,6 +119,7 @@ def vehicle_summary(item: VehicleOverview) -> VehicleSummary:
         "fleet_status": item.fleet_status,
         "fleet_reasons": list(item.fleet_reasons),
         "recent_scores": list(item.recent_scores),
+        "ticket": None if item.ticket is None else ticket_out(item.ticket),
     }
     return VehicleSummary.model_validate(
         _vehicle_fields(item.vehicle) | {"latest_check": latest} | position
@@ -137,6 +140,7 @@ def vehicle_detail(item: VehicleDetails) -> VehicleDetail:
         "fleet_status": item.fleet_status,
         "fleet_reasons": list(item.fleet_reasons),
         "recent_scores": list(item.recent_scores),
+        "ticket": None if item.ticket is None else ticket_out(item.ticket),
     }
     return VehicleDetail.model_validate(fields)
 
@@ -184,4 +188,14 @@ def ticket_out(ticket: TicketRecord) -> Ticket:
             "urgency": ticket.urgency,
             "created_at": ticket.created_at,
         }
+    )
+
+
+def fleet_week(week: FleetWeekRecord) -> FleetWeek:
+    return FleetWeek(
+        week_end=week.week_end,
+        normal=week.normal,
+        attention=week.attention,
+        quarantine=week.quarantine,
+        unchecked=week.unchecked,
     )

@@ -1,0 +1,21 @@
+.awaiting {
+  justify-self: start;
+}
+
+.tickets {
+  display: grid;
+}
+
+.number {
+  composes: monoText from "../../../shared/styles/compose.module.css";
+}
+
+.date {
+  composes: captionText from "../../../shared/styles/compose.module.css";
+  margin-inline-start: auto;
+  font-variant-numeric: var(--font-numeric);
+}
+
+.empty {
+  composes: secondaryText from "../../../shared/styles/compose.module.css";
+}

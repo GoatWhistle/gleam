@@ -15,6 +15,17 @@ export const ORIGIN_LABEL: Readonly<Record<VehicleOrigin, MessageKey>> = {
   fleet: "common:shell.fleet",
 }
 
+export const FLEET_VEHICLE_PARAM = "vehicle"
+
+export function fleetSelectionSearch(vehicleId: string): string {
+  return `?${new URLSearchParams({ [FLEET_VEHICLE_PARAM]: vehicleId })}`
+}
+
+export function originHref(origin: VehicleOrigin, vehicleId: string): string {
+  if (origin === "fleet") return `${ORIGIN_PATH.fleet}${fleetSelectionSearch(vehicleId)}`
+  return ORIGIN_PATH[origin]
+}
+
 export function readVehicleOrigin(): VehicleOrigin {
   try {
     return sessionStorage.getItem(STORAGE_KEY) === "fleet" ? "fleet" : "garage"

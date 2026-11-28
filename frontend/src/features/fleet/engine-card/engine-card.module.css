@@ -1,0 +1,32 @@
+.rows {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.value {
+  display: contents;
+  color: var(--text-secondary);
+}
+
+.part {
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.part[data-alarm] {
+  color: var(--text-danger);
+}
+
+.segment {
+  flex: var(--count, 1) 1 0;
+  min-inline-size: var(--space-2);
+  background-color: var(--status-success);
+}
+
+.segment[data-status="attention"] {
+  background-color: var(--status-warning);
+}
+
+.segment[data-status="quarantine"] {
+  background-color: var(--status-danger);
+}

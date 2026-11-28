@@ -19,7 +19,9 @@ export {
   type FleetStatus,
 } from "./fleet-status"
 export { FleetStatusBadge } from "./fleet-status-badge/fleet-status-badge"
+export { FleetStatusIcon } from "./fleet-status-icon/fleet-status-icon"
 export {
+  scoresTrend,
   scoreTrend,
   TREND_ICON,
   TREND_LABEL,
@@ -54,7 +56,13 @@ export {
   useSubmitTicket,
   vehicleMutationKeys,
 } from "./vehicle.mutations"
-export { useVehicle, useVehicles, vehicleKeys, vehiclePath } from "./vehicle.queries"
+export {
+  useFleetTimeline,
+  useVehicle,
+  useVehicles,
+  vehicleKeys,
+  vehiclePath,
+} from "./vehicle.queries"
 export type {
   Answer,
   CheckStatus as CheckStatusCode,
@@ -62,6 +70,7 @@ export type {
   Citation,
   Diagnosis,
   DraftResult,
+  FleetWeek,
   Message,
   Outcome,
   Reference,
@@ -76,8 +85,11 @@ export type {
 export { VehicleIcon } from "./vehicle-icon/vehicle-icon"
 export { VehicleList } from "./vehicle-list/vehicle-list"
 export {
+  FLEET_VEHICLE_PARAM,
+  fleetSelectionSearch,
   ORIGIN_LABEL,
   ORIGIN_PATH,
+  originHref,
   readVehicleOrigin,
   rememberVehicleOrigin,
   useVehicleOrigin,

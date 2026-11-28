@@ -197,7 +197,7 @@ async def drafts_and_tickets_round_trip(uow: UnitOfWorkFactory) -> None:
         await work.commit()
     assert saved == again == ticket(record_a, first, "TKT-0001")
     async with uow() as work:
-        assert await work.tickets.list_tickets("A1") == [ticket(record_a, first, "TKT-0001")]
+        assert await work.tickets.list_tickets(["A1"]) == [ticket(record_a, first, "TKT-0001")]
         assert await work.tickets.ticket_for_draft(first) == saved
 
 

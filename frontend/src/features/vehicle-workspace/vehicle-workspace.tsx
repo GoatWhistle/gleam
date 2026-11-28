@@ -1,5 +1,11 @@
 import type { ReactNode } from "react"
-import { ORIGIN_LABEL, ORIGIN_PATH, useVehicle, type VehicleOrigin } from "@/entities/vehicle"
+import {
+  ORIGIN_LABEL,
+  ORIGIN_PATH,
+  originHref,
+  useVehicle,
+  type VehicleOrigin,
+} from "@/entities/vehicle"
 import { isApiError } from "@/shared/api"
 import { useErrorText, useTranslation } from "@/shared/i18n"
 import { useLoadingIndicator } from "@/shared/motion"
@@ -42,7 +48,7 @@ export function VehicleWorkspace({ id, origin, layer }: VehicleWorkspaceProps) {
   return (
     <div className={styles.workspace} data-stale={indicator === "stale" || undefined}>
       <ButtonLink
-        to={ORIGIN_PATH[origin]}
+        to={originHref(origin, id)}
         icon="back"
         variant="ghost"
         size="compact"

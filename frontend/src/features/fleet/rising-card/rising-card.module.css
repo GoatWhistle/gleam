@@ -1,0 +1,58 @@
+.rows {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.vehicle {
+  composes: listLink from "../../../shared/styles/compose.module.css";
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-8);
+  color: var(--text-secondary);
+}
+
+.garage {
+  composes: listTitle from "../../../shared/styles/compose.module.css";
+  color: var(--text-primary);
+  font-weight: var(--weight-medium);
+}
+
+.range {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.arrow {
+  color: var(--text-muted);
+}
+
+.to {
+  color: var(--text-danger);
+  font-weight: var(--weight-semibold);
+}
+
+.before,
+.after {
+  background-color: var(--surface-sunken);
+}
+
+.before {
+  flex: var(--from, 0) 1 0;
+}
+
+.rise {
+  flex: calc(var(--to, 0) - var(--from, 0)) 1 0;
+  background-color: var(--status-warning);
+}
+
+.after {
+  flex: calc(1 - var(--to, 0)) 1 0;
+}
+
+.empty {
+  composes: secondaryText from "../../../shared/styles/compose.module.css";
+}
