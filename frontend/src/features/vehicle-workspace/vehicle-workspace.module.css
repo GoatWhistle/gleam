@@ -98,3 +98,9 @@
   display: grid;
   gap: var(--space-16);
 }
+
+@media (min-width: 48rem) and (max-height: 29.99rem) {
+  .workspace:has(> .compact) {
+    min-block-size: calc(100dvh - 2 * var(--space-page));
+  }
+}

@@ -5,6 +5,10 @@
   min-block-size: 0;
 }
 
+.sheet {
+  flex: none;
+}
+
 .title {
   composes: pageTitle from "../../../shared/styles/compose.module.css";
   min-inline-size: 0;

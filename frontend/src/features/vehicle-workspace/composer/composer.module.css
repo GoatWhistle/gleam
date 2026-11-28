@@ -85,3 +85,11 @@
     padding-block-end: 0;
   }
 }
+
+@media (min-width: 48rem) and (max-height: 29.99rem) {
+  .form {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "input tools send";
+    align-items: end;
+  }
+}

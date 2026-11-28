@@ -70,3 +70,9 @@
     padding-inline: var(--space-page-wide);
   }
 }
+
+@media (max-height: 29.99rem) and (max-width: 63.99rem) {
+  .header[data-nested] {
+    display: none;
+  }
+}

@@ -1,3 +1,4 @@
+import { clsx } from "clsx"
 import { type ReactNode, useState } from "react"
 import { VehicleScene } from "@/entities/scene3d"
 import {
@@ -52,7 +53,7 @@ export function VehicleIdentity({ vehicle, inSheet = false }: VehicleIdentityPro
   const [pointing, setPointing] = useState(false)
   const ticket = vehicle.tickets.at(-1)
   return (
-    <header className={styles.identity}>
+    <header className={clsx(styles.identity, inSheet && styles.sheet)}>
       <VehicleScene
         shape={body}
         engineModel={vehicle.engine_model}
@@ -60,6 +61,7 @@ export function VehicleIdentity({ vehicle, inSheet = false }: VehicleIdentityPro
         faultCode={anomaly ? (selected?.anomaly_type ?? null) : null}
         highlight={pointing}
         alwaysLive={inSheet}
+        className={inSheet ? styles.sheet : undefined}
         header={
           inSheet ? null : (
             <>
