@@ -57,8 +57,7 @@
   "notFound": {
     "code": "404",
     "title": "Page not found",
-    "description": "The address may contain a typo, or the page has moved.",
-    "help": "Available sections"
+    "description": "The address may contain a typo, or the page has moved."
   },
   "elapsed": {
     "seconds": "{{seconds}} s so far",

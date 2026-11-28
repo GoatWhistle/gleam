@@ -29,7 +29,8 @@ function Hint({ query, found }: { readonly query: string; readonly found: readon
         </ButtonLink>
       </span>
     )
-  if (query.trim() !== "") return t("home:search.count", { count: format.integer(found.length) })
+  if (query.trim() !== "" && found.length > 0)
+    return t("home:search.count", { count: format.integer(found.length) })
   return null
 }
 

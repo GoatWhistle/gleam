@@ -1,18 +1,7 @@
-import { Link, useLocation, useNavigate } from "react-router"
+import { useLocation, useNavigate } from "react-router"
 import { useTranslation } from "@/shared/i18n"
-import { Button, ButtonLink, Icon, type IconName } from "@/shared/ui"
+import { Button, ButtonLink, Icon } from "@/shared/ui"
 import styles from "./not-found-recovery.module.css"
-
-interface Destination {
-  readonly to: string
-  readonly key: "garage" | "fleet"
-  readonly icon: IconName
-}
-
-const DESTINATIONS: readonly Destination[] = [
-  { to: "/", key: "garage", icon: "vehicle" },
-  { to: "/fleet", key: "fleet", icon: "fleet" },
-]
 
 export function NotFoundRecovery() {
   const { t } = useTranslation()
@@ -45,16 +34,6 @@ export function NotFoundRecovery() {
           </Button>
         </div>
       </div>
-      <nav className={styles.destinations} aria-label={t("common:notFound.help")}>
-        <p className={styles.help}>{t("common:notFound.help")}</p>
-        {DESTINATIONS.map((item) => (
-          <Link key={item.key} to={item.to} viewTransition className={styles.destination}>
-            <Icon name={item.icon} size="md" className={styles.destinationIcon} />
-            <span>{t(`common:shell.${item.key}`)}</span>
-            <Icon name="chevron" size="md" className={styles.chevron} />
-          </Link>
-        ))}
-      </nav>
     </section>
   )
 }

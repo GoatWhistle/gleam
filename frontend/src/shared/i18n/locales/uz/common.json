@@ -57,8 +57,7 @@
   "notFound": {
     "code": "404",
     "title": "Sahifa topilmadi",
-    "description": "Manzilda xato boʻlishi yoki sahifa koʻchirilgan boʻlishi mumkin.",
-    "help": "Mavjud boʻlimlar"
+    "description": "Manzilda xato boʻlishi yoki sahifa koʻchirilgan boʻlishi mumkin."
   },
   "elapsed": {
     "seconds": "{{seconds}} s oʻtdi",

@@ -1,6 +1,6 @@
 .page {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   min-block-size: var(--not-found-min-height);
   gap: var(--space-64);
@@ -52,48 +52,8 @@
   gap: var(--space-12);
 }
 
-.destinations {
-  display: grid;
-  align-self: center;
-  min-inline-size: 0;
-  padding: var(--space-32);
-  border-inline-start: var(--hairline) solid var(--border-subtle);
-}
-
-.help {
-  composes: captionText from "../../shared/styles/compose.module.css";
-  margin-block-end: var(--space-20);
-}
-
-.destination {
-  composes: listLink from "../../shared/styles/compose.module.css";
-  display: flex;
-  align-items: center;
-  gap: var(--space-16);
-  min-block-size: calc(var(--target-min) + var(--space-24));
-  border-block-start: var(--hairline) solid var(--border-subtle);
-  border-radius: 0;
-  font-size: var(--font-size-label);
-}
-
-.destinationIcon {
-  color: var(--text-muted);
-}
-
-.chevron {
-  composes: listChevron from "../../shared/styles/compose.module.css";
-  margin-inline-start: auto;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .destination:hover {
-    color: var(--text-accent);
-  }
-}
-
 @media (max-width: 48rem) {
   .page {
-    grid-template-columns: minmax(0, 1fr);
     align-items: start;
     gap: var(--space-24);
     padding-block: var(--space-24);
@@ -110,30 +70,11 @@
   .description {
     font-size: var(--font-size-body-sm);
   }
-
-  .destinations {
-    padding: 0;
-    border-inline-start: 0;
-  }
-
-  .help {
-    margin-block-end: var(--space-12);
-  }
-
-  .destination {
-    min-block-size: calc(var(--target-min) + var(--space-12));
-  }
 }
 
 @media (max-width: 47.99rem) {
   .actions {
     flex-direction: column;
     align-items: stretch;
-  }
-}
-
-@media (max-width: 47.99rem) {
-  .destinations {
-    display: none;
   }
 }
