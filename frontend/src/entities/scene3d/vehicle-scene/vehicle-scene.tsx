@@ -44,7 +44,7 @@ export function VehicleScene({
   const still = useReducedMotion()
   const engine = useMemo(() => engineSpec(engineModel), [engineModel])
   const [hovered, setHovered] = useState(false)
-  const [pinned, setPinned] = useState(false)
+  const [pinned, setPinned] = useState(alwaysLive && faultCode !== null)
   const live = (wide || alwaysLive) && shape !== null
   const active = hovered || pinned || highlight
   const [ready, setReady] = useState(false)
