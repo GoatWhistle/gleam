@@ -33,6 +33,9 @@
   --scrollbar-size: 10px;
   --scrollbar-gutter: 2px;
   --header-height: 64px;
+  --header-height-compact: 56px;
+  --tab-bar-item: 52px;
+  --tab-bar-height: calc(var(--tab-bar-item) + 2 * var(--space-8) + var(--hairline));
   --brand-wordmark-width: 104px;
   --brand-wordmark-height: 36px;
   --state-min-height: 160px;

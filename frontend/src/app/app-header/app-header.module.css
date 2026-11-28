@@ -37,24 +37,18 @@
 @media (max-width: 47.99rem) {
   .header {
     grid-template-columns: 1fr auto;
-    gap: var(--space-4) var(--space-8);
+    gap: var(--space-8);
+    min-block-size: var(--header-height-compact);
+    padding-block: var(--space-4);
     padding-inline: var(--space-16);
   }
+
+  .header[data-nested] {
+    display: none;
+  }
+
   .nav {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-inline-start: 0;
-  }
-  .nav a {
-    padding-inline: var(--space-4);
-    gap: var(--space-4);
-    font-size: var(--font-size-caption);
-  }
-  .controls {
-    grid-column: 2;
-    grid-row: 1;
+    display: none;
   }
 }
 

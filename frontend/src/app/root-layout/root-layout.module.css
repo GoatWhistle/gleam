@@ -30,6 +30,12 @@
   outline: none;
 }
 
+@media (max-width: 47.99rem) {
+  .shell[data-tab-bar] .main {
+    padding-block-end: calc(var(--tab-bar-height) + env(safe-area-inset-bottom) + var(--space-16));
+  }
+}
+
 @media (min-width: 48rem) {
   .main {
     padding: var(--space-page);
