@@ -29,17 +29,9 @@ interface ComposerProps {
   readonly quick: boolean
   readonly starters?: ReactNode
   readonly language: DictationLanguage
-  readonly onLanguage: (language: DictationLanguage) => void
 }
 
-export function Composer({
-  sessionId,
-  actions,
-  quick,
-  starters,
-  language,
-  onLanguage,
-}: ComposerProps) {
+export function Composer({ sessionId, actions, quick, starters, language }: ComposerProps) {
   const { t } = useTranslation()
   const [text, setText] = useState("")
   const field = useRef<HTMLTextAreaElement>(null)
@@ -115,13 +107,7 @@ export function Composer({
           }}
         />
         <div className={styles.tools}>
-          <VoiceTools
-            voice={voice}
-            disabled={sending}
-            language={language}
-            onLanguage={onLanguage}
-            onStart={dictate}
-          />
+          <VoiceTools voice={voice} disabled={sending} onStart={dictate} />
         </div>
         <Swap swapKey={busy ? "stop" : "send"} className={styles.action}>
           {busy ? (

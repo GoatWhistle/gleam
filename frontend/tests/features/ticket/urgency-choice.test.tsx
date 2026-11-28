@@ -31,6 +31,6 @@ describe("UrgencyChoice", () => {
     await userEvent.click(screen.getByRole("radio", { name: new RegExp(vehicle.urgency.low) }))
     expect(screen.getByTestId("chosen").textContent).toBe("low")
     expect(screen.getByRole("status").textContent).toContain(vehicle.urgency.high)
-    expect(screen.getByText(vehicle.urgencyReason.rising_score)).toBeTruthy()
+    expect(screen.queryByText(vehicle.urgencyReason.rising_score)).toBeNull()
   })
 })

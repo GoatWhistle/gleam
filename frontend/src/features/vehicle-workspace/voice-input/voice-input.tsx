@@ -4,8 +4,7 @@ import type { Dictation, DictationError } from "@/entities/speech"
 import { useElapsedSeconds } from "@/shared/hooks"
 import { type MessageKey, useFormatters, useTranslation } from "@/shared/i18n"
 import { Swap, useLatched, usePresence } from "@/shared/motion"
-import { Button, Icon, MenuSelect, VoiceWave } from "@/shared/ui"
-import { DICTATION_LANGUAGES, DICTATION_SHORT, type DictationLanguage } from "./dictation-languages"
+import { Button, Icon, VoiceWave } from "@/shared/ui"
 import styles from "./voice-input.module.css"
 
 const MINUTE_SECONDS = 60
@@ -77,12 +76,10 @@ function VoiceStrip({ voice }: { readonly voice: Dictation }) {
 interface VoiceToolsProps {
   readonly voice: Dictation
   readonly disabled: boolean
-  readonly language: DictationLanguage
-  readonly onLanguage: (language: DictationLanguage) => void
   readonly onStart: () => void
 }
 
-export function VoiceTools({ voice, disabled, language, onLanguage, onStart }: VoiceToolsProps) {
+export function VoiceTools({ voice, disabled, onStart }: VoiceToolsProps) {
   const { t } = useTranslation()
   const busy = voice.startedAt !== null || voice.transcribing
   const wasBusy = useRef(false)
@@ -99,16 +96,6 @@ export function VoiceTools({ voice, disabled, language, onLanguage, onStart }: V
         <VoiceStrip voice={voice} />
       ) : (
         <div className={styles.tools}>
-          <MenuSelect
-            label={t("workspace:voice.language.label")}
-            value={language}
-            onChange={onLanguage}
-            options={DICTATION_LANGUAGES.map((value) => ({
-              value,
-              label: t(DICTATION_SHORT[value]),
-              short: t(DICTATION_SHORT[value]),
-            }))}
-          />
           <Button
             ref={returnFocus}
             variant="ghost"

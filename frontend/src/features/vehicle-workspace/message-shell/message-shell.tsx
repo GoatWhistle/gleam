@@ -17,7 +17,7 @@ interface MessageShellProps {
   readonly children: ReactNode
 }
 
-function Speech({ text }: { readonly text: string }) {
+export function MessageSpeech({ text }: { readonly text: string }) {
   const language = useSpeechLanguage()
   return <SpeakButton text={text} lang={language} fallback={textLanguage(text)} />
 }
@@ -46,7 +46,7 @@ export function MessageShell({
   const footer = agent ? (
     <>
       {status}
-      {spoken ? <Speech text={speech} /> : null}
+      {spoken ? <MessageSpeech text={speech} /> : null}
     </>
   ) : (
     <>

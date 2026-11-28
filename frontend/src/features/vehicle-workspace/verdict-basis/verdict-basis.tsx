@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import {
   type Diagnosis,
   OUTCOME_KIND,
@@ -12,14 +13,15 @@ import styles from "./verdict-basis.module.css"
 
 interface VerdictBasisProps {
   readonly diagnosis: Diagnosis
+  readonly trailing?: ReactNode
 }
 
-export function VerdictBasis({ diagnosis }: VerdictBasisProps) {
+export function VerdictBasis({ diagnosis, trailing }: VerdictBasisProps) {
   const { t } = useTranslation()
   const format = useFormatters()
   const { risk, risk_reasons: riskReasons, outcome } = diagnosis.verdict
   return (
-    <Disclosure summary={t("workspace:verdict.basis")} icon="info">
+    <Disclosure summary={t("workspace:verdict.basis")} icon="info" trailing={trailing}>
       <div className={styles.details}>
         <dl className={styles.basis}>
           <div>

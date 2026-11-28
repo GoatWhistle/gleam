@@ -4,7 +4,7 @@
 }
 
 .review {
-  composes: secondaryText from "../../../shared/styles/compose.module.css";
+  composes: messageLabel from "../../../shared/styles/compose.module.css";
 }
 
 .block {
@@ -16,12 +16,11 @@
 }
 
 .label {
-  composes: captionText from "../../../shared/styles/compose.module.css";
-  font-weight: var(--weight-semibold);
+  composes: messageLabel from "../../../shared/styles/compose.module.css";
 }
 
 .meaning {
-  font-weight: var(--weight-medium);
+  color: var(--text-secondary);
 }
 
 .operations {

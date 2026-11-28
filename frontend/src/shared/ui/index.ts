@@ -55,6 +55,7 @@ export {
   type MenuSelectProps,
 } from "./overlays/menu-select/menu-select"
 export { Popover, type PopoverTriggerProps } from "./overlays/popover/popover"
+export { Toast, type ToastProps } from "./overlays/toast/toast"
 export {
   Button,
   type ButtonProps,

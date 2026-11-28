@@ -52,6 +52,7 @@ interface AnswerSectionsProps {
   readonly compact?: boolean
   readonly focus?: boolean
   readonly preface?: ReactNode
+  readonly trailing?: ReactNode
   readonly onOpen: (source: SourceRef) => void
 }
 
@@ -121,13 +122,18 @@ function SectionList({ sections, texts, sources, bare, ...rest }: SectionListPro
 
 interface MoreSectionsProps extends Omit<SectionListProps, "bare"> {
   readonly preface?: ReactNode
+  readonly trailing?: ReactNode
 }
 
-function MoreSections({ sections, preface, ...rest }: MoreSectionsProps) {
+function MoreSections({ sections, preface, trailing, ...rest }: MoreSectionsProps) {
   const { t } = useTranslation()
-  if (sections.length === 0 && (preface === undefined || preface === null)) return null
+  if (sections.length === 0 && (preface === undefined || preface === null)) return trailing ?? null
   return (
-    <Disclosure summary={t("workspace:answer.more")}>
+    <Disclosure
+      summary={t("workspace:answer.more")}
+      collapseLabel={t("workspace:answer.less")}
+      trailing={trailing}
+    >
       <div className={styles.sections}>
         {preface}
         <SectionList sections={sections} bare={false} {...rest} />
@@ -150,6 +156,7 @@ export function AnswerSections({
   compact = false,
   focus = false,
   preface,
+  trailing,
   onOpen,
 }: AnswerSectionsProps) {
   const sources = uniqueCitations(citations)
@@ -169,6 +176,7 @@ export function AnswerSections({
           sections={visible.filter((section) => !FOCUSED.includes(section))}
           texts={answer}
           preface={preface}
+          trailing={trailing}
           {...shared}
         />
       </div>
@@ -190,6 +198,7 @@ export function AnswerSections({
     return (
       <div className={styles.sections}>
         <SectionList sections={ordered} texts={answer} bare={bare} {...shared} />
+        {trailing}
       </div>
     )
   }
@@ -206,7 +215,7 @@ export function AnswerSections({
         bare={false}
         {...shared}
       />
-      <MoreSections sections={hidden} texts={details} {...shared} />
+      <MoreSections sections={hidden} texts={details} trailing={trailing} {...shared} />
     </div>
   )
 }

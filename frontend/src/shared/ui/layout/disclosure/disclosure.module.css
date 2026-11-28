@@ -3,6 +3,12 @@
   min-inline-size: 0;
 }
 
+.bar {
+  display: flex;
+  align-items: center;
+  column-gap: var(--space-12);
+}
+
 .trigger {
   composes: controlText pressable from "../../../styles/compose.module.css";
   display: inline-flex;

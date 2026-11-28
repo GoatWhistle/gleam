@@ -13,7 +13,6 @@
   "urgencyChoice": "Ticket priority",
   "suggested": "Suggested by the agent",
   "urgencyChanged": "You changed the priority: the agent suggested “{{suggested}}”, the maintenance system receives “{{chosen}}”.",
-  "reasons": "Why the agent suggested this priority",
   "operations": "Work items",
   "parts": "Spare parts",
   "noParts": "The manual names no spare parts",

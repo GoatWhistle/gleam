@@ -6,7 +6,6 @@ import {
   URGENCY_MEANING,
   URGENCY_TONE,
   type Urgency,
-  UrgencyBasis,
 } from "@/entities/vehicle"
 import { useTranslation } from "@/shared/i18n"
 import { Banner, RadioCards, StatusBadge } from "@/shared/ui"
@@ -50,7 +49,6 @@ export function UrgencyChoice({ draft, value, onChange }: UrgencyChoiceProps) {
           <p>{t("ticket:urgencyChanged", { suggested, chosen: t(URGENCY_LABEL[value]) })}</p>
         </Banner>
       )}
-      <UrgencyBasis reasons={draft.urgency_reasons} label={t("ticket:reasons")} />
     </div>
   )
 }

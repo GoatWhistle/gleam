@@ -96,12 +96,12 @@ function QuestionProgress({ actions }: ProgressProps) {
   if (asked === undefined || (progress?.status !== "pending" && progress?.status !== "error"))
     return null
   const failed = progress.status === "error"
-  const status = (
-    <span className={styles.delivery} data-failed={failed}>
-      <Icon name={failed ? "alert" : "waiting"} size="sm" />
-      {t(failed ? "workspace:delivery.failed" : "workspace:delivery.sending")}
+  const status = failed ? (
+    <span className={styles.delivery} data-failed>
+      <Icon name="alert" size="sm" />
+      {t("workspace:delivery.failed")}
     </span>
-  )
+  ) : undefined
   return (
     <>
       <MessageShell author="technician" status={status}>
