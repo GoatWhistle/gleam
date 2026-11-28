@@ -14,13 +14,8 @@
 }
 
 .back {
-  composes: iconButton from "../../../shared/styles/compose.module.css";
   position: relative;
   z-index: var(--layer-raised);
-}
-
-.back:active {
-  scale: var(--press-scale);
 }
 
 .text {
@@ -51,6 +46,14 @@
   position: absolute;
   inset: 0;
   content: "";
+}
+
+.bar .about:active {
+  scale: none;
+}
+
+.bar .about:active svg {
+  scale: var(--press-scale);
 }
 
 @media (min-width: 48rem) {

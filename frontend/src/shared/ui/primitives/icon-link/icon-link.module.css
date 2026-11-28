@@ -1,0 +1,13 @@
+.link {
+  composes: iconButton from "../../../styles/compose.module.css";
+}
+
+.link:active {
+  scale: var(--press-scale);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--text-primary);
+  }
+}

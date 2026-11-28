@@ -1,7 +1,6 @@
-import { Link } from "react-router"
 import { FleetStatusBadge, type VehicleDetail, VehicleIcon, vehicleName } from "@/entities/vehicle"
 import { useTranslation } from "@/shared/i18n"
-import { DataText, Icon, IconButton } from "@/shared/ui"
+import { DataText, IconButton, IconLink } from "@/shared/ui"
 import styles from "./vehicle-bar.module.css"
 
 interface VehicleBarProps {
@@ -16,9 +15,7 @@ export function VehicleBar({ vehicle, backTo, backLabel, onAbout }: VehicleBarPr
   const back = t("workspace:bar.back", { place: backLabel })
   return (
     <header className={styles.bar}>
-      <Link to={backTo} viewTransition className={styles.back} aria-label={back} title={back}>
-        <Icon name="back" />
-      </Link>
+      <IconLink to={backTo} icon="back" label={back} className={styles.back} />
       <VehicleIcon vehicleType={vehicle.vehicle_type} />
       <div className={styles.text}>
         <h1 className={styles.name}>
