@@ -131,3 +131,9 @@
     align-items: stretch;
   }
 }
+
+@media (max-width: 47.99rem) {
+  .destinations {
+    display: none;
+  }
+}
