@@ -142,25 +142,32 @@ PostgreSQL и Ollama и собранный индекс, см. «Запуск»;
 
 ## Запуск
 
-Нужны Docker с Compose v2 и сеть для первой сборки. Из корня репозитория:
+Нужны Docker с Compose v2 и сеть для первой сборки. Руководства заказчика в репозиторий не входят:
+организаторы просили не публиковать исходные PDF и извлечённые из них тексты и индексы. Перед
+запуском положите шесть PDF заказчика в `data/manuals/` и извлеките из них текст —
+[как пересобрать текст](data/manuals/README.md#как-пересобрать-текст). Затем из корня репозитория:
 
 ```bash
 cp .env.example .env
 docker buildx bake
 docker compose up -d
+docker compose exec ollama ollama pull bge-m3
 docker compose exec backend python -m app.cli seed-fleet
 docker compose exec backend python -m app.cli build-index
 ```
 
 Интерфейс: http://localhost:8080, API и Swagger: http://localhost:8000/docs.
 
-`seed-fleet` загружает 50 машин заказчика и результаты их проверок из Mock ML. `build-index` берёт
-векторы из кэша `data/manuals/embeddings/` и собирает индекс за 12,6 с. Стенд уже работает без
-моделей: вердикты, заявки, ответы фрагментами руководства, поиск по словам. Поиск по смыслу и ответы
-языковой модели включаются после скачивания моделей Ollama (5,9 ГБ):
+Без локальной сборки всё можно посмотреть на публичном стенде https://gleam.goatwhistle.ru: там
+руководства уже загружены, работают голос и озвучка.
+
+`seed-fleet` загружает 50 машин заказчика и результаты их проверок из Mock ML. `build-index` режет
+тексты руководств на фрагменты, векторы считает `bge-m3` в Ollama: на CPU машины разработчика это
+заняло 34 мин 43 с. Если в `data/manuals/embeddings/` уже есть кэш векторов, сборка из него заняла
+12,6 с. Ответы локальной языковой модели включаются после скачивания `qwen2.5:7b-instruct` (4,7 ГБ),
+с ключом DeepSeek она не нужна:
 
 ```bash
-docker compose exec ollama ollama pull bge-m3
 docker compose exec ollama ollama pull qwen2.5:7b-instruct
 ```
 
