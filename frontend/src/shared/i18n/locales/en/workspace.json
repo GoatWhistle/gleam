@@ -94,17 +94,6 @@
     "more": "Details",
     "less": "Show less"
   },
-  "tools": {
-    "get_diagnosis": "Got the check result",
-    "search_manual": "Searched the manual",
-    "create_ticket_draft": "Prepared a ticket draft",
-    "model": "Language model"
-  },
-  "mode": {
-    "deepseek": "DeepSeek",
-    "ollama": "Local Ollama model",
-    "none": "Answer assembled without a language model"
-  },
   "voice": {
     "start": "Dictate the question",
     "stop": "Stop recording",
@@ -119,16 +108,5 @@
       "microphone": "No microphone found. Connect one or type the question.",
       "failed": "Speech could not be recognised. Type the question instead."
     }
-  },
-  "toolSummary": {
-    "diagnosis": "Check {{session}}: {{status}}",
-    "diagnosisCode": "Check {{session}}: {{status}}, fault {{code}}",
-    "diagnosisMissing": "Check {{session}} was not found",
-    "search": "Query “{{query}}”: {{count, number}} fragments",
-    "instructions": "Fragments with an instruction for the fault: {{count, number}}",
-    "draft": "Draft prepared",
-    "draftId": "Draft {{id}}",
-    "refused": "No draft; the reason is in the answer",
-    "notAsked": "No draft: the mechanic did not ask for a ticket"
   }
 }

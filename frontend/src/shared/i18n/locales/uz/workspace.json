@@ -94,17 +94,6 @@
     "more": "Batafsil",
     "less": "Yigʻish"
   },
-  "tools": {
-    "get_diagnosis": "Tekshiruv natijasini oldi",
-    "search_manual": "Qoʻllanmadan qidirdi",
-    "create_ticket_draft": "Ariza qoralamasini tayyorladi",
-    "model": "Til modeli"
-  },
-  "mode": {
-    "deepseek": "DeepSeek",
-    "ollama": "Ollama mahalliy modeli",
-    "none": "Javob til modelisiz tuzildi"
-  },
   "voice": {
     "start": "Savolni ovozda aytish",
     "stop": "Yozishni toʻxtatish",
@@ -119,16 +108,5 @@
       "microphone": "Mikrofon topilmadi. Uni ulang yoki savolni yozib yuboring.",
       "failed": "Nutqni tanib boʻlmadi. Savolni yozib yuboring."
     }
-  },
-  "toolSummary": {
-    "diagnosis": "Tekshiruv {{session}}: {{status}}",
-    "diagnosisCode": "Tekshiruv {{session}}: {{status}}, nosozlik {{code}}",
-    "diagnosisMissing": "Tekshiruv {{session}} topilmadi",
-    "search": "«{{query}}» soʻrovi: {{count, number}} ta parcha",
-    "instructions": "Nosozlik boʻyicha yoʻriqnomali parchalar: {{count, number}}",
-    "draft": "Qoralama tayyorlandi",
-    "draftId": "Qoralama {{id}}",
-    "refused": "Qoralama tuzilmadi, sababi javobda",
-    "notAsked": "Tuzilmadi: mexanik ariza soʻramadi"
   }
 }

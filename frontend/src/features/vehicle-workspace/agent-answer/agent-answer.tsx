@@ -14,7 +14,6 @@ import { AnswerSections } from "../answer-sections/answer-sections"
 import { leadSentence, plainText } from "../answer-text/answer-lead"
 import { AnswerTrust } from "../answer-trust/answer-trust"
 import { MessageShell, MessageSpeech } from "../message-shell/message-shell"
-import { ToolTrace } from "../tool-trace/tool-trace"
 import styles from "./agent-answer.module.css"
 
 interface AgentAnswerProps {
@@ -30,18 +29,27 @@ function TicketNote({ message, vehicle }: Pick<AgentAnswerProps, "message" | "ve
   if (ticket === null) return null
   const path = `/vehicles/${encodeURIComponent(vehicle.vehicle_id)}/order${checkSearch(message.session_id)}`
   const draft = ticket.kind === "draft"
+  if (draft)
+    return (
+      <div className={styles.draft}>
+        <p>{t("workspace:answer.draftReady")}</p>
+        <ButtonLink to={path} icon="order" size="compact" variant="secondary">
+          {t("workspace:answer.openDraft")}
+        </ButtonLink>
+      </div>
+    )
   return (
     <Banner
-      tone={draft ? "agent" : "warning"}
-      icon={draft ? "order" : "alert"}
-      title={t(draft ? "workspace:answer.draftReady" : "workspace:answer.draftRefused")}
+      tone="warning"
+      icon="alert"
+      title={t("workspace:answer.draftRefused")}
       action={
-        <ButtonLink to={path} icon="order" size="compact" variant={draft ? "primary" : "secondary"}>
-          {t(draft ? "workspace:answer.openDraft" : "workspace:answer.openRefusal")}
+        <ButtonLink to={path} icon="order" size="compact" variant="secondary">
+          {t("workspace:answer.openRefusal")}
         </ButtonLink>
       }
     >
-      {draft ? null : <p>{t(refusalText(ticket.reason))}</p>}
+      <p>{t(refusalText(ticket.reason))}</p>
     </Banner>
   )
 }
@@ -101,7 +109,6 @@ export function AgentAnswer({ message, vehicle, fresh, compact = false }: AgentA
       fresh={fresh}
       speech={answer.no_instruction ? spoken : undefined}
     >
-      <ToolTrace tools={message.tools} mode={message.mode} />
       {answer.no_instruction ? (
         <NoInstruction text={answer.limitations} engine={vehicle.engine_model} />
       ) : (

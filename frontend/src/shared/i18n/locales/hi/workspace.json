@@ -94,17 +94,6 @@
     "more": "ज्यादा जानकारी",
     "less": "कम दिखाएं"
   },
-  "tools": {
-    "get_diagnosis": "जांच का नतीजा लिया",
-    "search_manual": "मैनुअल में खोजा",
-    "create_ticket_draft": "टिकट का ड्राफ्ट बनाया",
-    "model": "भाषा मॉडल"
-  },
-  "mode": {
-    "deepseek": "DeepSeek",
-    "ollama": "Ollama लोकल मॉडल",
-    "none": "जवाब भाषा मॉडल के बिना बना"
-  },
   "voice": {
     "start": "सवाल बोलकर लिखवाएं",
     "stop": "रिकॉर्डिंग रोकें",
@@ -119,16 +108,5 @@
       "microphone": "माइक्रोफोन नहीं मिला। उसे जोड़ें या सवाल टाइप करें।",
       "failed": "आवाज पहचानी नहीं जा सकी। सवाल टाइप करें।"
     }
-  },
-  "toolSummary": {
-    "diagnosis": "जांच {{session}}: {{status}}",
-    "diagnosisCode": "जांच {{session}}: {{status}}, खराबी {{code}}",
-    "diagnosisMissing": "जांच {{session}} नहीं मिली",
-    "search": "खोज “{{query}}”: {{count, number}} हिस्से मिले",
-    "instructions": "खराबी के निर्देश वाले हिस्से: {{count, number}}",
-    "draft": "ड्राफ्ट तैयार",
-    "draftId": "ड्राफ्ट {{id}}",
-    "refused": "ड्राफ्ट नहीं बना, कारण जवाब में है",
-    "notAsked": "नहीं बना: मैकेनिक ने टिकट नहीं मांगा"
   }
 }
