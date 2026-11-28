@@ -9,6 +9,7 @@ import {
 } from "react"
 import { useMediaQuery } from "@/shared/hooks"
 import { useReducedMotion } from "@/shared/motion"
+import { reloadStaleBuild } from "@/shared/runtime"
 import { faultPart } from "../engine-scene/engine-parts"
 import { engineSpec } from "../engine-scene/engine-specs"
 import { SceneCard } from "../scene-card/scene-card"
@@ -22,7 +23,10 @@ const WIDE = "(min-width: 64rem)"
 const VehicleCanvas = lazy<ComponentType<VehicleCanvasProps>>(() =>
   import("./vehicle-canvas").then(
     (module) => ({ default: module.VehicleCanvas }),
-    () => ({ default: () => null }),
+    () => {
+      reloadStaleBuild()
+      return { default: () => null }
+    },
   ),
 )
 
