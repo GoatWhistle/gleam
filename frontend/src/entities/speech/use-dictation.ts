@@ -7,7 +7,7 @@ import { type SpeechLanguage, useSpeechStatus, useTranscription } from "./speech
 export type DictationError = RecorderError | "unavailable" | "network"
 export type DictationEnd = VoiceClip["end"]
 
-const SILENCE_SECONDS = 5
+const SILENCE_SECONDS = 3
 const LIMIT_SECONDS = 60
 
 export interface DictationOptions {
