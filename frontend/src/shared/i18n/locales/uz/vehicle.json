@@ -9,7 +9,7 @@
     "note": "Agentga savol",
     "placeholder": "Mashina haqida savol",
     "send": "Savolni yuborish",
-    "failed": "Savol yuborilmadi. Matn saqlandi, yana yuborish mumkin."
+    "failed": "Matn saqlandi, yana yuborish mumkin."
   },
   "term": {
     "body": {
@@ -84,7 +84,7 @@
     "warning": {
       "noisy_recording": "Yozuv shovqinli, natija kamroq aniq.",
       "low_confidence": "Qurilma amin emas, uzelni oʻzingiz tekshiring.",
-      "recheck_required": "Qurilma amin emas: tekshiruvni takrorlang, ariza yaratib boʻlmaydi."
+      "recheck_required": "Tekshiruv takrorlanmaguncha ariza berib boʻlmaydi."
     },
     "action": {
       "normal": "Yoʻlga chiqsa boʻladi",

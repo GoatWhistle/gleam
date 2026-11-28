@@ -1,4 +1,4 @@
-import { type Diagnosis, RECHECK_CONFIDENCE } from "@/entities/vehicle"
+import { type Diagnosis, isAnomaly, RECHECK_CONFIDENCE } from "@/entities/vehicle"
 import { useFormatters, useTranslation } from "@/shared/i18n"
 import { Meter } from "@/shared/ui"
 import styles from "./verdict-metrics.module.css"
@@ -28,10 +28,14 @@ export function VerdictMetrics({ diagnosis }: VerdictMetricsProps) {
           value={diagnosis.confidence}
           valueText={format.number(diagnosis.confidence, 2)}
           tone={lowConfidence ? "danger" : "neutral"}
-          mark={{
-            value: RECHECK_CONFIDENCE,
-            label: t("workspace:verdict.threshold", { threshold }),
-          }}
+          mark={
+            isAnomaly(diagnosis)
+              ? {
+                  value: RECHECK_CONFIDENCE,
+                  label: t("workspace:verdict.threshold", { threshold }),
+                }
+              : undefined
+          }
         />
       )}
     </div>

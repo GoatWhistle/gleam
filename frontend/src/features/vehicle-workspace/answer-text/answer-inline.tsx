@@ -3,7 +3,7 @@ import type { SourceRef } from "@/entities/manual"
 import type { Citation } from "@/entities/vehicle"
 import { dataPhrase, useTranslation } from "@/shared/i18n"
 import { TextButton } from "@/shared/ui"
-import { answerSegments, unwrapReferences } from "./answer-segments"
+import { answerSegments, dropRepeatedPages, unwrapReferences } from "./answer-segments"
 import styles from "./answer-text.module.css"
 
 export interface AnswerTextProps {
@@ -25,16 +25,51 @@ function sourceFor(citations: readonly Citation[], manual: string, page: number)
   return { manual, slug: document.slug, page, quote: exact?.quote, figure: exact?.figure }
 }
 
+type PageSource = NonNullable<ReturnType<typeof sourceFor>>
+
+interface PageRefProps {
+  readonly source: PageSource
+  readonly follows: boolean
+  readonly label: string
+  readonly onOpen: (source: SourceRef) => void
+}
+
+function PageRef({ source, follows, label, onOpen }: PageRefProps) {
+  const { t } = useTranslation()
+  return (
+    <>
+      {follows ? ", " : null}
+      <TextButton
+        variant="reference"
+        icon={follows ? undefined : "document"}
+        onClick={() => onOpen(source)}
+        title={t("manual:refTitle", { manual: source.manual, page: source.page })}
+      >
+        {follows ? (
+          <>
+            <span aria-hidden="true">{source.page}</span>
+            <span className="visually-hidden">{label}</span>
+          </>
+        ) : (
+          label
+        )}
+      </TextButton>
+    </>
+  )
+}
+
 export function AnswerInline({ text, citations, numbers, onOpen }: AnswerTextProps) {
   const { t } = useTranslation()
   const segments = useMemo(
     () =>
-      unwrapReferences(
-        answerSegments(
-          text,
-          citations.map((item) => item.manual),
-          dataPhrase("manual:pageWord"),
-          numbers,
+      dropRepeatedPages(
+        unwrapReferences(
+          answerSegments(
+            text,
+            citations.map((item) => item.manual),
+            dataPhrase("manual:pageWord"),
+            numbers,
+          ),
         ),
       ),
     [text, citations, numbers],
@@ -61,15 +96,13 @@ export function AnswerInline({ text, citations, numbers, onOpen }: AnswerTextPro
           const source = sourceFor(citations, segment.manual, segment.page)
           if (source === null) return <span key={key}>{segment.text}</span>
           return (
-            <TextButton
+            <PageRef
               key={key}
-              variant="reference"
-              icon="document"
-              onClick={() => onOpen(source)}
-              title={t("manual:refTitle", { manual: source.manual, page: source.page })}
-            >
-              {label(source.slug, source.page)}
-            </TextButton>
+              source={source}
+              follows={segment.follows === true}
+              label={label(source.slug, source.page)}
+              onOpen={onOpen}
+            />
           )
         }
         return <span key={key}>{segment.text}</span>

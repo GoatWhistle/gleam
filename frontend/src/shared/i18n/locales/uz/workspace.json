@@ -53,7 +53,7 @@
   "basis": {
     "recorded": "Yozilgan",
     "model": "Model versiyasi",
-    "rule": "Xulosa til modelisiz, tashxis modeli javobidan qoidalar boʻyicha tuzilgan. Ishonch {{threshold}} va undan yuqori boʻlsa, ariza berish mumkin."
+    "rule": "Xulosa til modelisiz, tashxis modeli javobidan qoidalar boʻyicha tuzilgan."
   },
   "pending": {
     "diagnosis": "{{session}} tekshiruvi natijasi soʻralmoqda",

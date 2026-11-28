@@ -2,7 +2,13 @@ export type AnswerSegment =
   | { readonly kind: "text"; readonly text: string }
   | { readonly kind: "number"; readonly text: string }
   | { readonly kind: "value"; readonly text: string }
-  | { readonly kind: "page"; readonly text: string; readonly manual: string; readonly page: number }
+  | {
+      readonly kind: "page"
+      readonly text: string
+      readonly manual: string
+      readonly page: number
+      readonly follows?: boolean
+    }
 
 const VALUE_PATTERN = /(?<![\p{L}\d.,])\d+(?:[.,]\d+)*(?![\p{L}\d]|[.,]\d|\.\s+\p{Lu})/gu
 
@@ -129,6 +135,42 @@ export function unwrapReferences(segments: readonly AnswerSegment[]): AnswerSegm
     open = cleaned.open
     if (cleaned.text !== "") result.push({ kind: "text", text: cleaned.text })
   })
+  return result
+}
+
+function joinText(left: string, right: string): string {
+  return /^[\s.,;:!?)]/.test(right) ? left.trimEnd() + right : left + right
+}
+
+function lastPage(result: readonly AnswerSegment[]): AnswerSegment | undefined {
+  const last = result.at(-1)
+  return last?.kind === "text" && last.text.trim() === "" ? result.at(-2) : last
+}
+
+export function dropRepeatedPages(segments: readonly AnswerSegment[]): AnswerSegment[] {
+  const seen = new Set<string>()
+  const result: AnswerSegment[] = []
+  for (const segment of segments) {
+    const last = result.at(-1)
+    if (segment.kind === "text" && last?.kind === "text") {
+      result[result.length - 1] = { kind: "text", text: joinText(last.text, segment.text) }
+      continue
+    }
+    if (segment.kind !== "page") {
+      result.push(segment)
+      continue
+    }
+    const key = `${segment.manual}:${segment.page.toString()}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    const before = lastPage(result)
+    if (before?.kind !== "page" || before.manual !== segment.manual) {
+      result.push(segment)
+      continue
+    }
+    if (before !== last) result.pop()
+    result.push({ ...segment, follows: true })
+  }
   return result
 }
 

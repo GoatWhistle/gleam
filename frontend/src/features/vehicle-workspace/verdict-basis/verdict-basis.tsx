@@ -2,9 +2,9 @@ import type { ReactNode } from "react"
 import {
   type Diagnosis,
   OUTCOME_KIND,
-  RECHECK_CONFIDENCE,
   URGENCY_LABEL,
   UrgencySummary,
+  verdictReasons,
 } from "@/entities/vehicle"
 import { useFormatters, useTranslation } from "@/shared/i18n"
 import { Disclosure, MonoText } from "@/shared/ui"
@@ -20,6 +20,8 @@ export function VerdictBasis({ diagnosis, trailing }: VerdictBasisProps) {
   const { t } = useTranslation()
   const format = useFormatters()
   const { risk, risk_reasons: riskReasons, outcome } = diagnosis.verdict
+  const shown = new Set<string>(verdictReasons(riskReasons))
+  const extraReasons = riskReasons.filter((reason) => !shown.has(reason))
   return (
     <Disclosure summary={t("workspace:verdict.basis")} icon="info" trailing={trailing}>
       <div className={styles.details}>
@@ -40,7 +42,7 @@ export function VerdictBasis({ diagnosis, trailing }: VerdictBasisProps) {
           )}
           <div>
             <dt className={styles.term}>{t("workspace:basis.recorded")}</dt>
-            <dd>{format.dateTime(diagnosis.checked_at)}</dd>
+            <dd>{format.time(diagnosis.checked_at)}</dd>
           </div>
           <div>
             <dt className={styles.term}>{t("workspace:basis.model")}</dt>
@@ -53,14 +55,13 @@ export function VerdictBasis({ diagnosis, trailing }: VerdictBasisProps) {
         {risk === null || risk === undefined ? null : (
           <UrgencySummary
             level={risk}
-            reasons={riskReasons}
+            reasons={extraReasons}
             title={t("workspace:verdict.risk", { level: t(URGENCY_LABEL[risk]) })}
             reasonsLabel={t("workspace:verdict.riskBasis")}
+            meaning={false}
           />
         )}
-        <p className={styles.rule}>
-          {t("workspace:basis.rule", { threshold: format.number(RECHECK_CONFIDENCE, 2) })}
-        </p>
+        <p className={styles.rule}>{t("workspace:basis.rule")}</p>
       </div>
     </Disclosure>
   )

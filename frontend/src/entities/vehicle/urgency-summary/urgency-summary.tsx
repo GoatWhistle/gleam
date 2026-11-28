@@ -39,9 +39,16 @@ interface UrgencySummaryProps {
   readonly title: string
   readonly reasons?: readonly string[]
   readonly reasonsLabel?: string
+  readonly meaning?: boolean
 }
 
-export function UrgencySummary({ level, title, reasons = [], reasonsLabel }: UrgencySummaryProps) {
+export function UrgencySummary({
+  level,
+  title,
+  reasons = [],
+  reasonsLabel,
+  meaning = true,
+}: UrgencySummaryProps) {
   const { t } = useTranslation()
   return (
     <div className={styles.summary}>
@@ -49,7 +56,7 @@ export function UrgencySummary({ level, title, reasons = [], reasonsLabel }: Urg
         <StatusBadge tone={URGENCY_TONE[level]} icon={URGENCY_ICON[level]}>
           {title}
         </StatusBadge>
-        <span>{t(URGENCY_MEANING[level])}</span>
+        {meaning ? <span>{t(URGENCY_MEANING[level])}</span> : null}
       </p>
       {reasonsLabel === undefined ? null : <UrgencyBasis reasons={reasons} label={reasonsLabel} />}
     </div>

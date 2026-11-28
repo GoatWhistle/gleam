@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
   answerSegments,
+  dropRepeatedPages,
   listItems,
   unwrapReferences,
 } from "@/features/vehicle-workspace/answer-text/answer-segments"
@@ -108,5 +109,45 @@ describe("listItems", () => {
 
   it("keeps plain text whole", () => {
     expect(listItems("Tighten to 2. Then check.")).toEqual(["Tighten to 2. Then check."])
+  })
+})
+
+describe("dropRepeatedPages", () => {
+  const page = (number: number) => ({
+    kind: "page" as const,
+    text: `M1, p. ${number.toString()}`,
+    manual: "M1",
+    page: number,
+  })
+
+  it("keeps the first mention of a page and drops later ones", () => {
+    const segments = dropRepeatedPages([
+      { kind: "text", text: "Check the gap " },
+      page(7),
+      { kind: "text", text: " and the torque " },
+      page(7),
+      { kind: "text", text: "." },
+    ])
+    expect(segments).toEqual([
+      { kind: "text", text: "Check the gap " },
+      page(7),
+      { kind: "text", text: " and the torque." },
+    ])
+  })
+
+  it("marks a page that directly follows another page of the same manual", () => {
+    const segments = dropRepeatedPages([
+      { kind: "text", text: "See " },
+      page(102),
+      { kind: "text", text: " " },
+      page(104),
+      { kind: "text", text: "." },
+    ])
+    expect(segments).toEqual([
+      { kind: "text", text: "See " },
+      page(102),
+      { ...page(104), follows: true },
+      { kind: "text", text: "." },
+    ])
   })
 })

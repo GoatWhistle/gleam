@@ -53,7 +53,7 @@
   "basis": {
     "recorded": "Recorded",
     "model": "Model version",
-    "rule": "The verdict follows fixed rules applied to the diagnostic model output, with no language model. A ticket is possible from a confidence of {{threshold}}."
+    "rule": "The verdict follows fixed rules applied to the diagnostic model output, with no language model."
   },
   "pending": {
     "diagnosis": "Requesting the result of check {{session}}",

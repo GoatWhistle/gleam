@@ -1,6 +1,6 @@
 {
   "kind": {
-    "network": "No connection to the server. Check the network and try again.",
+    "network": "No connection to the server. Check the network.",
     "auth": "Sign in to continue.",
     "forbidden": "You have no access to this section.",
     "notFound": "Nothing was found at this address.",
@@ -11,7 +11,7 @@
   },
   "api": {
     "server_unavailable": "The server is unavailable right now. Try again in a minute.",
-    "network_unavailable": "No connection to the server. Check the network and try again.",
+    "network_unavailable": "No connection to the server. Check the network.",
     "not_found": "The vehicle, check or draft was not found.",
     "validation_error": "The request is malformed. Reload the page and try again.",
     "invalid_question": "The question is empty or too long. Keep it under 2000 characters.",

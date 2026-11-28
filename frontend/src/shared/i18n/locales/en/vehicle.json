@@ -9,7 +9,7 @@
     "note": "Question for the agent",
     "placeholder": "Question about the vehicle",
     "send": "Send question",
-    "failed": "The question was not sent. Your text is kept so you can send it again."
+    "failed": "Your text is kept so you can send it again."
   },
   "term": {
     "body": {
@@ -84,7 +84,7 @@
     "warning": {
       "noisy_recording": "Noisy recording, the result is less accurate.",
       "low_confidence": "The device is unsure, check the unit yourself.",
-      "recheck_required": "The device is unsure: repeat the check, a ticket is not available."
+      "recheck_required": "A ticket is blocked until the check is repeated."
     },
     "action": {
       "normal": "Safe to drive",

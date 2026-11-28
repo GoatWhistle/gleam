@@ -5,6 +5,7 @@ import {
   OUTCOME_ADVICE,
   OUTCOME_KIND,
   RECHECK_CONFIDENCE,
+  type VerdictWarning,
   verdictAction,
   WARNING_ICON,
   WARNING_TEXT,
@@ -28,16 +29,26 @@ interface VerdictMessageProps {
   readonly actions?: ReactNode
 }
 
+function shownWarnings(diagnosis: Diagnosis): readonly VerdictWarning[] {
+  const { warnings } = diagnosis.verdict
+  const covered = diagnosis.confidence !== null || warnings.includes("recheck_required")
+  return warnings.filter((warning) => warning !== "low_confidence" || !covered)
+}
+
 function showsAdvice(diagnosis: Diagnosis): boolean {
-  const { outcome, risk, warnings } = diagnosis.verdict
+  const { outcome, risk } = diagnosis.verdict
+  if (shownWarnings(diagnosis).length > 0) return false
+  if (outcome === "normal") return diagnosis.heard.trim() === ""
+  if (outcome === "anomaly_low_confidence") return diagnosis.confidence === null
   if (outcome !== "anomaly") return true
-  return (risk === null || risk === undefined) && !warnings.includes("recheck_required")
+  return risk === null || risk === undefined
 }
 
 export function VerdictMessage({ diagnosis, time, fresh, actions }: VerdictMessageProps) {
   const { t } = useTranslation()
   const format = useFormatters()
-  const { outcome, warnings } = diagnosis.verdict
+  const { outcome } = diagnosis.verdict
+  const warnings = shownWarnings(diagnosis)
   const kind = OUTCOME_KIND[outcome]
   const action = verdictAction(diagnosis)
   const unit = diagnosis.anomaly_title ?? diagnosis.anomaly_type

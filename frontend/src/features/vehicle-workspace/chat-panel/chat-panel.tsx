@@ -19,6 +19,7 @@ import { verdictAnchor } from "../verdict-message/verdict-message"
 import { DICTATION_CODE, DICTATION_LANGUAGES } from "../voice-input/dictation-languages"
 import { SpeechLanguageContext } from "../voice-input/speech-language"
 import styles from "./chat-panel.module.css"
+import { useInView } from "./use-in-view"
 import { useStickToBottom } from "./use-stick-to-bottom"
 
 interface ChatPanelProps {
@@ -57,6 +58,9 @@ export function ChatPanel({ vehicle }: ChatPanelProps) {
     verdict?.diagnosis !== undefined &&
     allowsTicket(verdict.diagnosis) &&
     !vehicle.tickets.some((ticket) => ticket.session_id === session)
+  const cardTicket = useInView(
+    canTicket ? `[data-anchor="${verdictAnchor(session)}"] a[href*="/order"]` : null,
+  )
   const openTicket = () => {
     if (session === undefined) return
     const path = `/vehicles/${encodeURIComponent(vehicle.vehicle_id)}/order${checkSearch(session)}`
@@ -104,7 +108,7 @@ export function ChatPanel({ vehicle }: ChatPanelProps) {
               quick={verdict !== undefined}
               language={language}
               lead={
-                canTicket ? (
+                canTicket && !cardTicket ? (
                   <li>
                     <Chip icon="order" onClick={openTicket}>
                       {t("workspace:verdict.ticket")}
