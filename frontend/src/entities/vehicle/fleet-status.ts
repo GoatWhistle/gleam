@@ -16,12 +16,6 @@ export const FLEET_STATUS_LABEL: Readonly<Record<FleetStatus, MessageKey>> = {
   normal: "vehicle:fleet.status.normal",
 }
 
-export const FLEET_STATUS_MEANING: Readonly<Record<FleetStatus, MessageKey>> = {
-  quarantine: "vehicle:fleet.meaning.quarantine",
-  attention: "vehicle:fleet.meaning.attention",
-  normal: "vehicle:fleet.meaning.normal",
-}
-
 export const FLEET_STATUS_TONE: Readonly<Record<FleetStatus, StatusTone>> = {
   quarantine: "danger",
   attention: "warning",

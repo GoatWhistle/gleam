@@ -58,13 +58,7 @@
       "good": "Clean recording",
       "warning": "Noisy recording",
       "bad": "Unusable recording"
-    },
-    "noisy": "Noise",
-    "code": "Fault code",
-    "score": "Score",
-    "confidence": "Confidence",
-    "scoreHint": "How far the engine sound is from normal, from 0 to 1. An anomaly starts at {{threshold}}.",
-    "confidenceHint": "How sure the diagnostic model is of its result, from 0 to 1. A ticket is possible from {{threshold}}."
+    }
   },
   "verdict": {
     "outcome": {
@@ -130,11 +124,6 @@
       "quarantine": "Quarantine",
       "attention": "Needs attention",
       "normal": "Normal"
-    },
-    "meaning": {
-      "quarantine": "Defect inspection before the next trip",
-      "attention": "Record again or inspect on site",
-      "normal": "Latest check found no anomaly"
     }
   },
   "engine": {

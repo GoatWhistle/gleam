@@ -58,13 +58,7 @@
       "good": "Yozuv toza",
       "warning": "Yozuv shovqinli",
       "bad": "Yozuv yaroqsiz"
-    },
-    "noisy": "Shovqin",
-    "code": "Nosozlik kodi",
-    "score": "Baho",
-    "confidence": "Ishonch",
-    "scoreHint": "Dvigatel tovushi meʼyordan qanchalik farq qiladi, 0 dan 1 gacha. Ogʻish chegarasi: {{threshold}}.",
-    "confidenceHint": "Tashxis modeli xulosasiga qanchalik ishonadi, 0 dan 1 gacha. Ariza uchun chegara: {{threshold}}."
+    }
   },
   "verdict": {
     "outcome": {
@@ -130,11 +124,6 @@
       "quarantine": "Karantin",
       "attention": "Eʼtibor kerak",
       "normal": "Meʼyor"
-    },
-    "meaning": {
-      "quarantine": "Reysdan oldin nuqson tekshiruvi",
-      "attention": "Qayta yozing yoki joyida tekshiring",
-      "normal": "Oxirgi tekshiruvda ogʻish yoʻq"
     }
   },
   "engine": {

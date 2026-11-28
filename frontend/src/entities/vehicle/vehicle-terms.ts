@@ -43,3 +43,7 @@ export function fuelKind(fuel: string): FuelKind | null {
 export function vehicleName(vehicle: { readonly make: string; readonly model: string | null }) {
   return vehicle.model ?? vehicle.make
 }
+
+export function vehicleHref(vehicleId: string): string {
+  return `/vehicles/${encodeURIComponent(vehicleId)}`
+}

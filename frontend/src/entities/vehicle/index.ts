@@ -1,5 +1,3 @@
-export { CheckFigures } from "./check-figures/check-figures"
-export { FiguresLegend } from "./check-figures/figures-legend"
 export {
   CHECK_STATE_ICON,
   CHECK_STATE_LABEL,
@@ -13,7 +11,6 @@ export { FaultCode } from "./fault-code/fault-code"
 export {
   FLEET_STATUS_ICON,
   FLEET_STATUS_LABEL,
-  FLEET_STATUS_MEANING,
   FLEET_STATUS_TONE,
   FLEET_STATUSES,
   type FleetStatus,
@@ -95,7 +92,6 @@ export {
   useVehicleOrigin,
   type VehicleOrigin,
 } from "./vehicle-origin"
-export { VehicleRow, vehicleHref } from "./vehicle-row/vehicle-row"
 export {
   BODY_ICON,
   BODY_LABEL,
@@ -104,6 +100,7 @@ export {
   fuelKind,
   type VehicleBody,
   vehicleBody,
+  vehicleHref,
   vehicleName,
 } from "./vehicle-terms"
 export { VehicleTile } from "./vehicle-tile/vehicle-tile"

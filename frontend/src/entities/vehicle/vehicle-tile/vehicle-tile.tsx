@@ -5,8 +5,7 @@ import { DataText, Icon } from "@/shared/ui"
 import { FLEET_STATUS_LABEL } from "../fleet-status"
 import type { Vehicle } from "../vehicle.types"
 import { VehicleIcon } from "../vehicle-icon/vehicle-icon"
-import { vehicleHref } from "../vehicle-row/vehicle-row"
-import { type VehicleBody, vehicleBody, vehicleName } from "../vehicle-terms"
+import { type VehicleBody, vehicleBody, vehicleHref, vehicleName } from "../vehicle-terms"
 import styles from "./vehicle-tile.module.css"
 
 const RENDER: Readonly<Record<VehicleBody, string>> = {
@@ -55,13 +54,9 @@ export function VehicleTile({ vehicle, index, found = false }: VehicleTileProps)
       <span className={styles.body}>
         <span className={styles.top}>
           <span className={styles.garage}>
-            <span className="visually-hidden">{t("vehicle:field.garage")}</span>
             <DataText tagged={false}>{vehicle.garage_no}</DataText>
           </span>
-          <span className={styles.plate}>
-            <span className="visually-hidden">{t("vehicle:field.plate")}</span>
-            {vehicle.vehicle_id}
-          </span>
+          <span className={styles.plate}>{vehicle.vehicle_id}</span>
         </span>
         <span className={styles.name}>
           <DataText tagged={false}>{vehicleName(vehicle)}</DataText>
