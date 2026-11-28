@@ -3,8 +3,7 @@
   "description": "Each vehicle's status from its latest check, the most urgent first.",
   "summary": {
     "legend": "Show fleet vehicles",
-    "all": "All",
-    "awaiting": "No ticket: {{count}}"
+    "all": "All"
   },
   "list": "Fleet vehicles by urgency",
   "reason": {
@@ -41,7 +40,7 @@
     "ticket": "Ticket",
     "noTicket": "No ticket",
     "noScore": "No score",
-    "showNormal": "Expand the list"
+    "showNormal": "Show normal vehicles"
   },
   "history": {
     "label": "Vehicle history",

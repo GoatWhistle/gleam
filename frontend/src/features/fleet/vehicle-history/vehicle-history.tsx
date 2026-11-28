@@ -1,5 +1,5 @@
 import {
-  FleetStatusBadge,
+  FleetStatusIcon,
   useVehicle,
   type Vehicle,
   VehicleIcon,
@@ -31,7 +31,7 @@ function Identity({ vehicle }: VehicleHistoryProps) {
           <DataText tagged={false}>{vehicle.engine_model}</DataText>
         </p>
       </div>
-      <FleetStatusBadge status={vehicle.fleet_status} />
+      <FleetStatusIcon status={vehicle.fleet_status} />
     </header>
   )
 }

@@ -2,7 +2,6 @@ import type { Vehicle } from "@/entities/vehicle"
 import { useMediaQuery } from "@/shared/hooks"
 import { useTranslation } from "@/shared/i18n"
 import { Button, EmptyState } from "@/shared/ui"
-import { awaitingTicket } from "../fleet-insights"
 import { fleetCounts, matchesFleetFilter } from "../fleet-order"
 import { FleetSummary } from "../fleet-summary/fleet-summary"
 import { FleetTable } from "../fleet-table/fleet-table"
@@ -44,7 +43,6 @@ export function FleetQueue({ vehicles }: FleetQueueProps) {
           <FleetTable
             vehicles={visible}
             filter={filter}
-            awaiting={awaitingTicket(vehicles)}
             selectedId={selected?.vehicle_id}
             replace={docked}
           />

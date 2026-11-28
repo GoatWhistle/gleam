@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { CheckSummary, FleetStatus, Vehicle } from "@/entities/vehicle"
-import {
-  awaitingTicket,
-  engineLoads,
-  faultLoads,
-  risingVehicles,
-} from "@/features/fleet/fleet-insights"
+import { engineLoads, faultLoads, risingVehicles } from "@/features/fleet/fleet-insights"
 
 function check(status: CheckSummary["status"], code: string | null = null): CheckSummary {
   return {
@@ -80,10 +75,6 @@ describe("fleet insights", () => {
       { code: "F03", title: "Title F03", count: 1 },
     ])
     expect(faultLoads(fleet, 1)).toHaveLength(1)
-  })
-
-  it("counts quarantined vehicles still waiting for a ticket", () => {
-    expect(awaitingTicket(fleet)).toBe(2)
   })
 
   it("lists vehicles outside quarantine whose deviation keeps growing", () => {

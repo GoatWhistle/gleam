@@ -4,11 +4,11 @@ import {
   type CheckState,
   checkState,
   FaultCode,
+  FleetStatusIcon,
   scoresTrend,
   TREND_ICON,
   TREND_LABEL,
   type Vehicle,
-  VehicleIcon,
   vehicleName,
 } from "@/entities/vehicle"
 import { type MessageKey, useFormatters, useTranslation } from "@/shared/i18n"
@@ -98,7 +98,7 @@ export function FleetRow({ vehicle, selected, replace }: FleetRowProps) {
       aria-current={selected ? "true" : undefined}
     >
       <span className={styles.icon}>
-        <VehicleIcon vehicleType={vehicle.vehicle_type} />
+        <FleetStatusIcon status={vehicle.fleet_status} />
       </span>
       <span className={styles.identity}>
         <strong className={styles.garage}>{vehicle.garage_no}</strong>

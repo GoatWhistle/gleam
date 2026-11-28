@@ -70,11 +70,6 @@ export function faultLoads(vehicles: readonly Vehicle[], limit = FAULT_LIMIT): F
     .slice(0, limit)
 }
 
-export function awaitingTicket(vehicles: readonly Vehicle[]): number {
-  return vehicles.filter((vehicle) => vehicle.fleet_status === "quarantine" && !vehicle.ticket)
-    .length
-}
-
 export interface RisingVehicle {
   readonly vehicle: Vehicle
   readonly from: number

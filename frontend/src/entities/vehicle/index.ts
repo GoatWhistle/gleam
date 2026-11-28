@@ -19,6 +19,7 @@ export {
   type FleetStatus,
 } from "./fleet-status"
 export { FleetStatusBadge } from "./fleet-status-badge/fleet-status-badge"
+export { FleetStatusIcon } from "./fleet-status-icon/fleet-status-icon"
 export {
   scoresTrend,
   scoreTrend,
