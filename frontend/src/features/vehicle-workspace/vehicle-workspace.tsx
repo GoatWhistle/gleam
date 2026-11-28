@@ -42,28 +42,35 @@ function Missing({ origin }: { readonly origin: VehicleOrigin }) {
 
 const WIDE = "(min-width: 64rem)"
 
-interface CompactProps {
+interface LayoutProps {
   readonly vehicle: VehicleDetail
   readonly origin: VehicleOrigin
+  readonly wide: boolean
   readonly layer?: ReactNode
 }
 
-function CompactLayout({ vehicle, origin, layer }: CompactProps) {
+function VehicleLayout({ vehicle, origin, wide, layer }: LayoutProps) {
   const { t } = useTranslation()
   const about = useSearchLayer("about")
   return (
-    <div className={styles.compact}>
-      <VehicleBar
-        vehicle={vehicle}
-        backTo={originHref(origin, vehicle.vehicle_id)}
-        backLabel={t(ORIGIN_LABEL[origin])}
-        onAbout={() => about.open()}
-      />
+    <div className={wide ? styles.layout : styles.compact}>
+      {wide ? (
+        <aside className={styles.aside}>
+          <VehicleIdentity vehicle={vehicle} />
+        </aside>
+      ) : (
+        <VehicleBar
+          vehicle={vehicle}
+          backTo={originHref(origin, vehicle.vehicle_id)}
+          backLabel={t(ORIGIN_LABEL[origin])}
+          onAbout={() => about.open()}
+        />
+      )}
       <div className={styles.main}>
         <ChatPanel vehicle={vehicle} />
       </div>
       <Dialog
-        open={about.value !== null}
+        open={!wide && about.value !== null}
         layout="sheet"
         onClose={about.close}
         title={<DataText tagged={false}>{vehicleName(vehicle)}</DataText>}
@@ -71,20 +78,6 @@ function CompactLayout({ vehicle, origin, layer }: CompactProps) {
       >
         <VehicleIdentity vehicle={vehicle} inSheet />
       </Dialog>
-      {layer}
-    </div>
-  )
-}
-
-function WideLayout({ vehicle, layer }: Omit<CompactProps, "origin">) {
-  return (
-    <div className={styles.layout}>
-      <aside className={styles.aside}>
-        <VehicleIdentity vehicle={vehicle} />
-      </aside>
-      <div className={styles.main}>
-        <ChatPanel vehicle={vehicle} />
-      </div>
       {layer}
     </div>
   )
@@ -150,8 +143,9 @@ export function VehicleWorkspace({ id, origin, layer }: VehicleWorkspaceProps) {
       {vehicle === undefined ? (
         <WorkspaceStates query={query} origin={origin} skeleton={indicator === "skeleton"} />
       ) : null}
-      {compact ? <CompactLayout vehicle={vehicle} origin={origin} layer={layer} /> : null}
-      {vehicle !== undefined && wide ? <WideLayout vehicle={vehicle} layer={layer} /> : null}
+      {vehicle === undefined ? null : (
+        <VehicleLayout vehicle={vehicle} origin={origin} wide={wide} layer={layer} />
+      )}
     </div>
   )
 }
