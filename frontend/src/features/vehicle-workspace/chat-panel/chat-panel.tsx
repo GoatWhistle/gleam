@@ -14,10 +14,9 @@ import { useStickToBottom } from "./use-stick-to-bottom"
 
 interface ChatPanelProps {
   readonly vehicle: VehicleDetail
-  readonly history: boolean
 }
 
-export function ChatPanel({ vehicle, history }: ChatPanelProps) {
+export function ChatPanel({ vehicle }: ChatPanelProps) {
   const { t } = useTranslation()
   const { selected } = useSelectedCheck(vehicle.checks)
   const actions = useChatActions(vehicle.vehicle_id)
@@ -36,13 +35,7 @@ export function ChatPanel({ vehicle, history }: ChatPanelProps) {
     if (verdict === undefined) actions.requestDiagnosis(session)
     else show(verdictAnchor(session))
   }
-  const [chart, setChart] = useState<
-    { readonly vehicle: string; readonly after: number } | undefined
-  >(() =>
-    history && vehicle.checks.length > 0
-      ? { vehicle: vehicle.vehicle_id, after: vehicle.messages.length }
-      : undefined,
-  )
+  const [chart, setChart] = useState<{ readonly vehicle: string; readonly after: number }>()
   const insert: ConversationInsert | undefined =
     chart?.vehicle === vehicle.vehicle_id
       ? { after: chart.after, node: <DeviationMessage checks={vehicle.checks} /> }

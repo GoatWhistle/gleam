@@ -58,6 +58,7 @@ test("the fleet mode shows quarantine first and opens the priority vehicle with 
   expect(href).toMatch(/^\/vehicles\/[^/]+$/)
   await first.click()
   await expect(page).toHaveURL(new RegExp(`${href}$`))
+  await page.getByRole("button", { name: workspace.deviation.show }).click()
   await expect(page.getByText(workspace.deviation.title, { exact: true }).first()).toBeVisible()
   await expect(page.locator("#main header").first()).toContainText(vehicle.fleet.status.quarantine)
   await page.goBack()

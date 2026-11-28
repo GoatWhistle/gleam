@@ -74,7 +74,7 @@ export function VehicleWorkspace({ id, origin, layer }: VehicleWorkspaceProps) {
             <VehicleIdentity vehicle={vehicle} />
           </aside>
           <div className={styles.main}>
-            <ChatPanel vehicle={vehicle} history={origin === "fleet"} />
+            <ChatPanel vehicle={vehicle} />
           </div>
           {layer}
         </div>
