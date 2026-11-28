@@ -1,10 +1,14 @@
 # Запуск и проверки
 
-Compose поднимает PostgreSQL с pgvector, миграции, Ollama, заглушки заказчика Mock ML и Mock ТОиР,
-бэкенд и фронтенд. Данные парка и руководств уже лежат в репозитории.
+> Как поднять стенд из чистого клона, какие переменные он читает и как прогнать проверки. Compose
+> поднимает PostgreSQL с pgvector, миграции, Ollama, заглушки заказчика Mock ML и Mock ТОиР, сервис
+> речи, бэкенд и фронтенд. Данные парка и руководств уже лежат в репозитории, платные ключи для
+> основного сценария не нужны.
 
 **Читайте, если** вы запускаете стенд · **Связано:** [архитектура](architecture.md) · [API](api.md) ·
 [зависимости](dependencies.md)
+
+---
 
 ## Как запустить через Docker?
 
@@ -35,8 +39,13 @@ docker compose exec ollama ollama pull qwen2.5:7b-instruct
 индекс целиком.
 
 Интерфейс: http://localhost:8080, API: http://localhost:8000, Swagger: http://localhost:8000/docs.
-Образы бэкенда, фронтенда и заглушек собирает `docker-bake.hcl`. Образы PostgreSQL, dbmate и Ollama
-Compose скачивает сам. Первичная сборка требует сети.
+Образы бэкенда, фронтенда, заглушек и сервиса речи собирает `docker-bake.hcl`. Образы PostgreSQL,
+dbmate и Ollama Compose скачивает сам. Первичная сборка требует сети.
+
+Сервис речи (`speech`, порт 8003) распознаёт продиктованный вопрос моделью GigaAM и озвучивает ответ
+голосами Piper. При первом запуске он скачивает модель и голоса в том `speech-models`, поэтому
+тоже нужна сеть. Пока загрузка не закончилась, его `/health` отвечает 503, а бэкенд и остальной стенд
+уже работают.
 
 Без ключа DeepSeek агент работает на локальной модели Ollama (`LANGUAGE_MODEL=ollama`). На CPU
 объяснение вердикта заняло 194 с, ответы на вопросы 155 и 221 с; вердикт приходит сразу. Режим `LANGUAGE_MODEL=none` отвечает без языковой модели: вердикт по правилам
@@ -52,7 +61,7 @@ npm ci
 npm run dev
 ```
 
-Vite печатает адрес основного сайта, обычно [localhost:5173](http://localhost:5173/). Без API доступны навигация, настройки, обработка собственного снимка и повтор загрузки гаража. Отдельный каталог с демонстрационными данными запускается из корня командой `npm run design:dev` на [localhost:4173](http://localhost:4173/).
+Vite печатает адрес основного сайта, обычно [localhost:5173](http://localhost:5173/). Без API доступны навигация, переключение темы и языка и экраны ошибки с повтором загрузки.
 
 Бэкенд без Docker, из корня:
 
@@ -73,7 +82,7 @@ uv run uvicorn app.main:create_app --factory --reload
 | `MOCK_TOIR_URL` | `http://mock-toir:8002` | Система ТОиР |
 | `OLLAMA_URL` | `http://ollama:11434` | Ollama для эмбеддингов и запасной модели |
 | `EMBEDDING_MODEL` | `bge-m3` | Модель эмбеддингов. После смены нужен `build-index` |
-| `LANGUAGE_MODEL` | `ollama` в `.env.example` | `deepseek`, `ollama` или `none` |
+| `LANGUAGE_MODEL` | `ollama` в `.env.example`, `none` без переменной | `deepseek`, `ollama`, `claude` или `none`. Для `claude` образ собирается с `LLM=true` и нужен `ANTHROPIC_API_KEY` |
 | `DEEPSEEK_API_KEY` | пусто | Ключ DeepSeek, только в `.env` |
 | `DEEPSEEK_MODEL` | `deepseek-flash` | Модель DeepSeek. Имя `deepseek-chat` на странице цен DeepSeek больше не указано (проверено 2026-11-26) |
 | `DEEPSEEK_TIMEOUT_S` | `90` | Сколько секунд ждать ответа DeepSeek. После тайм-аута агент один раз повторяет запрос с пятью фрагментами руководства, после второго — отвечает без модели и пишет, что модель не ответила вовремя |
@@ -83,15 +92,16 @@ uv run uvicorn app.main:create_app --factory --reload
 | `RERANK_MODEL` | `bge-reranker-v2-m3` | Модель реранкера |
 | `RERANK_CANDIDATES` | `30` | Сколько фрагментов гибридного поиска переупорядочивает реранкер; агент получает первые 8 |
 | `RERANK_TIMEOUT_S`, `RERANK_CA_FILE` | `10`, пусто | Тайм-аут и дополнительный корневой сертификат, как у `DEEPSEEK_CA_FILE`. При сбое или тайм-ауте реранкера поиск отдаёт порядок гибрида |
-| `SPEECH_URL`, `SPEECH_API_KEY` | пусто | OpenAI-совместимый API с методом `/audio/transcriptions`, например `https://foundation-models.api.cloud.ru/v1`. Пока не заданы оба, микрофона в поле вопроса нет |
-| `SPEECH_MODEL` | `openai/whisper-large-v3` | Модель распознавания речи |
-| `SPEECH_TIMEOUT_S` | `20` | Сколько секунд ждать распознавания. После тайм-аута поле просит повторить или ввести вопрос текстом |
+| `SPEECH_URL` | `http://speech:8003/v1` в Compose, пусто при запуске без Compose | Адрес сервиса речи. Пустое значение убирает микрофон из поля вопроса и озвучку ответа сервером |
+| `SPEECH_MODEL` | `multilingual_v2_rnnt` | Модель GigaAM. Compose передаёт одно значение и бэкенду, и сервису речи: сервис отклоняет запрос с другим именем модели |
+| `SPEECH_TIMEOUT_S` | `30` | Сколько секунд ждать распознавания или озвучки. После тайм-аута или ошибки сервиса поле просит повторить или ввести вопрос текстом |
+| `SPEECH_VOICES` | `ru=ru_RU-denis-medium,kk=kk_KZ-issai-high,en=en_US-ljspeech-medium` | Читает сервис речи: какой голос Piper озвучивает ответ на каком языке. Для языка без голоса сервер не озвучивает ответ |
 | `VISION_URL`, `VISION_API_KEY`, `VISION_MODEL`, `VISION_CA_FILE` | пусто, пусто, `qwen3.8-27b`, пусто | Модель для описаний рисунков. Нужна только команде `describe-figures`, стенду не нужна |
 | `OLLAMA_NUM_CTX` | `12288` | Окно контекста запасной модели в токенах. При 4096 Ollama молча обрезает начало промпта с правилами |
 | `PAGE_IMAGE_CACHE` | `64` | Сколько картинок страниц руководств держать в памяти бэкенда. Без PDF руководств в `data/manuals` картинка страницы отвечает `manual_pdf_unavailable` |
 | `LOG_LEVEL` | `INFO` | Уровень журнала бэкенда: `DEBUG`, `INFO`, `WARNING`, `ERROR`. На `INFO` видны события `explanation_generated` и `explanation_reused` |
 | `FLEET_PATH`, `FAULT_TYPES_PATH`, `MANUALS_DIR` | Папки, подключённые в Compose | Реестр парка, справочник неисправностей, тексты руководств |
-| `BACKEND_PORT`, `FRONTEND_PORT`, `POSTGRES_PORT`, `OLLAMA_PORT`, `MOCK_ML_PORT`, `MOCK_TOIR_PORT` | 8000, 8080, 5432, 11434, 8001, 8002 | Порты на хосте |
+| `BACKEND_PORT`, `FRONTEND_PORT`, `POSTGRES_PORT`, `OLLAMA_PORT`, `MOCK_ML_PORT`, `MOCK_TOIR_PORT`, `SPEECH_PORT` | 8000, 8080, 5432, 11434, 8001, 8002, 8003 | Порты на хосте |
 
 Неизвестное значение останавливает запуск с ошибкой, где названа переменная и допустимые значения.
 `LANGUAGE_MODEL=deepseek` без `DEEPSEEK_API_KEY` останавливает запуск с ошибкой о пропущенном ключе.
@@ -103,6 +113,14 @@ uv run uvicorn app.main:create_app --factory --reload
 ```bash
 (cd frontend && npm run verify)
 (cd presentation && npm ci && npm run build)
+```
+
+Телефонные сценарии проверяет Playwright на ширине 320 и 375 px. Без `E2E_BASE_URL` он сам поднимает
+сервер разработки, с ним идёт на указанный стенд. Тест пропускает к API только запросы GET, поэтому
+стенд не меняет. Нужен Chromium для Playwright (`npx playwright install chromium`):
+
+```bash
+(cd frontend && E2E_BASE_URL=http://localhost:8080 npm run e2e -- e2e/mobile.spec.ts)
 ```
 
 ## Как проверить бэкенд?
@@ -126,6 +144,20 @@ uv run pytest tests/integration
 Тесты адаптера Claude подменяют вызов SDK и не ходят в сеть. Реальный вызов требует
 `ANTHROPIC_API_KEY` и расходует оплату.
 
+## Как проверить сервис речи?
+
+Из корня репозитория. Первый `uv sync` скачивает PyTorch для CPU и остальные зависимости сервиса.
+
+```bash
+cd speech
+uv sync --locked
+uv run ruff check .
+uv run mypy
+uv run pytest
+```
+
+Тесты подменяют GigaAM и Piper заглушками и не скачивают модели.
+
 ## Как начать демонстрацию с чистого листа?
 
 Переписка, черновики и номера заявок хранятся в PostgreSQL и переживают перезапуск. Перед показом их
@@ -147,6 +179,7 @@ docker compose restart mock-toir
 | Ответ `index_not_ready` | Индекс не собран или собран другой моделью: `docker compose exec backend python -m app.cli build-index` |
 | Ответ `embeddings_failure` | Ollama не запущена или модель не скачана: `docker compose exec ollama ollama pull bge-m3` |
 | Пустой гараж | Не выполнен `seed-fleet` |
+| Диктовка отвечает `speech_unavailable` | Сервис речи ещё скачивает модель или не может её скачать: `docker compose logs speech`, затем `docker compose ps speech` |
 | Ошибка состояния API | `docker compose ps backend` и `docker compose logs backend`; затем `API_UPSTREAM` |
 | `ConfigError` при старте бэкенда | Значение переменной из сообщения; допустимые перечислены там же |
 | `LANGUAGE_MODEL=claude needs package` | Образ собран без SDK: пересоберите с `LLM=true` |
