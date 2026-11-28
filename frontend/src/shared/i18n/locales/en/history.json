@@ -1,8 +1,8 @@
 {
   "trend": {
-    "rising": "Score rising",
-    "stable": "Score stable",
-    "falling": "Score falling",
-    "unknown": "Too few checks for a trend"
+    "rising": "Getting worse",
+    "stable": "No change",
+    "falling": "Getting better",
+    "unknown": "Too few checks to compare"
   }
 }

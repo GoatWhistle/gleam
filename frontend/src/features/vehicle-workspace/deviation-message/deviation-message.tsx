@@ -2,8 +2,8 @@ import {
   type CheckSummary,
   scoreTrend,
   TREND_ICON,
+  TREND_LABEL,
   TREND_TONE,
-  type Trend,
   trendChecks,
 } from "@/entities/vehicle"
 import { type MessageKey, useFormatters, useTranslation } from "@/shared/i18n"
@@ -11,13 +11,6 @@ import { BarChart, type BarTone, Card, StatusBadge } from "@/shared/ui"
 import { MessageShell } from "../message-shell/message-shell"
 import { spokenText } from "../message-shell/spoken-text"
 import styles from "./deviation-message.module.css"
-
-const TREND_TEXT: Readonly<Record<Trend, MessageKey>> = {
-  rising: "workspace:deviation.rising",
-  stable: "workspace:deviation.stable",
-  falling: "workspace:deviation.falling",
-  unknown: "workspace:deviation.unknown",
-}
 
 const TONE_TEXT: Readonly<Record<BarTone, MessageKey>> = {
   good: "workspace:deviation.good",
@@ -64,7 +57,7 @@ export function DeviationMessage({ checks }: DeviationMessageProps) {
     <MessageShell
       author="gleam"
       anchor={CHART_ANCHOR}
-      speech={spokenText([t("workspace:deviation.title"), t(TREND_TEXT[trend]), change])}
+      speech={spokenText([t("workspace:deviation.title"), t(TREND_LABEL[trend]), change])}
     >
       <Card
         as="article"
@@ -75,7 +68,7 @@ export function DeviationMessage({ checks }: DeviationMessageProps) {
         <p>{t("workspace:deviation.lead")}</p>
         <div className={styles.summary}>
           <StatusBadge tone={TREND_TONE[trend]} icon={TREND_ICON[trend]}>
-            {t(TREND_TEXT[trend])}
+            {t(TREND_LABEL[trend])}
           </StatusBadge>
           <Change checks={checks} />
         </div>
