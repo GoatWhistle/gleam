@@ -6,6 +6,7 @@ dependencies = [
     "fastapi>=0.143.1",
     "gigaam",
     "numpy>=2.0",
+    "piper-tts>=1.8",
     "python-multipart>=0.0.20",
     "torch>=2.8",
     "torchaudio>=2.8",
