@@ -85,8 +85,11 @@ export type {
 export { VehicleIcon } from "./vehicle-icon/vehicle-icon"
 export { VehicleList } from "./vehicle-list/vehicle-list"
 export {
+  FLEET_VEHICLE_PARAM,
+  fleetSelectionSearch,
   ORIGIN_LABEL,
   ORIGIN_PATH,
+  originHref,
   readVehicleOrigin,
   rememberVehicleOrigin,
   useVehicleOrigin,

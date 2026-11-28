@@ -63,10 +63,12 @@ test("the fleet mode shows quarantine first and opens the priority vehicle with 
   await expect(history.getByRole("img", { name: vehicle.fleet.status.quarantine })).toBeVisible()
   await history.getByRole("link", { name: fleet.history.open }).click()
   await expect(page).toHaveURL(/\/vehicles\/[^/?]+$/)
+  const vehicleId = new URL(page.url()).pathname.split("/").at(-1) ?? ""
   await expect(page.getByText(workspace.deviation.title, { exact: true }).first()).toBeVisible()
   await expect(page.locator("#main header").first()).toContainText(vehicle.fleet.status.quarantine)
-  await page.goBack()
-  await expect(page).toHaveURL(/\/fleet\?vehicle=/)
+  await page.locator("#main").getByRole("link", { name: common.shell.fleet }).click()
+  await expect(page).toHaveURL(new RegExp(`/fleet\\?vehicle=${vehicleId}$`))
+  await expect(page.getByRole("dialog", { name: garage })).toBeVisible()
   await expect(page.getByRole("radio", { checked: true })).toHaveAccessibleName(
     new RegExp(`^${vehicle.fleet.status.quarantine}`),
   )

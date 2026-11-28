@@ -1,11 +1,10 @@
 import type { CSSProperties } from "react"
 import { Link } from "react-router"
-import { type Vehicle, vehicleName } from "@/entities/vehicle"
+import { fleetSelectionSearch, type Vehicle, vehicleName } from "@/entities/vehicle"
 import { useFormatters, useTranslation } from "@/shared/i18n"
 import { Card, DataText, Icon } from "@/shared/ui"
 import { risingVehicles } from "../fleet-insights"
 import { ShareRow } from "../share-row/share-row"
-import { selectionSearch } from "../use-fleet-selection"
 import styles from "./rising-card.module.css"
 
 interface RisingCardProps {
@@ -38,7 +37,7 @@ export function RisingCard({ vehicles, motionIndex }: RisingCardProps) {
               share={1}
               label={
                 <Link
-                  to={{ search: selectionSearch(vehicle.vehicle_id) }}
+                  to={{ search: fleetSelectionSearch(vehicle.vehicle_id) }}
                   className={styles.vehicle}
                 >
                   <strong className={styles.garage}>{vehicle.garage_no}</strong>

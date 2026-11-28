@@ -5,6 +5,7 @@ import {
   checkState,
   FaultCode,
   FleetStatusIcon,
+  fleetSelectionSearch,
   scoresTrend,
   TREND_ICON,
   TREND_LABEL,
@@ -13,7 +14,6 @@ import {
 } from "@/entities/vehicle"
 import { type MessageKey, useFormatters, useTranslation } from "@/shared/i18n"
 import { DataText, Icon, NoValue } from "@/shared/ui"
-import { selectionSearch } from "../use-fleet-selection"
 import styles from "./fleet-row.module.css"
 
 const PROBLEM_TEXT: Readonly<Record<Exclude<CheckState, "anomaly">, MessageKey>> = {
@@ -91,7 +91,7 @@ export function FleetRow({ vehicle, selected, replace }: FleetRowProps) {
   const check = vehicle.latest_check
   return (
     <Link
-      to={{ search: selectionSearch(vehicle.vehicle_id) }}
+      to={{ search: fleetSelectionSearch(vehicle.vehicle_id) }}
       replace={replace}
       preventScrollReset
       className={styles.row}
