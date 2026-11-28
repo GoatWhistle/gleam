@@ -16,7 +16,9 @@ export function VehicleBar({ vehicle, backTo, backLabel, onAbout }: VehicleBarPr
   return (
     <header className={styles.bar}>
       <IconLink to={backTo} icon="back" label={back} className={styles.back} />
-      <VehicleIcon vehicleType={vehicle.vehicle_type} />
+      <span className={styles.avatar}>
+        <VehicleIcon vehicleType={vehicle.vehicle_type} />
+      </span>
       <div className={styles.text}>
         <h1 className={styles.name}>
           <DataText tagged={false}>{vehicleName(vehicle)}</DataText>
@@ -26,7 +28,9 @@ export function VehicleBar({ vehicle, backTo, backLabel, onAbout }: VehicleBarPr
             <span className="visually-hidden">{t("vehicle:field.garage")}</span>
             <DataText tagged={false}>{vehicle.garage_no}</DataText>
           </span>
-          <FleetStatusBadge status={vehicle.fleet_status} />
+          <span className={styles.status}>
+            <FleetStatusBadge status={vehicle.fleet_status} />
+          </span>
         </p>
       </div>
       <IconButton
