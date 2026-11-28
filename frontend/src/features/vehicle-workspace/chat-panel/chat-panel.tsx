@@ -1,6 +1,13 @@
 import { useRef, useState } from "react"
+import { useNavigate } from "react-router"
 import { useServerVoice } from "@/entities/speech"
-import { useSelectedCheck, type VehicleDetail, verdictMessage } from "@/entities/vehicle"
+import {
+  allowsTicket,
+  checkSearch,
+  useSelectedCheck,
+  type VehicleDetail,
+  verdictMessage,
+} from "@/entities/vehicle"
 import { ServerVoiceContext } from "@/shared/hooks"
 import { useLocale, useTranslation } from "@/shared/i18n"
 import { Banner, Chip, ScrollArea } from "@/shared/ui"
@@ -43,6 +50,18 @@ export function ChatPanel({ vehicle }: ChatPanelProps) {
     chart?.vehicle === vehicle.vehicle_id
       ? { after: chart.after, node: <DeviationMessage checks={vehicle.checks} /> }
       : undefined
+  const navigate = useNavigate()
+  const canTicket =
+    session !== undefined &&
+    verdict?.diagnosis !== null &&
+    verdict?.diagnosis !== undefined &&
+    allowsTicket(verdict.diagnosis) &&
+    !vehicle.tickets.some((ticket) => ticket.session_id === session)
+  const openTicket = () => {
+    if (session === undefined) return
+    const path = `/vehicles/${encodeURIComponent(vehicle.vehicle_id)}/order${checkSearch(session)}`
+    void navigate(path, { viewTransition: true })
+  }
   const canDiagnose = session !== undefined
   const canChart = vehicle.checks.length > 0
   const showChart = () => {
@@ -84,6 +103,15 @@ export function ChatPanel({ vehicle }: ChatPanelProps) {
               actions={actions}
               quick={verdict !== undefined}
               language={language}
+              lead={
+                canTicket ? (
+                  <li>
+                    <Chip icon="order" onClick={openTicket}>
+                      {t("workspace:verdict.ticket")}
+                    </Chip>
+                  </li>
+                ) : undefined
+              }
               starters={
                 canDiagnose || canChart ? (
                   <>

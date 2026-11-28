@@ -28,10 +28,11 @@ interface ComposerProps {
   readonly actions: ChatActions
   readonly quick: boolean
   readonly starters?: ReactNode
+  readonly lead?: ReactNode
   readonly language: DictationLanguage
 }
 
-export function Composer({ sessionId, actions, quick, starters, language }: ComposerProps) {
+export function Composer({ sessionId, actions, quick, starters, lead, language }: ComposerProps) {
   const { t } = useTranslation()
   const [text, setText] = useState("")
   const field = useRef<HTMLTextAreaElement>(null)
@@ -62,7 +63,7 @@ export function Composer({ sessionId, actions, quick, starters, language }: Comp
   }
   return (
     <div className={styles.composer}>
-      {asking || starters !== undefined ? (
+      {asking || starters !== undefined || lead !== undefined ? (
         <ScrollArea
           className={styles.scroller}
           onWheel={(event) => {
@@ -74,6 +75,7 @@ export function Composer({ sessionId, actions, quick, starters, language }: Comp
           }}
         >
           <ul className={styles.quick} aria-label={t("workspace:quick.label")}>
+            {lead}
             {asking
               ? QUICK_QUESTIONS.map((item) => (
                   <li key={item.key}>
