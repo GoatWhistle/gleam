@@ -1,6 +1,11 @@
 import type { CSSProperties } from "react"
 import { Link } from "react-router"
-import { fleetSelectionSearch, type Vehicle, vehicleName } from "@/entities/vehicle"
+import {
+  FLEET_VEHICLE_PARAM,
+  fleetSelectionSearch,
+  type Vehicle,
+  vehicleName,
+} from "@/entities/vehicle"
 import { useFormatters, useTranslation } from "@/shared/i18n"
 import { Card, DataText, Icon } from "@/shared/ui"
 import { risingVehicles } from "../fleet-insights"
@@ -38,6 +43,8 @@ export function RisingCard({ vehicles, motionIndex }: RisingCardProps) {
               label={
                 <Link
                   to={{ search: fleetSelectionSearch(vehicle.vehicle_id) }}
+                  state={{ layer: FLEET_VEHICLE_PARAM }}
+                  preventScrollReset
                   className={styles.vehicle}
                 >
                   <strong className={styles.garage}>{vehicle.garage_no}</strong>

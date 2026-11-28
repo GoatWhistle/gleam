@@ -1,9 +1,10 @@
-import { Link } from "react-router"
+import { Link, useLocation } from "react-router"
 import {
   CHECK_STATE_ICON,
   type CheckState,
   checkState,
   FaultCode,
+  FLEET_VEHICLE_PARAM,
   FleetStatusIcon,
   fleetSelectionSearch,
   scoresTrend,
@@ -88,11 +89,13 @@ interface FleetRowProps {
 export function FleetRow({ vehicle, selected, replace }: FleetRowProps) {
   const { t } = useTranslation()
   const format = useFormatters()
+  const location = useLocation()
   const check = vehicle.latest_check
   return (
     <Link
       to={{ search: fleetSelectionSearch(vehicle.vehicle_id) }}
       replace={replace}
+      state={replace ? location.state : { layer: FLEET_VEHICLE_PARAM }}
       preventScrollReset
       className={styles.row}
       aria-current={selected ? "true" : undefined}
