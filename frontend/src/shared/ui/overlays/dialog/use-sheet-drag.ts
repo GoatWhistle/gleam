@@ -2,13 +2,20 @@ import { type PointerEvent, type RefObject, useRef } from "react"
 import { motionMs, readEasing } from "../../../motion"
 
 const CLOSE_SHARE = 0.25
-const FLICK_SPEED = 0.6
+const FLICK_SPEED = 0.11
+const RESISTANCE = 2
 
 interface Drag {
   readonly id: number
   readonly y: number
-  readonly time: number
   offset: number
+  lastY: number
+  lastTime: number
+  speed: number
+}
+
+function resisted(distance: number): number {
+  return distance >= 0 ? distance : -Math.sqrt(-distance) * RESISTANCE
 }
 
 export interface SheetDrag {
@@ -39,21 +46,33 @@ export function useSheetDrag(
     drag.current = null
     if (current === null || current.id !== event.pointerId) return
     const height = target.current?.offsetHeight ?? 0
-    const speed = current.offset / Math.max(1, event.timeStamp - current.time)
-    if (allowClose && (current.offset > height * CLOSE_SHARE || speed > FLICK_SPEED)) onClose()
+    const flick = current.offset > 0 && current.speed > FLICK_SPEED
+    if (allowClose && (current.offset > height * CLOSE_SHARE || flick)) onClose()
     else settle(current.offset)
   }
   return {
     onPointerDown: (event) => {
-      if (!enabled || event.pointerType === "mouse" || event.button !== 0) return
-      drag.current = { id: event.pointerId, y: event.clientY, time: event.timeStamp, offset: 0 }
+      if (!enabled || drag.current !== null || event.pointerType === "mouse" || event.button !== 0)
+        return
+      drag.current = {
+        id: event.pointerId,
+        y: event.clientY,
+        offset: 0,
+        lastY: event.clientY,
+        lastTime: event.timeStamp,
+        speed: 0,
+      }
       event.currentTarget.setPointerCapture(event.pointerId)
     },
     onPointerMove: (event) => {
       const current = drag.current
       const element = target.current
       if (current === null || current.id !== event.pointerId || element === null) return
-      current.offset = Math.max(0, event.clientY - current.y)
+      const elapsed = Math.max(1, event.timeStamp - current.lastTime)
+      current.speed = (event.clientY - current.lastY) / elapsed
+      current.lastY = event.clientY
+      current.lastTime = event.timeStamp
+      current.offset = resisted(event.clientY - current.y)
       element.style.transform = `translateY(${current.offset}px)`
     },
     onPointerUp: (event) => end(event, true),
