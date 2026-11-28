@@ -1,55 +1,41 @@
+import { EngineBlock } from "./engine-block"
+import type { EngineFrame } from "./engine-frame"
+import type { EngineIgnition, EngineSpec } from "./engine-specs"
 import { Part, Plate, Shape } from "./engine-stage"
 
-const CYLINDERS = [-0.78, -0.26, 0.26, 0.78]
 const ALONG_X = [0, 0, Math.PI / 2] as const
 const ALONG_Z = [Math.PI / 2, 0, 0] as const
 
-function Block() {
-  return (
-    <Part name="block">
-      <Shape kind="iron" position={[0, 0, 0]}>
-        <boxGeometry args={[2.4, 1.2, 1.1]} />
-      </Shape>
-      {CYLINDERS.map((x) => (
-        <Shape key={x} kind="steel" position={[x, -0.12, 0.56]} rotation={ALONG_Z}>
-          <cylinderGeometry args={[0.09, 0.09, 0.04, 24]} />
+interface FrameProps {
+  readonly frame: EngineFrame
+}
+
+interface FuelProps extends FrameProps {
+  readonly ignition: EngineIgnition
+}
+
+function Intake({ frame, ignition }: FuelProps) {
+  if (frame.vee) {
+    return (
+      <Part name="intake">
+        <Shape kind="alloy" position={[0, 0.5, 0]}>
+          <boxGeometry args={[frame.length - 0.3, 0.22, 0.62]} />
         </Shape>
-      ))}
-      <Shape kind="iron" position={[0, -0.45, 0]}>
-        <boxGeometry args={[2.5, 0.08, 1.16]} />
-      </Shape>
-    </Part>
-  )
-}
-
-function Head() {
-  return (
-    <Part name="head">
-      <Shape kind="alloy" position={[0, 0.77, 0]}>
-        <boxGeometry args={[2.3, 0.34, 1.02]} />
-      </Shape>
-      <Plate kind="accent" size={[2.1, 0.26, 0.78]} radius={0.08} position={[0, 1.07, 0]} />
-      {CYLINDERS.map((x) => (
-        <group key={x} position={[x, 1.3, 0]}>
-          <Shape kind="rubber">
-            <cylinderGeometry args={[0.07, 0.07, 0.24, 20]} />
+        {ignition === "spark" ? (
+          <Shape kind="iron" position={[0, 1.12, 0]}>
+            <cylinderGeometry args={[0.34, 0.34, 0.12, 36]} />
           </Shape>
-          <Shape kind="steel" position={[0, 0.14, 0]}>
-            <cylinderGeometry args={[0.045, 0.045, 0.05, 16]} />
-          </Shape>
-        </group>
-      ))}
-    </Part>
-  )
-}
-
-function Intake() {
+        ) : null}
+      </Part>
+    )
+  }
+  const cylinders = frame.banks[0]?.cylinders ?? []
   return (
     <Part name="intake">
-      <Shape kind="accent" position={[0, 0.8, 0.98]} rotation={ALONG_X}>
-        <cylinderGeometry args={[0.16, 0.16, 2, 28]} />
+      <Shape kind="alloy" position={[0, 0.8, 0.98]} rotation={ALONG_X}>
+        <cylinderGeometry args={[0.16, 0.16, frame.length - 0.4, 28]} />
       </Shape>
-      {CYLINDERS.map((x) => (
+      {cylinders.map((x) => (
         <Shape key={x} kind="alloy" position={[x, 0.76, 0.74]} rotation={ALONG_Z}>
           <cylinderGeometry args={[0.065, 0.065, 0.4, 16]} />
         </Shape>
@@ -58,62 +44,95 @@ function Intake() {
   )
 }
 
-function Turbo() {
+function InlineExhaust({ frame }: FrameProps) {
+  const cylinders = frame.banks[0]?.cylinders ?? []
   return (
-    <Part name="turbo">
-      {CYLINDERS.map((x) => (
+    <Part name="exhaust">
+      {cylinders.map((x) => (
         <Shape key={x} kind="steel" position={[x, 0.62, -0.7]} rotation={ALONG_Z}>
           <cylinderGeometry args={[0.07, 0.07, 0.36, 16]} />
         </Shape>
       ))}
       <Shape kind="steel" position={[0.1, 0.62, -0.9]} rotation={ALONG_X}>
-        <cylinderGeometry args={[0.1, 0.1, 1.9, 20]} />
+        <cylinderGeometry args={[0.1, 0.1, frame.length - 0.5, 20]} />
       </Shape>
-      <group position={[1.3, 0.62, -0.95]}>
-        <Shape kind="steel" rotation={[0, Math.PI / 2, 0]}>
-          <torusGeometry args={[0.2, 0.11, 18, 40]} />
-        </Shape>
-        <Shape kind="alloy" rotation={ALONG_X}>
-          <cylinderGeometry args={[0.14, 0.14, 0.32, 24]} />
-        </Shape>
-        <Shape kind="steel" position={[0.12, -0.42, 0]}>
-          <cylinderGeometry args={[0.08, 0.08, 0.6, 16]} />
-        </Shape>
-      </group>
     </Part>
   )
 }
 
-function Pan() {
+function Fuel({ frame, ignition }: FuelProps) {
+  if (frame.vee && ignition === "spark") {
+    return (
+      <Part name="fuel">
+        <Shape kind="alloy" position={[0, 0.78, 0]}>
+          <boxGeometry args={[0.36, 0.34, 0.36]} />
+        </Shape>
+      </Part>
+    )
+  }
+  if (frame.vee) {
+    return (
+      <Part name="fuel">
+        <Shape kind="alloy" position={[0.1, 0.76, 0]}>
+          <boxGeometry args={[frame.length * 0.45, 0.26, 0.3]} />
+        </Shape>
+      </Part>
+    )
+  }
+  return (
+    <Part name="fuel">
+      <Shape kind="alloy" position={[0.25, -0.3, 0.68]}>
+        <boxGeometry args={[0.36, 0.3, 0.26]} />
+      </Shape>
+      <Shape kind="steel" position={[0.25, 0.25, 0.7]}>
+        <cylinderGeometry args={[0.035, 0.035, 0.8, 12]} />
+      </Shape>
+    </Part>
+  )
+}
+
+function Pan({ frame }: FrameProps) {
+  const width = frame.vee ? 1.1 : 0.94
+  const top = frame.vee ? -0.78 : -0.8
   return (
     <Part name="pan">
-      <Shape kind="iron" position={[0, -0.8, 0]}>
-        <boxGeometry args={[2.1, 0.38, 0.94]} />
+      <Shape kind="iron" position={[0, top, 0]}>
+        <boxGeometry args={[frame.length - 0.3, 0.38, width]} />
       </Shape>
-      <Shape kind="steel" position={[0.6, -1.01, 0]}>
+      <Shape kind="steel" position={[0.6, top - 0.21, 0]}>
         <cylinderGeometry args={[0.06, 0.06, 0.06, 16]} />
       </Shape>
     </Part>
   )
 }
 
-function Timing() {
+function Timing({ frame }: FrameProps) {
+  const size = frame.vee ? ([0.14, 1.2, 1.5] as const) : ([0.14, 1.56, 1.02] as const)
   return (
     <Part name="timing">
-      <Plate kind="alloy" size={[0.14, 1.56, 1.02]} radius={0.05} position={[-1.27, 0.15, 0]} />
+      <Plate
+        kind="alloy"
+        size={size}
+        radius={0.05}
+        position={[frame.front - 0.07, frame.vee ? 0 : 0.15, 0]}
+      />
     </Part>
   )
 }
 
-export function EngineCore() {
+interface CoreProps extends FrameProps {
+  readonly engine: EngineSpec
+}
+
+export function EngineCore({ engine, frame }: CoreProps) {
   return (
     <>
-      <Block />
-      <Head />
-      <Intake />
-      <Turbo />
-      <Pan />
-      <Timing />
+      <EngineBlock frame={frame} ignition={engine.ignition} />
+      <Intake frame={frame} ignition={engine.ignition} />
+      {frame.vee ? null : <InlineExhaust frame={frame} />}
+      <Fuel frame={frame} ignition={engine.ignition} />
+      <Pan frame={frame} />
+      <Timing frame={frame} />
     </>
   )
 }

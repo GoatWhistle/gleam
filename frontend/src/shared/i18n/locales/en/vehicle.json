@@ -20,6 +20,13 @@
     "fuel": {
       "diesel": "diesel",
       "petrol": "petrol"
+    },
+    "engine": {
+      "zmz40904": "ZMZ-40904.10",
+      "zmz40905": "ZMZ-40905.10",
+      "zmz5234": "ZMZ-5234.10",
+      "yamz236m2": "YaMZ-236M2",
+      "yamz536": "YaMZ-536"
     }
   },
   "body": {

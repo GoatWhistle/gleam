@@ -1,23 +1,21 @@
 import { RoundedBox } from "@react-three/drei"
 import { type ThreeElements, useFrame } from "@react-three/fiber"
-import { createContext, type ReactNode, type RefObject, useContext, useMemo, useRef } from "react"
-import { Color, type Group, MeshStandardMaterial } from "three"
+import { createContext, type ReactNode, useContext, useMemo } from "react"
+import { Color, MeshStandardMaterial } from "three"
 import { motionMs, readToken } from "@/shared/motion"
-import { explodeAt, glowAt } from "./engine-motion"
-import { type EnginePart, PART_OFFSET } from "./engine-parts"
+import { glowAt } from "./engine-motion"
+import type { EnginePart } from "./engine-parts"
 
-export type MaterialKind = "iron" | "alloy" | "steel" | "rubber" | "accent"
+export type MaterialKind = "iron" | "alloy" | "steel" | "rubber"
 
 type EngineMaterials = Readonly<Record<MaterialKind | "fault", MeshStandardMaterial>>
 
 interface EngineStage {
   readonly materials: EngineMaterials
-  readonly progress: RefObject<number>
   readonly broken: EnginePart | null
 }
 
 const MS_PER_SECOND = 1000
-const SPREAD = 0.82
 const StageContext = createContext<EngineStage | null>(null)
 const FaultContext = createContext(false)
 
@@ -48,11 +46,6 @@ function createMaterials(): EngineMaterials {
       metalness: 0,
       roughness: 0.85,
     }),
-    accent: new MeshStandardMaterial({
-      color: tokenColor("--engine-accent"),
-      metalness: 0.4,
-      roughness: 0.35,
-    }),
     fault: new MeshStandardMaterial({
       color: fault,
       emissive: fault,
@@ -71,26 +64,17 @@ function useStage(): EngineStage {
 interface StageProps {
   readonly broken: EnginePart | null
   readonly still: boolean
-  readonly assembled?: boolean
   readonly children: ReactNode
 }
 
-export function Stage({ broken, still, assembled = false, children }: StageProps) {
-  const rest = assembled ? 0 : 1
-  const progress = useRef(still ? rest : 0)
+export function Stage({ broken, still, children }: StageProps) {
   const materials = useMemo(createMaterials, [])
-  const timing = useMemo(() => {
-    const breathe = motionMs("--dur-breathe") / MS_PER_SECOND
-    const draw = motionMs("--dur-draw") / MS_PER_SECOND
-    return { rest: breathe / 2, travel: 2 * draw, hold: breathe }
-  }, [])
   const pulse = useMemo(() => motionMs("--dur-pulse") / MS_PER_SECOND, [])
   useFrame((state) => {
     const seconds = state.clock.elapsedTime
-    progress.current = still || assembled ? rest : explodeAt(seconds, timing)
     materials.fault.emissiveIntensity = still ? 0.7 : 0.2 + 0.9 * glowAt(seconds, pulse)
   })
-  const stage = useMemo(() => ({ materials, progress, broken }), [materials, broken])
+  const stage = useMemo(() => ({ materials, broken }), [materials, broken])
   return <StageContext.Provider value={stage}>{children}</StageContext.Provider>
 }
 
@@ -101,21 +85,8 @@ export function Part({
   readonly name: EnginePart
   readonly children: ReactNode
 }) {
-  const { progress, broken } = useStage()
-  const group = useRef<Group>(null)
-  const [x, y, z] = PART_OFFSET[name]
-  const dx = x * SPREAD
-  const dy = y * SPREAD
-  const dz = z * SPREAD
-  useFrame(() => {
-    const amount = progress.current
-    group.current?.position.set(dx * amount, dy * amount, dz * amount)
-  })
-  return (
-    <FaultContext.Provider value={broken === name}>
-      <group ref={group}>{children}</group>
-    </FaultContext.Provider>
-  )
+  const { broken } = useStage()
+  return <FaultContext.Provider value={broken === name}>{children}</FaultContext.Provider>
 }
 
 type ShapeProps = Omit<ThreeElements["mesh"], "material"> & { readonly kind: MaterialKind }

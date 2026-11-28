@@ -4,6 +4,7 @@ import { useMemo } from "react"
 import { Box3, type Material, Mesh, type Object3D, Vector3 } from "three"
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
 import type { EnginePart } from "../engine-scene/engine-parts"
+import type { EngineSpec } from "../engine-scene/engine-specs"
 import { type Triple, useVehicleCamera } from "./vehicle-camera"
 import { EngineBay } from "./vehicle-parts"
 
@@ -85,6 +86,7 @@ function prepare(source: Object3D, turn: number): Prepared {
 
 interface VehicleModelProps {
   readonly setup: ModelSetup
+  readonly engine: EngineSpec
   readonly floor: number
   readonly focus: number
   readonly ghost: { readonly current: number }
@@ -92,7 +94,15 @@ interface VehicleModelProps {
   readonly still: boolean
 }
 
-export function VehicleModel({ setup, floor, focus, ghost, broken, still }: VehicleModelProps) {
+export function VehicleModel({
+  setup,
+  engine,
+  floor,
+  focus,
+  ghost,
+  broken,
+  still,
+}: VehicleModelProps) {
   const gltf = useGLTF(setup.url, false, true)
   const model = useMemo(() => prepare(gltf.scene, setup.turn), [gltf.scene, setup.turn])
   useVehicleCamera({ dims: model.dims, floor, bay: setup.bay, focus, ghost })
@@ -104,7 +114,13 @@ export function VehicleModel({ setup, floor, focus, ghost, broken, still }: Vehi
       <group scale={model.scale}>
         <primitive object={model.scene} position={[...model.offset]} />
       </group>
-      <EngineBay at={setup.bay} scale={setup.bayScale} broken={broken} still={still} />
+      <EngineBay
+        at={setup.bay}
+        scale={setup.bayScale}
+        engine={engine}
+        broken={broken}
+        still={still}
+      />
     </group>
   )
 }
