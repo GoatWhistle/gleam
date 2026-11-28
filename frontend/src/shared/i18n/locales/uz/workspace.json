@@ -65,7 +65,6 @@
     "explanation": "{{session}} tekshiruvi uchun tushuntirish olinmadi"
   },
   "delivery": {
-    "sending": "Yuborilmoqda",
     "failed": "Yuborilmadi"
   },
   "quick": {
@@ -119,16 +118,6 @@
       "unavailable": "Nutqni tanish xizmati javob bermadi. Yana urinib koʻring yoki savolni yozib yuboring.",
       "microphone": "Mikrofon topilmadi. Uni ulang yoki savolni yozib yuboring.",
       "failed": "Nutqni tanib boʻlmadi. Savolni yozib yuboring."
-    },
-    "language": {
-      "label": "Ovozli kiritish tili"
-    },
-    "short": {
-      "ru": "RU",
-      "uz": "UZ",
-      "kk": "KK",
-      "ky": "KY",
-      "hi": "HI"
     }
   },
   "toolSummary": {

@@ -1,6 +1,5 @@
 import { useRef, useState } from "react"
 import { useSelectedCheck, type VehicleDetail, verdictMessage } from "@/entities/vehicle"
-import { useStoredChoice } from "@/shared/hooks"
 import { useLocale, useTranslation } from "@/shared/i18n"
 import { Banner, Chip, ScrollArea } from "@/shared/ui"
 import { Composer } from "../composer/composer"
@@ -8,12 +7,7 @@ import { Conversation, type ConversationInsert, type Reveal } from "../conversat
 import { CHART_ANCHOR, DeviationMessage } from "../deviation-message/deviation-message"
 import { useChatActions } from "../use-chat-actions"
 import { verdictAnchor } from "../verdict-message/verdict-message"
-import {
-  DICTATION_CODE,
-  DICTATION_LANGUAGES,
-  DICTATION_STORAGE_KEY,
-  type DictationLanguage,
-} from "../voice-input/dictation-languages"
+import { DICTATION_CODE, DICTATION_LANGUAGES } from "../voice-input/dictation-languages"
 import { SpeechLanguageContext } from "../voice-input/speech-language"
 import styles from "./chat-panel.module.css"
 import { useStickToBottom } from "./use-stick-to-bottom"
@@ -34,13 +28,8 @@ export function ChatPanel({ vehicle, history }: ChatPanelProps) {
   const feed = useRef<HTMLDivElement>(null)
   const feedBody = useRef<HTMLDivElement>(null)
   useStickToBottom(feed, feedBody)
-  const { locale, setLocale } = useLocale()
-  const [stored, setStored] = useStoredChoice(DICTATION_STORAGE_KEY, DICTATION_LANGUAGES, "ru-RU")
-  const language = DICTATION_LANGUAGES.find((item) => DICTATION_CODE[item] === locale) ?? stored
-  const chooseLanguage = (next: DictationLanguage) => {
-    setStored(next)
-    setLocale(DICTATION_CODE[next])
-  }
+  const { locale } = useLocale()
+  const language = DICTATION_LANGUAGES.find((item) => DICTATION_CODE[item] === locale) ?? "ru-RU"
   const show = (target: string) => setReveal((last) => ({ target, key: (last?.key ?? 0) + 1 }))
   const request = () => {
     if (session === undefined || diagnosing) return
@@ -89,7 +78,6 @@ export function ChatPanel({ vehicle, history }: ChatPanelProps) {
             actions={actions}
             quick={verdict !== undefined}
             language={language}
-            onLanguage={chooseLanguage}
             starters={
               canDiagnose || canChart ? (
                 <>

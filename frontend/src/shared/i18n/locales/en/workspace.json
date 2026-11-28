@@ -65,7 +65,6 @@
     "explanation": "No explanation received for check {{session}}"
   },
   "delivery": {
-    "sending": "Sending",
     "failed": "Not sent"
   },
   "quick": {
@@ -119,16 +118,6 @@
       "unavailable": "The speech recognition service did not answer. Try again or type the question.",
       "microphone": "No microphone found. Connect one or type the question.",
       "failed": "Speech could not be recognised. Type the question instead."
-    },
-    "language": {
-      "label": "Dictation language"
-    },
-    "short": {
-      "ru": "RU",
-      "uz": "UZ",
-      "kk": "KK",
-      "ky": "KY",
-      "hi": "HI"
     }
   },
   "toolSummary": {
