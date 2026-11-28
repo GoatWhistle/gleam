@@ -1,11 +1,9 @@
 .back {
+  composes: overlaySurface from "../../../shared/styles/compose.module.css";
   position: sticky;
   inset-block-end: var(--space-16);
   inset-inline-end: var(--space-16);
   z-index: var(--layer-raised);
   justify-self: end;
-  min-inline-size: var(--target-min);
-  min-block-size: var(--target-min);
-  box-shadow: var(--shadow-float);
   animation: var(--motion-fade-in);
 }

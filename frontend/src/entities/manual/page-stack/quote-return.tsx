@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { useTranslation } from "@/shared/i18n"
 import { prefersReducedMotion } from "@/shared/motion"
-import { Button } from "@/shared/ui"
+import { IconButton } from "@/shared/ui"
 import styles from "./quote-return.module.css"
 
 interface QuoteReturnProps {
@@ -26,13 +26,10 @@ export function QuoteReturn({ find, scroller, ready }: QuoteReturnProps) {
   if (!away) return null
   const label = t("manual:backToQuote")
   return (
-    <Button
-      variant="secondary"
-      size="compact"
+    <IconButton
       icon="locate"
+      label={label}
       className={styles.back}
-      aria-label={label}
-      title={label}
       onClick={() =>
         find()?.scrollIntoView({
           block: "center",
@@ -40,8 +37,6 @@ export function QuoteReturn({ find, scroller, ready }: QuoteReturnProps) {
           behavior: prefersReducedMotion() ? "auto" : "smooth",
         })
       }
-    >
-      <span className="visually-hidden">{label}</span>
-    </Button>
+    />
   )
 }

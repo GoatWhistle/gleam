@@ -66,6 +66,7 @@ export { ButtonLink, type ButtonLinkProps } from "./primitives/button/button-lin
 export { Chip, type ChipProps } from "./primitives/chip/chip"
 export { CopyButton, type CopyButtonProps } from "./primitives/copy-button/copy-button"
 export { Icon, type IconName, type IconProps, type IconSize } from "./primitives/icon/icon"
+export { IconButton, type IconButtonProps } from "./primitives/icon-button/icon-button"
 export { MediaButton, type MediaButtonProps } from "./primitives/media-button/media-button"
 export { NoValue, type NoValueProps } from "./primitives/no-value/no-value"
 export { SpeakButton, type SpeakButtonProps } from "./primitives/speak-button/speak-button"
