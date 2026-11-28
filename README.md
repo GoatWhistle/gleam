@@ -34,6 +34,8 @@
   <!-- /readme:stack -->
 </p>
 
+<p align="center"><b>Стенд:</b> <a href="https://51-250-66-167.sslip.io">51-250-66-167.sslip.io</a>, Yandex Cloud, 28.11–03.12.2026</p>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero.dark.png">
   <img src="docs/images/hero.light.png" alt="Рабочее место механика: гараж слева, справа объяснение отклонения F02 по руководству ЯМЗ-236М2 с отдельным блоком гипотез и подсвеченными числами без источника" width="880">
