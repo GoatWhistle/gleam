@@ -71,6 +71,7 @@ export function Garage() {
         indicator={indicator}
         vehicles={visible}
         found={single !== undefined}
+        searching={text.trim() !== "" && found.length === 0}
       />
     </div>
   )

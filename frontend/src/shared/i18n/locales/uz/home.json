@@ -21,7 +21,7 @@
   "noCheck": "Hali tekshiruv boʻlmagan",
   "search": {
     "label": "Mashina raqami",
-    "placeholder": "Mashina raqami yoki modeli",
+    "placeholder": "Raqam yoki model",
     "count": "Topilgan mashinalar: {{count}}",
     "found": "Topildi: {{garage}}, {{name}}",
     "open": "Chatni ochish",
@@ -29,7 +29,11 @@
     "stop": "Yozishni toʻxtatish",
     "listening": "Eshityapman…",
     "transcribing": "Tanib olyapman…",
-    "voiceError": "Eshitmadim. Raqamni yana bir bor ayting yoki yozing."
+    "voiceError": "Eshitmadim. Raqamni yana bir bor ayting yoki yozing.",
+    "empty": {
+      "title": "Hech narsa topilmadi",
+      "description": "Mashina raqami yoki modelini tekshiring."
+    }
   },
   "list": "Avtopark mashinalari"
 }

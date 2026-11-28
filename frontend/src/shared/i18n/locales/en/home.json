@@ -21,7 +21,7 @@
   "noCheck": "No checks yet",
   "search": {
     "label": "Vehicle number",
-    "placeholder": "Vehicle number or make",
+    "placeholder": "Number or model",
     "count": "Vehicles found: {{count}}",
     "found": "Found {{garage}}, {{name}}",
     "open": "Open chat",
@@ -29,7 +29,11 @@
     "stop": "Stop recording",
     "listening": "Listening…",
     "transcribing": "Recognising…",
-    "voiceError": "Didn't catch that. Say the number again or type it."
+    "voiceError": "Didn't catch that. Say the number again or type it.",
+    "empty": {
+      "title": "Nothing found",
+      "description": "Check the vehicle number or model."
+    }
   },
   "list": "Fleet vehicles"
 }

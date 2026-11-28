@@ -33,6 +33,7 @@ interface GarageResultsProps {
   readonly indicator: LoadingIndicator
   readonly vehicles: readonly Vehicle[]
   readonly found: boolean
+  readonly searching: boolean
 }
 
 function Status({ query, indicator }: Pick<GarageResultsProps, "query" | "indicator">) {
@@ -65,7 +66,13 @@ function Status({ query, indicator }: Pick<GarageResultsProps, "query" | "indica
   )
 }
 
-export function GarageResults({ query, indicator, vehicles, found }: GarageResultsProps) {
+export function GarageResults({
+  query,
+  indicator,
+  vehicles,
+  found,
+  searching,
+}: GarageResultsProps) {
   const { t } = useTranslation()
   const loaded = query.data !== undefined && query.data.length > 0
   return (
@@ -74,8 +81,8 @@ export function GarageResults({ query, indicator, vehicles, found }: GarageResul
       {loaded && vehicles.length === 0 ? (
         <EmptyState
           icon="empty"
-          title={t("home:filtered.title")}
-          description={t("home:filtered.description")}
+          title={t(searching ? "home:search.empty.title" : "home:filtered.title")}
+          description={t(searching ? "home:search.empty.description" : "home:filtered.description")}
         />
       ) : null}
       {vehicles.length > 0 ? <Tiles vehicles={vehicles} found={found} /> : null}
