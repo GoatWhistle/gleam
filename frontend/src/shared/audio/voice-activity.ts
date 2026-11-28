@@ -1,11 +1,12 @@
 const FRAME_SECONDS = 0.03
 const BACKGROUND_SECONDS = 10
 const BACKGROUND_PERCENTILE = 0.1
-const MARGIN_DB = 10
+const MARGIN_DB = 12
 const FLOOR_DB = -55
-const CEILING_DB = -30
+const CEILING_DB = -20
 const SILENT_DB = -100
 const VOICED_SECONDS = 0.15
+const PEAK_DROP_DB = 30
 
 export function frameLevelDb(frame: Float32Array): number {
   let sum = 0
@@ -28,6 +29,7 @@ export class VoiceActivity {
   private frames = 0
   private run = 0
   private lastVoiced = -1
+  private peak = SILENT_DB
 
   constructor(sampleRate: number) {
     this.frameSize = Math.round(sampleRate * FRAME_SECONDS)
@@ -63,9 +65,13 @@ export class VoiceActivity {
     this.levels.push(level)
     if (this.levels.length > this.windowFrames) this.levels.shift()
     const background = percentile(this.levels, BACKGROUND_PERCENTILE) + MARGIN_DB
-    const threshold = Math.min(Math.max(background, FLOOR_DB), CEILING_DB)
+    const adaptive = Math.min(Math.max(background, FLOOR_DB), CEILING_DB)
+    const threshold = Math.max(adaptive, this.peak - PEAK_DROP_DB)
     this.run = level > threshold ? this.run + 1 : 0
-    if (this.run >= this.voicedFrames) this.lastVoiced = this.frames
+    if (this.run >= this.voicedFrames) {
+      this.lastVoiced = this.frames
+      this.peak = Math.max(this.peak, level)
+    }
     this.frames += 1
   }
 }

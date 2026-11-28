@@ -50,4 +50,11 @@ describe("VoiceActivity", () => {
 
     expect(activity.heard).toBe(true)
   })
+
+  it("counts loud room noise after speech as quiet", () => {
+    const activity = heard(joined(tone(1, 0.4), noise(6, 0.06)))
+
+    expect(activity.heard).toBe(true)
+    expect(activity.quietSeconds).toBeGreaterThan(5.5)
+  })
 })

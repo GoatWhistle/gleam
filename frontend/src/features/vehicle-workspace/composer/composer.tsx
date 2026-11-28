@@ -1,5 +1,6 @@
 import { type ReactNode, useRef, useState } from "react"
 import { type DictationEnd, useDictation } from "@/entities/speech"
+import { unlockAudio } from "@/shared/hooks"
 import { dataPhrase, type MessageKey, useTranslation } from "@/shared/i18n"
 import { Swap } from "@/shared/motion"
 import { Button, Chip, Icon, ScrollArea } from "@/shared/ui"
@@ -71,6 +72,7 @@ export function Composer({
     })
   }
   function dictate() {
+    unlockAudio()
     draft.current = text
     voice.start()
   }

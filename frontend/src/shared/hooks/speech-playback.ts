@@ -1,4 +1,35 @@
+import { encodeWav, WAV_SAMPLE_RATE } from "../audio"
+
 export type Finish = (failed: boolean) => void
+
+const UNLOCK_SECONDS = 0.1
+
+let speaker: HTMLAudioElement | null = null
+let silence: string | null = null
+
+function sharedAudio(): HTMLAudioElement {
+  speaker ??= new Audio()
+  return speaker
+}
+
+export function unlockAudio(): void {
+  const audio = sharedAudio()
+  if (audio.paused) {
+    silence ??= URL.createObjectURL(
+      encodeWav(new Float32Array(Math.round(UNLOCK_SECONDS * WAV_SAMPLE_RATE))),
+    )
+    audio.src = silence
+    audio.play().then(
+      () => audio.pause(),
+      () => undefined,
+    )
+  }
+  if ("speechSynthesis" in window && "SpeechSynthesisUtterance" in window) {
+    const utterance = new SpeechSynthesisUtterance(" ")
+    utterance.volume = 0
+    window.speechSynthesis.speak(utterance)
+  }
+}
 
 export type Play = (finish: Finish) => () => void
 
@@ -55,7 +86,7 @@ export function browserPlay(
 
 export function serverPlay(parts: readonly string[], load: (part: string) => Promise<Blob>): Play {
   return (finish) => {
-    const audio = new Audio()
+    const audio = sharedAudio()
     let stopped = false
     let url: string | null = null
     const release = () => {
