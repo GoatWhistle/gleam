@@ -46,3 +46,14 @@
     gap: var(--space-8);
   }
 }
+
+@media (max-width: 47.99rem) {
+  .garage {
+    gap: var(--space-12);
+  }
+
+  .hero {
+    gap: var(--space-12);
+    padding-block: var(--space-8) 0;
+  }
+}
