@@ -10,7 +10,8 @@
   min-inline-size: 0;
   font-size: var(--font-size-heading);
   line-height: var(--line-height-heading);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .garage {
@@ -41,7 +42,7 @@
 }
 
 .value {
-  min-inline-size: 0;
+  min-inline-size: min-content;
   font-weight: var(--weight-medium);
   text-align: end;
 }
