@@ -15,7 +15,7 @@ variable "SITE_URL" {
 }
 
 group "default" {
-  targets = ["backend", "frontend", "neurodvs-mock"]
+  targets = ["backend", "frontend", "neurodvs-mock", "speech"]
 }
 
 target "backend" {
@@ -33,6 +33,12 @@ target "frontend" {
     SITE_URL = SITE_URL
   }
   tags = ["${COMPOSE_PROJECT_NAME}-frontend:${TAG}"]
+  output = ["type=docker"]
+}
+
+target "speech" {
+  context = "speech"
+  tags = ["${COMPOSE_PROJECT_NAME}-speech:${TAG}"]
   output = ["type=docker"]
 }
 
