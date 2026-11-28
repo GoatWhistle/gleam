@@ -20,6 +20,8 @@ interface DraftSheetProps {
   readonly flow: TicketFlow
 }
 
+const LEADING_NUMBER = /^\s*\d+[.)]?\s+/u
+
 function referenceSource(vehicle: VehicleDetail, reference: Reference): SourceRef {
   const cited = vehicle.messages
     .flatMap((message) => message.citations)
@@ -54,9 +56,7 @@ export function DraftSheet({ draft, vehicle, flow }: DraftSheetProps) {
         ) : (
           <UrgencySummary
             level={flow.ticket.urgency}
-            reasons={flow.ticket.urgency === draft.urgency ? draft.urgency_reasons : []}
             title={t("ticket:urgencyValue", { level: t(URGENCY_LABEL[flow.ticket.urgency]) })}
-            reasonsLabel={t("ticket:reasons")}
           />
         )}
       </section>
@@ -68,7 +68,9 @@ export function DraftSheet({ draft, vehicle, flow }: DraftSheetProps) {
         <DataText as="div" tagged={false}>
           <ol className={styles.operations}>
             {draft.operations.map((operation, index) => (
-              <li key={`${index.toString()}-${operation}`}>{operation}</li>
+              <li key={`${index.toString()}-${operation}`}>
+                {operation.replace(LEADING_NUMBER, "")}
+              </li>
             ))}
           </ol>
         </DataText>

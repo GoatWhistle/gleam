@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useLocation, useNavigate } from "react-router"
 import { refusalText, useSelectedCheck, useVehicle } from "@/entities/vehicle"
 import { RichMessage, useErrorText, useFormatters, useTranslation } from "@/shared/i18n"
@@ -10,6 +10,7 @@ import {
   Dialog,
   ErrorState,
   MonoText,
+  Toast,
   WaitingNote,
 } from "@/shared/ui"
 import { DraftSheet } from "../draft-sheet/draft-sheet"
@@ -73,96 +74,120 @@ export function TicketDialog({ vehicleId, open }: TicketDialogProps) {
   const { selected } = useSelectedCheck(vehicle?.checks)
   const session = selected?.session_id
   const flow = useTicketFlow(vehicleId, vehicle, session, open)
-  const sent = useRef<HTMLDivElement>(null)
-  const sentId = flow.ticket?.ticket_id
+  const [notice, setNotice] = useState<NonNullable<TicketFlow["ticket"]>>()
+  const close = useCallback(
+    () => navigate(`/vehicles/${encodeURIComponent(vehicleId)}${search}`, { viewTransition: true }),
+    [navigate, vehicleId, search],
+  )
+  const sentTicket = flow.ticket
   useEffect(() => {
-    if (sentId !== undefined) sent.current?.scrollIntoView({ block: "nearest" })
-  }, [sentId])
-  const close = () =>
-    navigate(`/vehicles/${encodeURIComponent(vehicleId)}${search}`, { viewTransition: true })
+    if (sentTicket === undefined) return
+    setNotice(sentTicket)
+    close()
+  }, [sentTicket, close])
   return (
-    <Dialog
-      open={open}
-      layout="sheet"
-      onClose={close}
-      title={t("ticket:title")}
-      description={
-        session === undefined ? undefined : (
-          <RichMessage
-            messageKey="ticket:check"
-            values={{ session }}
-            parts={{ id: <MonoText /> }}
-          />
-        )
-      }
-      footer={<Footer flow={flow} onClose={close} />}
-    >
-      {session === undefined ? (
-        <Banner tone="info" icon="info">
-          {t("ticket:noCheck")}
-        </Banner>
-      ) : null}
-      {flow.ticket === undefined ? null : (
-        <div ref={sent}>
+    <>
+      <Dialog
+        open={open}
+        layout="sheet"
+        onClose={close}
+        title={t("ticket:title")}
+        description={
+          session === undefined ? undefined : (
+            <RichMessage
+              messageKey="ticket:check"
+              values={{ session }}
+              parts={{ id: <MonoText /> }}
+            />
+          )
+        }
+        footer={<Footer flow={flow} onClose={close} />}
+      >
+        {session === undefined ? (
+          <Banner tone="info" icon="info">
+            {t("ticket:noCheck")}
+          </Banner>
+        ) : null}
+        {flow.ticket === undefined ? null : (
+          <div>
+            <Banner
+              tone="success"
+              icon="success"
+              live
+              title={
+                <RichMessage
+                  messageKey="ticket:sent"
+                  values={{ ticket: flow.ticket.ticket_id }}
+                  parts={{ id: <MonoText /> }}
+                />
+              }
+            >
+              <p>{t("ticket:sentAt", { time: format.dateTime(flow.ticket.created_at) })}</p>
+            </Banner>
+          </div>
+        )}
+        {flow.earlier.length > 0 && flow.ticket === undefined ? (
           <Banner
-            tone="success"
-            icon="success"
-            live
-            title={
-              <RichMessage
-                messageKey="ticket:sent"
-                values={{ ticket: flow.ticket.ticket_id }}
-                parts={{ id: <MonoText /> }}
-              />
+            tone="info"
+            icon="order"
+            action={
+              flow.offerDraft ? (
+                <Button variant="secondary" size="compact" icon="plus" onClick={flow.requestDraft}>
+                  {t("ticket:newDraft")}
+                </Button>
+              ) : undefined
             }
           >
-            <p>{t("ticket:sentAt", { time: format.dateTime(flow.ticket.created_at) })}</p>
+            <p>
+              {t("ticket:earlier", {
+                tickets: format.list(flow.earlier.map((item) => item.ticket_id)),
+              })}
+            </p>
           </Banner>
-        </div>
-      )}
-      {flow.earlier.length > 0 && flow.ticket === undefined ? (
-        <Banner
-          tone="info"
-          icon="order"
-          action={
-            flow.offerDraft ? (
-              <Button variant="secondary" size="compact" icon="plus" onClick={flow.requestDraft}>
-                {t("ticket:newDraft")}
-              </Button>
-            ) : undefined
-          }
-        >
-          <p>
-            {t("ticket:earlier", {
-              tickets: format.list(flow.earlier.map((item) => item.ticket_id)),
-            })}
-          </p>
-        </Banner>
-      ) : null}
-      {flow.preparing ? (
-        <WaitingNote
-          label={t("ticket:preparing")}
-          hint={t("ticket:slow")}
-          since={flow.preparedAt}
-        />
-      ) : null}
-      {flow.draftError === null ? null : (
-        <ErrorState
-          icon="order"
-          title={t("ticket:failed")}
-          description={errorText(flow.draftError)}
-          onRetry={flow.requestDraft}
-        />
-      )}
-      {flow.refusal === null ? null : <Refusal refusal={flow.refusal} />}
-      {flow.sendError === null ? null : (
-        <Banner tone="danger" icon="alert" live title={t("ticket:sendFailed")}>
-          <p>{errorText(flow.sendError)}</p>
-        </Banner>
-      )}
-      {flow.draft === null || vehicle === undefined ? null : (
-        <DraftSheet draft={flow.draft} vehicle={vehicle} flow={flow} />
-      )}
-    </Dialog>
+        ) : null}
+        {flow.preparing ? (
+          <WaitingNote
+            label={t("ticket:preparing")}
+            hint={t("ticket:slow")}
+            since={flow.preparedAt}
+          />
+        ) : null}
+        {flow.draftError === null ? null : (
+          <ErrorState
+            icon="order"
+            title={t("ticket:failed")}
+            description={errorText(flow.draftError)}
+            onRetry={flow.requestDraft}
+          />
+        )}
+        {flow.refusal === null ? null : <Refusal refusal={flow.refusal} />}
+        {flow.sendError === null ? null : (
+          <Banner tone="danger" icon="alert" live title={t("ticket:sendFailed")}>
+            <p>{errorText(flow.sendError)}</p>
+          </Banner>
+        )}
+        {flow.draft === null || vehicle === undefined ? null : (
+          <DraftSheet draft={flow.draft} vehicle={vehicle} flow={flow} />
+        )}
+      </Dialog>
+      <Toast
+        open={notice !== undefined}
+        icon="success"
+        title={
+          notice === undefined ? null : (
+            <RichMessage
+              messageKey="ticket:sent"
+              values={{ ticket: notice.ticket_id }}
+              parts={{ id: <MonoText /> }}
+            />
+          )
+        }
+        onClose={() => setNotice(undefined)}
+      >
+        {notice === undefined ? null : (
+          <p>{t("ticket:sentAt", { time: format.dateTime(notice.created_at) })}</p>
+        )}
+      </Toast>
+    </>
   )
 }

@@ -13,7 +13,6 @@
   "urgencyChoice": "Ariza ustuvorligi",
   "suggested": "Agent taklif qilgan",
   "urgencyChanged": "Siz ustuvorlikni oʻzgartirdingiz: agent taklifi «{{suggested}}», taʼmir tizimiga «{{chosen}}» ketadi.",
-  "reasons": "Agent nega bu ustuvorlikni taklif qildi",
   "operations": "Ishlar",
   "parts": "Ehtiyot qismlar",
   "noParts": "Qoʻllanmada ehtiyot qismlar koʻrsatilmagan",
