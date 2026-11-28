@@ -1,9 +1,10 @@
-import { type CSSProperties, useEffect, useRef, useState } from "react"
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react"
 import { useTranslation } from "@/shared/i18n"
 import { Icon, StatusBadge } from "@/shared/ui"
 import { type SourceRef, useManualPage, useQuoteMarks } from "../manual.queries"
 import { PageSheet, type SheetState } from "../page-sheet/page-sheet"
 import styles from "./page-stack.module.css"
+import { QuoteReturn } from "./quote-return"
 import { usePageZoom } from "./use-page-zoom"
 
 const MARK_SCROLL: ScrollIntoViewOptions = { block: "center" }
@@ -35,6 +36,11 @@ export function PageStack({ source, scroller }: PageStackProps) {
   const ready = state === "ready"
   const quoted = source.quote !== undefined && source.quote.trim() !== ""
   const missing = quoted && ready && (marks.isError || (marks.isSuccess && rects.length === 0))
+  const marked = rects.length > 0
+  const find = useCallback(
+    (): HTMLElement | null => (marked ? mark.current : current.current),
+    [marked],
+  )
   useEffect(() => {
     if (!ready) return
     if (rects.length > 0) mark.current?.scrollIntoView(MARK_SCROLL)
@@ -75,6 +81,7 @@ export function PageStack({ source, scroller }: PageStackProps) {
           )
         })}
       </ol>
+      <QuoteReturn find={find} scroller={scroller} ready={ready} />
     </div>
   )
 }

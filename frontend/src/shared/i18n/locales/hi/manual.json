@@ -14,6 +14,7 @@
   "imageUnavailable": "पेज की तस्वीर लोड नहीं हुई",
   "imageAlt": "PDF पेज {{page}}, {{manual}}",
   "markMissing": "तस्वीर पर उद्धरण नहीं मिला।",
+  "backToQuote": "चिह्नित हिस्से पर लौटें",
   "cited": "उद्धरण",
   "citedFigure": "चित्र",
   "figureRef": "चित्र, पृ. {{page}}",

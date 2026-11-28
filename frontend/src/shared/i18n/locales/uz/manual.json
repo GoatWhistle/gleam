@@ -14,6 +14,7 @@
   "imageUnavailable": "Sahifa rasmi yuklanmadi",
   "imageAlt": "PDF {{page}}-bet, {{manual}}",
   "markMissing": "Iqtibosni rasmdan topib boʻlmadi.",
+  "backToQuote": "Belgilangan joyga qaytish",
   "cited": "Iqtibos",
   "citedFigure": "Rasm",
   "figureRef": "Rasm, b. {{page}}",

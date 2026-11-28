@@ -14,6 +14,7 @@
   "imageUnavailable": "Бет суреті жүктелмеді",
   "imageAlt": "PDF {{page}}-бет, {{manual}}",
   "markMissing": "Дәйексөз суреттен табылмады.",
+  "backToQuote": "Белгіленген жерге оралу",
   "cited": "Дәйексөз",
   "citedFigure": "Сурет",
   "figureRef": "Сурет, {{page}}-б.",

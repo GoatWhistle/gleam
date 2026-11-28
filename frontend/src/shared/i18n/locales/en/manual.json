@@ -14,6 +14,7 @@
   "imageUnavailable": "The page image did not load",
   "imageAlt": "PDF page {{page}}, {{manual}}",
   "markMissing": "The quote could not be found on the image.",
+  "backToQuote": "Back to the highlight",
   "cited": "Quote",
   "citedFigure": "Figure",
   "figureRef": "Figure, p. {{page}}",
