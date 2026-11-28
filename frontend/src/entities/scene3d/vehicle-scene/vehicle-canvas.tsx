@@ -1,6 +1,6 @@
 import { OrbitControls } from "@react-three/drei"
 import { Canvas, useFrame } from "@react-three/fiber"
-import { Suspense, useMemo, useRef, useState } from "react"
+import { Suspense, useMemo, useRef } from "react"
 import { useMediaQuery } from "@/shared/hooks"
 import { motionMs, useReducedMotion } from "@/shared/motion"
 import { easeInOut } from "../engine-scene/engine-motion"
@@ -97,14 +97,12 @@ export function VehicleCanvas({
 }: VehicleCanvasProps) {
   const still = useReducedMotion()
   const touch = useMediaQuery("(pointer: coarse)")
-  const [held, setHeld] = useState(false)
   return (
     <Canvas
       dpr={[1, 2]}
       camera={{ position: [...CAMERA], fov: FOV }}
       gl={{ antialias: true, alpha: true }}
       fallback={null}
-      onPointerDown={() => setHeld(true)}
     >
       <Studio floor={0} />
       <Suspense fallback={null}>
@@ -126,7 +124,7 @@ export function VehicleCanvas({
         enableDamping={!still}
         dampingFactor={DAMPING}
         rotateSpeed={touch ? TOUCH_ROTATE_SPEED : 1}
-        autoRotate={!still && !held}
+        autoRotate={!still}
         autoRotateSpeed={0.7}
         minPolarAngle={Math.PI / 2 - MAX_ELEVATION}
         maxPolarAngle={Math.PI / 2.1}
