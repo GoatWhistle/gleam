@@ -1,15 +1,30 @@
-import { type ReactNode, useCallback, useMemo, useState } from "react"
+import {
+  type ComponentType,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useCallback,
+  useMemo,
+  useState,
+} from "react"
 import { useMediaQuery } from "@/shared/hooks"
 import { useReducedMotion } from "@/shared/motion"
 import { faultPart } from "../engine-scene/engine-parts"
 import { engineSpec } from "../engine-scene/engine-specs"
 import { SceneCard } from "../scene-card/scene-card"
 import { SceneStage } from "../scene-stage/scene-stage"
-import { VehicleCanvas } from "./vehicle-canvas"
+import type { VehicleCanvasProps } from "./vehicle-canvas"
 import type { VehicleShape } from "./vehicle-model"
 import styles from "./vehicle-scene.module.css"
 
 const WIDE = "(min-width: 64rem)"
+
+const VehicleCanvas = lazy<ComponentType<VehicleCanvasProps>>(() =>
+  import("./vehicle-canvas").then(
+    (module) => ({ default: module.VehicleCanvas }),
+    () => ({ default: () => null }),
+  ),
+)
 
 const POSTER: Readonly<Record<VehicleShape, string>> = {
   offroad: "/renders/offroad.webp",
@@ -58,14 +73,16 @@ export function VehicleScene({
           onToggle={() => setPinned((value) => !value)}
           onHover={setHovered}
         >
-          <VehicleCanvas
-            shape={shape}
-            engine={engine}
-            broken={faultPart(faultCode, engine)}
-            active={active}
-            intro={!still && faultCode !== null}
-            onReady={markReady}
-          />
+          <Suspense fallback={null}>
+            <VehicleCanvas
+              shape={shape}
+              engine={engine}
+              broken={faultPart(faultCode, engine)}
+              active={active}
+              intro={!still && faultCode !== null}
+              onReady={markReady}
+            />
+          </Suspense>
           <img
             src={POSTER[shape]}
             alt=""

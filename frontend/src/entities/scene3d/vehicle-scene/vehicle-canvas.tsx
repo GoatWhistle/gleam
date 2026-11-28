@@ -78,7 +78,7 @@ function Scene({ shape, engine, broken, still, active, intro }: SceneProps) {
   )
 }
 
-interface VehicleCanvasProps {
+export interface VehicleCanvasProps {
   readonly shape: VehicleShape
   readonly engine: EngineSpec
   readonly broken: EnginePart | null
