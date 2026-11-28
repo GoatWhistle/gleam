@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from "react"
-import { useLocation, useNavigate } from "react-router"
+import { useEffect, useState } from "react"
 import { refusalText, useSelectedCheck, useVehicle } from "@/entities/vehicle"
+import { useMediaQuery } from "@/shared/hooks"
 import { RichMessage, useErrorText, useFormatters, useTranslation } from "@/shared/i18n"
 import {
   Banner,
@@ -16,6 +16,7 @@ import {
 import { DraftSheet } from "../draft-sheet/draft-sheet"
 import { type TicketFlow, useTicketFlow } from "../use-ticket-flow"
 import styles from "./ticket-dialog.module.css"
+import { useTicketClose } from "./use-ticket-close"
 
 interface TicketDialogProps {
   readonly vehicleId: string
@@ -65,21 +66,22 @@ function Footer({ flow, onClose }: { readonly flow: TicketFlow; readonly onClose
   )
 }
 
+function footerFor(phone: boolean, flow: TicketFlow, onClose: () => void) {
+  const sendable = flow.draft !== null && flow.ticket === undefined
+  return phone && !sendable ? undefined : <Footer flow={flow} onClose={onClose} />
+}
+
 export function TicketDialog({ vehicleId, open }: TicketDialogProps) {
   const { t } = useTranslation()
   const errorText = useErrorText()
   const format = useFormatters()
-  const navigate = useNavigate()
-  const { search } = useLocation()
   const { data: vehicle } = useVehicle(vehicleId)
   const { selected } = useSelectedCheck(vehicle?.checks)
   const session = selected?.session_id
   const flow = useTicketFlow(vehicleId, vehicle, session, open)
   const [notice, setNotice] = useState<NonNullable<TicketFlow["ticket"]>>()
-  const close = useCallback(
-    () => navigate(`/vehicles/${encodeURIComponent(vehicleId)}${search}`, { viewTransition: true }),
-    [navigate, vehicleId, search],
-  )
+  const close = useTicketClose(vehicleId)
+  const phone = useMediaQuery("(max-width: 47.99rem)")
   const sentTicket = flow.ticket
   useEffect(() => {
     if (sentTicket === undefined) return
@@ -102,7 +104,7 @@ export function TicketDialog({ vehicleId, open }: TicketDialogProps) {
             />
           )
         }
-        footer={<Footer flow={flow} onClose={close} />}
+        footer={footerFor(phone, flow, close)}
       >
         {session === undefined ? (
           <Banner tone="info" icon="info">
