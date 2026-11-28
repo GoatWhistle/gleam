@@ -10,8 +10,11 @@
     var(--space-12) -
     var(--space-page-wide)
   );
-  max-inline-size: var(--prose-measure);
   min-inline-size: 0;
+}
+
+.body {
+  max-inline-size: var(--prose-measure);
   margin-inline: auto;
 }
 
@@ -28,6 +31,7 @@
 
 @media (min-width: 64rem) {
   .panel {
+    gap: 0;
     min-block-size: 0;
   }
 }
@@ -46,7 +50,9 @@
 
 @media (min-width: 48rem) {
   .dock {
-    margin-inline: 0;
+    inline-size: 100%;
+    max-inline-size: var(--prose-measure);
+    margin-inline: auto;
     padding-inline: 0;
   }
 }

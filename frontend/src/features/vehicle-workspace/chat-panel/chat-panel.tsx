@@ -48,14 +48,23 @@ export function ChatPanel({ vehicle }: ChatPanelProps) {
   }
   return (
     <SpeechLanguageContext value={DICTATION_CODE[language]}>
-      <div className={styles.panel}>
+      <div
+        className={styles.panel}
+        onWheel={(event) => {
+          const scroller = feed.current
+          const target = event.target as Node
+          if (scroller === null || scroller.contains(target)) return
+          if (target instanceof HTMLTextAreaElement) return
+          scroller.scrollBy({ top: event.deltaY })
+        }}
+      >
         {selected === undefined ? (
           <Banner tone="info" icon="info">
             {t("workspace:picker.none")}
           </Banner>
         ) : null}
         <ScrollArea ref={feed} className={styles.feed}>
-          <div ref={feedBody}>
+          <div ref={feedBody} className={styles.body}>
             <Conversation
               vehicle={vehicle}
               actions={actions}
