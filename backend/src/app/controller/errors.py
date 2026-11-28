@@ -12,12 +12,14 @@ from app.domain.errors import (
     InvalidAudio,
     InvalidDiagnosis,
     InvalidQuestion,
+    InvalidSpeechText,
     ModelFailure,
     NotFound,
     NothingToExplain,
     ServiceUnavailable,
     TicketRejected,
     UnknownEngine,
+    VoiceUnavailable,
     WarningNotAcknowledged,
 )
 from app.usecase.interface import Logger
@@ -26,6 +28,8 @@ STATUS_BY_ERROR: dict[type[DomainError], HTTPStatus] = {
     AudioTooLarge: HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
     InvalidAudio: HTTPStatus.UNPROCESSABLE_ENTITY,
     InvalidQuestion: HTTPStatus.UNPROCESSABLE_ENTITY,
+    InvalidSpeechText: HTTPStatus.UNPROCESSABLE_ENTITY,
+    VoiceUnavailable: HTTPStatus.UNPROCESSABLE_ENTITY,
     ModelFailure: HTTPStatus.SERVICE_UNAVAILABLE,
     NotFound: HTTPStatus.NOT_FOUND,
     ServiceUnavailable: HTTPStatus.SERVICE_UNAVAILABLE,

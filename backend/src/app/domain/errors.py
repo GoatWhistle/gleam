@@ -106,3 +106,18 @@ class AudioTooLarge(InvalidAudio):
 class SpeechUnavailable(ServiceUnavailable):
     code = "speech_unavailable"
     message = "Speech recognition unavailable"
+
+
+class SynthesisUnavailable(ServiceUnavailable):
+    code = "synthesis_unavailable"
+    message = "Speech synthesis unavailable"
+
+
+class InvalidSpeechText(DomainError):
+    code = "invalid_speech_text"
+    message = "Text to speak must not be empty or too long"
+
+
+class VoiceUnavailable(DomainError):
+    code = "voice_unavailable"
+    message = "No voice for this language"

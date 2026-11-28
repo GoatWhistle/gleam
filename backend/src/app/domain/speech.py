@@ -22,10 +22,19 @@ NOISE_PHRASES = (
     "ставьте лайк",
 )
 MAX_NOISE_CHARS = 60
+MAX_SPEECH_CHARS = 2_000
 
 
 class DictationLanguage(StrEnum):
     RU = "ru"
+    UZ = "uz"
+    KK = "kk"
+    KY = "ky"
+
+
+class VoiceLanguage(StrEnum):
+    RU = "ru"
+    EN = "en"
     UZ = "uz"
     KK = "kk"
     KY = "ky"
