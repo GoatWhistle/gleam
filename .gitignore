@@ -42,3 +42,8 @@ models/
 var/
 
 data/manuals/*.pdf
+data/manuals/*.md
+!data/manuals/README.md
+data/manuals/embeddings/
+data/manuals/figures/descriptions.json
+backend/benchmarks/reports/dialogs.*.json
