@@ -52,6 +52,18 @@ describe("SpeakButton", () => {
     expect(button.getAttribute("aria-pressed")).toBe("false")
   })
 
+  it("starts speaking on its own once when asked to auto play", async () => {
+    installSynthesis("en-US")
+    const claim = vi.fn().mockReturnValueOnce(true).mockReturnValue(false)
+    render(
+      <LocaleProvider instance={createI18n("en")}>
+        <SpeakButton text="Torque 50" lang="en" autoPlay={claim} />
+      </LocaleProvider>,
+    )
+    expect(await screen.findByRole("button", { name: common.action.stopSpeaking })).toBeTruthy()
+    expect(window.speechSynthesis.speak).toHaveBeenCalledTimes(1)
+  })
+
   it("says so when the browser has no voice for the language", async () => {
     installSynthesis("en-US")
     show("uz")

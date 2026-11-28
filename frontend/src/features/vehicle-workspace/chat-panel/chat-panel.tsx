@@ -21,6 +21,7 @@ import { SpeechLanguageContext } from "../voice-input/speech-language"
 import styles from "./chat-panel.module.css"
 import { useInView } from "./use-in-view"
 import { useStickToBottom } from "./use-stick-to-bottom"
+import { useVoiceReply } from "./use-voice-reply"
 
 interface ChatPanelProps {
   readonly vehicle: VehicleDetail
@@ -40,6 +41,7 @@ export function ChatPanel({ vehicle }: ChatPanelProps) {
   const { locale } = useLocale()
   const language = DICTATION_LANGUAGES.find((item) => DICTATION_CODE[item] === locale) ?? "ru-RU"
   const voice = useServerVoice()
+  const reply = useVoiceReply(vehicle.messages)
   const show = (target: string) => setReveal((last) => ({ target, key: (last?.key ?? 0) + 1 }))
   const request = () => {
     if (session === undefined || diagnosing) return
@@ -98,6 +100,7 @@ export function ChatPanel({ vehicle }: ChatPanelProps) {
                 insert={insert}
                 checkedAt={selected?.checked_at}
                 reveal={reveal}
+                autoSpeak={reply.autoSpeak}
               />
             </div>
           </ScrollArea>
@@ -107,6 +110,7 @@ export function ChatPanel({ vehicle }: ChatPanelProps) {
               actions={actions}
               quick={verdict !== undefined}
               language={language}
+              onAsk={reply.onAsk}
               lead={
                 canTicket && !cardTicket ? (
                   <li>

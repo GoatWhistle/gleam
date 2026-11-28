@@ -3,8 +3,9 @@ import type { Message, VehicleDetail } from "@/entities/vehicle"
 import { useFormatters, useTranslation } from "@/shared/i18n"
 import { prefersReducedMotion } from "@/shared/motion"
 import { EmptyState } from "@/shared/ui"
+import type { AutoSpeak } from "../chat-panel/use-voice-reply"
 import { MessageItem } from "../message-item/message-item"
-import { ContinuedContext } from "../message-shell/message-shell"
+import { AutoSpeakContext, ContinuedContext } from "../message-shell/message-shell"
 import { PendingItems } from "../pending-items/pending-items"
 import type { ChatActions } from "../use-chat-actions"
 import styles from "./conversation.module.css"
@@ -20,6 +21,7 @@ interface ConversationProps {
   readonly insert?: ConversationInsert | undefined
   readonly checkedAt?: string | undefined
   readonly reveal?: Reveal | undefined
+  readonly autoSpeak?: AutoSpeak | undefined
 }
 
 export interface Reveal {
@@ -57,7 +59,14 @@ function continues(messages: readonly Message[], index: number, insertAfter?: nu
   return minuteOf(previous) === minuteOf(current)
 }
 
-export function Conversation({ vehicle, actions, insert, checkedAt, reveal }: ConversationProps) {
+export function Conversation({
+  vehicle,
+  actions,
+  insert,
+  checkedAt,
+  reveal,
+  autoSpeak,
+}: ConversationProps) {
   const { t } = useTranslation()
   const format = useFormatters()
   const [initial] = useState(() => new Set(vehicle.messages.map((message) => message.id)))
@@ -117,12 +126,14 @@ export function Conversation({ vehicle, actions, insert, checkedAt, reveal }: Co
             </li>
           ) : null}
           <ContinuedContext value={continues(vehicle.messages, index, insert?.after)}>
-            <MessageItem
-              message={message}
-              vehicle={vehicle}
-              actions={actions}
-              fresh={!initial.has(message.id)}
-            />
+            <AutoSpeakContext value={autoSpeak?.id === message.id ? autoSpeak.claim : null}>
+              <MessageItem
+                message={message}
+                vehicle={vehicle}
+                actions={actions}
+                fresh={!initial.has(message.id)}
+              />
+            </AutoSpeakContext>
           </ContinuedContext>
           {insert !== undefined && insert.after === index + 1 ? insert.node : null}
         </Fragment>

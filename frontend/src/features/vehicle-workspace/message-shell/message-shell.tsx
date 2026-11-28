@@ -9,6 +9,8 @@ export type MessageAuthor = "gleam" | "technician"
 
 export const ContinuedContext = createContext(false)
 
+export const AutoSpeakContext = createContext<(() => boolean) | null>(null)
+
 interface MessageShellProps {
   readonly author: MessageAuthor
   readonly time?: string | undefined
@@ -21,7 +23,15 @@ interface MessageShellProps {
 
 export function MessageSpeech({ text }: { readonly text: string }) {
   const language = useSpeechLanguage()
-  return <SpeakButton text={text} lang={language} fallback={textLanguage(text)} />
+  const claim = use(AutoSpeakContext)
+  return (
+    <SpeakButton
+      text={text}
+      lang={language}
+      fallback={textLanguage(text)}
+      autoPlay={claim ?? undefined}
+    />
+  )
 }
 
 function Clock({ time }: { readonly time: string }) {

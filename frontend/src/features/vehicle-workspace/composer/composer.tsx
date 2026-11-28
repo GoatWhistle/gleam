@@ -30,16 +30,27 @@ interface ComposerProps {
   readonly starters?: ReactNode
   readonly lead?: ReactNode
   readonly language: DictationLanguage
+  readonly onAsk?: ((voice: boolean) => void) | undefined
 }
 
-export function Composer({ sessionId, actions, quick, starters, lead, language }: ComposerProps) {
+export function Composer({
+  sessionId,
+  actions,
+  quick,
+  starters,
+  lead,
+  language,
+  onAsk,
+}: ComposerProps) {
   const { t } = useTranslation()
   const [text, setText] = useState("")
   const field = useRef<HTMLTextAreaElement>(null)
   const draft = useRef("")
+  const spoken = useRef(false)
   const sending = actions.progress.question?.status === "pending"
   function dictated(heard: string, end: DictationEnd) {
     const question = withDictation(draft.current, heard)
+    spoken.current = true
     if (end === "silence" && !sending) send(question.trim(), true)
     else setText(question)
   }
@@ -53,6 +64,8 @@ export function Composer({ sessionId, actions, quick, starters, lead, language }
     voice.cancel()
     voice.dismiss()
     if (restore) setText("")
+    onAsk?.(restore && spoken.current)
+    spoken.current = false
     actions.ask({ text: question, session_id: sessionId }).catch(() => {
       if (restore) setText((current) => (current === "" ? question : current))
     })
@@ -109,6 +122,7 @@ export function Composer({ sessionId, actions, quick, starters, lead, language }
           placeholder={t("vehicle:chat.placeholder")}
           onChange={(event) => {
             setText(event.target.value)
+            spoken.current = false
             voice.dismiss()
           }}
           onKeyDown={(event) => {

@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useSpeechOutput } from "../../../hooks/use-speech-output"
 import { useTranslation } from "../../../i18n"
 import { Icon } from "../icon/icon"
@@ -8,12 +8,21 @@ export interface SpeakButtonProps {
   readonly text: string
   readonly lang: string | null
   readonly fallback?: string | null
+  readonly autoPlay?: (() => boolean) | undefined
 }
 
-export function SpeakButton({ text, lang, fallback = null }: SpeakButtonProps) {
+export function SpeakButton({ text, lang, fallback = null, autoPlay }: SpeakButtonProps) {
   const { t } = useTranslation()
   const speech = useSpeechOutput(text, lang, fallback)
   const [noVoice, setNoVoice] = useState(false)
+  const started = useRef(false)
+  const { available, missing, toggle } = speech
+  useEffect(() => {
+    if (autoPlay === undefined || started.current || !available || missing) return
+    if (!autoPlay()) return
+    started.current = true
+    toggle()
+  }, [autoPlay, available, missing, toggle])
   if (!speech.available) return null
   const name = t(speech.speaking ? "common:action.stopSpeaking" : "common:action.speak")
   return (
