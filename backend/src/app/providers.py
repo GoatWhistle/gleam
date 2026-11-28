@@ -54,11 +54,10 @@ def build_decision_model(settings: Settings) -> DecisionModel:
 
 
 def build_speech(settings: Settings) -> SpeechRecognizer | None:
-    if settings.speech_url is None or settings.speech_api_key is None:
+    if settings.speech_url is None:
         return None
     return OpenAITranscription(
         settings.speech_url,
-        settings.speech_api_key,
         settings.speech_model,
         settings.speech_timeout_s,
     )

@@ -29,7 +29,6 @@ class DictationLanguage(StrEnum):
     UZ = "uz"
     KK = "kk"
     KY = "ky"
-    HI = "hi"
 
 
 @dataclass(frozen=True, slots=True)

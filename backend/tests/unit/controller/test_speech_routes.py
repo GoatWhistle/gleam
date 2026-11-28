@@ -33,7 +33,7 @@ def client(configured: bool = True) -> TestClient:
 def test_status_reports_availability_and_languages() -> None:
     assert client().get("/api/v1/speech").json() == {
         "available": True,
-        "languages": ["ru", "uz", "kk", "ky", "hi"],
+        "languages": ["ru", "uz", "kk", "ky"],
     }
     assert client(configured=False).get("/api/v1/speech").json()["available"] is False
 

@@ -4,32 +4,30 @@ from app.domain.errors import SpeechUnavailable
 from app.domain.speech import DictationLanguage
 
 ERROR_BODY_LIMIT = 300
-WHISPER_LANGUAGES = frozenset(
-    {DictationLanguage.RU, DictationLanguage.UZ, DictationLanguage.KK, DictationLanguage.HI}
-)
 
 
 class OpenAITranscription:
     def __init__(
         self,
         base_url: str,
-        api_key: str,
         model: str,
-        timeout_s: float = 20.0,
+        timeout_s: float = 30.0,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self._model = model
         self._client = httpx.AsyncClient(
             base_url=base_url,
-            headers={"Authorization": f"Bearer {api_key}"},
             timeout=timeout_s,
             transport=transport,
         )
 
     async def transcribe(self, wav: bytes, language: DictationLanguage) -> str:
-        fields = {"model": self._model, "temperature": "0", "response_format": "json"}
-        if language in WHISPER_LANGUAGES:
-            fields["language"] = language.value
+        fields = {
+            "model": self._model,
+            "language": language.value,
+            "temperature": "0",
+            "response_format": "json",
+        }
         try:
             response = await self._client.post(
                 "/audio/transcriptions",
