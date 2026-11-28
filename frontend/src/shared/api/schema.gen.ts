@@ -340,7 +340,7 @@ export interface components {
          * DictationLanguage
          * @enum {string}
          */
-        DictationLanguage: "ru" | "uz" | "kk" | "ky" | "hi";
+        DictationLanguage: "ru" | "uz" | "kk" | "ky";
         /** DraftRequest */
         DraftRequest: {
             /** Session Id */
