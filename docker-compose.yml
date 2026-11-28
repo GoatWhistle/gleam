@@ -78,6 +78,7 @@ services:
     pull_policy: never
     environment:
       SPEECH_MODEL: ${SPEECH_MODEL:-multilingual_v2_rnnt}
+      SPEECH_VOICES: ${SPEECH_VOICES:-}
     volumes:
       - speech-models:/models
     ports:
