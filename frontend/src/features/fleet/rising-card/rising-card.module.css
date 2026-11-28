@@ -56,3 +56,10 @@
 .empty {
   composes: secondaryText from "../../../shared/styles/compose.module.css";
 }
+
+.vehicle::after {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-raised);
+  content: "";
+}
