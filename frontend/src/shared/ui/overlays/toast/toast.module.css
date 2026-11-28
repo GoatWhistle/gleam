@@ -46,6 +46,23 @@
   composes: messageLabel from "../../../styles/compose.module.css";
 }
 
+@media (max-width: 47.99rem) {
+  .toast {
+    inset-block: max(var(--space-8), env(safe-area-inset-top)) auto;
+    transform: translateY(0);
+  }
+
+  @starting-style {
+    .toast {
+      transform: translateY(calc(-1 * var(--space-24)));
+    }
+  }
+
+  .toast[data-state="closed"] {
+    transform: translateY(calc(-1 * var(--space-24)));
+  }
+}
+
 @media not all and (min-width: 30rem) {
   .toast {
     inset-inline-start: var(--space-16);
