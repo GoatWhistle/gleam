@@ -48,7 +48,12 @@
 
 @media (max-width: 47.99rem) {
   .toast {
-    inset-block: max(var(--space-8), env(safe-area-inset-top)) auto;
+    inset-block: calc(
+        max(var(--space-8), env(safe-area-inset-top)) +
+        var(--header-height-compact) +
+        var(--space-16)
+      )
+      auto;
     transform: translateY(0);
   }
 
