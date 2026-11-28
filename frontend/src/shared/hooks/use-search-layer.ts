@@ -1,10 +1,11 @@
-import { useCallback } from "react"
+import { useCallback, useRef } from "react"
 import { useLocation, useNavigate, useSearchParams } from "react-router"
 
 export interface SearchLayer {
   readonly value: string | null
   readonly open: (value?: string) => void
   readonly close: () => void
+  readonly drop: () => void
 }
 
 function layerOf(state: unknown): unknown {
@@ -13,8 +14,9 @@ function layerOf(state: unknown): unknown {
 
 export function useSearchLayer(name: string): SearchLayer {
   const [params, setParams] = useSearchParams()
-  const { state } = useLocation()
+  const { state, key } = useLocation()
   const navigate = useNavigate()
+  const closedAt = useRef<string | null>(null)
   const pushed = layerOf(state) === name
   const open = useCallback(
     (value = "1") => {
@@ -29,11 +31,7 @@ export function useSearchLayer(name: string): SearchLayer {
     },
     [name, pushed, setParams],
   )
-  const close = useCallback(() => {
-    if (pushed) {
-      navigate(-1)
-      return
-    }
+  const drop = useCallback(() => {
     setParams(
       (current) => {
         const next = new URLSearchParams(current)
@@ -42,6 +40,12 @@ export function useSearchLayer(name: string): SearchLayer {
       },
       { preventScrollReset: true, replace: true },
     )
-  }, [name, pushed, navigate, setParams])
-  return { value: params.get(name), open, close }
+  }, [name, setParams])
+  const close = useCallback(() => {
+    if (closedAt.current === key) return
+    closedAt.current = key
+    if (pushed) navigate(-1)
+    else drop()
+  }, [key, pushed, navigate, drop])
+  return { value: params.get(name), open, close, drop }
 }

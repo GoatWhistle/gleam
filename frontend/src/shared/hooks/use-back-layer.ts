@@ -1,4 +1,4 @@
-import { useId, useState } from "react"
+import { useEffect, useId, useState } from "react"
 import { useSearchLayer } from "./use-search-layer"
 
 export interface BackLayer<T> {
@@ -11,13 +11,18 @@ export function useBackLayer<T>(name: string, keyOf: (value: T) => string): Back
   const layer = useSearchLayer(name)
   const owner = useId()
   const [value, setValue] = useState<T | null>(null)
-  const keyFor = (next: T) => `${owner}${keyOf(next)}`
-  const shown = value !== null && layer.value === keyFor(value) ? value : null
+  const current = value === null ? null : `${owner}${keyOf(value)}`
+  const shown = current !== null && layer.value === current ? value : null
+  const stale = layer.value?.startsWith(owner) === true && layer.value !== current
+  const { drop } = layer
+  useEffect(() => {
+    if (stale) drop()
+  }, [stale, drop])
   return {
     value: shown,
     open: (next) => {
       setValue(next)
-      layer.open(keyFor(next))
+      layer.open(`${owner}${keyOf(next)}`)
     },
     close: () => {
       setValue(null)
