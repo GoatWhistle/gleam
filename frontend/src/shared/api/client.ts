@@ -52,16 +52,19 @@ function unavailable(): Response {
   })
 }
 
+const API_TYPES = ["application/json", "audio/"] as const
+
+export function guardResponse(response: Response): Response | undefined {
+  const type = response.headers.get("Content-Type") ?? ""
+  if (API_TYPES.some((kind) => type.includes(kind))) return undefined
+  return response.status >= 500 || (response.ok && response.status !== 204)
+    ? unavailable()
+    : undefined
+}
+
 export const api = createClient<paths>({ credentials: "same-origin" })
 
-api.use({
-  onResponse({ response }) {
-    const isJson = response.headers.get("Content-Type")?.includes("application/json") ?? false
-    return !isJson && (response.status >= 500 || (response.ok && response.status !== 204))
-      ? unavailable()
-      : undefined
-  },
-})
+api.use({ onResponse: ({ response }) => guardResponse(response) })
 
 export function codeOf(body: unknown): string {
   if (body !== null && typeof body === "object" && "code" in body) {

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   ApiError,
   codeOf,
+  guardResponse,
   isApiError,
   kindOf,
   NETWORK_UNAVAILABLE,
@@ -66,5 +67,20 @@ describe("shouldRetry", () => {
     expect(shouldRetry(1, new ApiError(503, "x"))).toBe(true)
     expect(shouldRetry(1, new ApiError(0, NETWORK_UNAVAILABLE))).toBe(true)
     expect(shouldRetry(2, new ApiError(503, "x"))).toBe(false)
+  })
+})
+
+describe("guardResponse", () => {
+  const typed = (status: number, type: string) =>
+    new Response("x", { status, headers: { "Content-Type": type } })
+
+  it("passes JSON and audio through", () => {
+    expect(guardResponse(typed(200, "application/json"))).toBeUndefined()
+    expect(guardResponse(typed(200, "audio/wav"))).toBeUndefined()
+  })
+
+  it("turns an HTML page in place of the API into an unavailable server", () => {
+    expect(guardResponse(typed(200, "text/html"))?.status).toBe(503)
+    expect(guardResponse(typed(502, "text/html"))?.status).toBe(503)
   })
 })

@@ -3,6 +3,7 @@ export {
   type ApiErrorKind,
   api,
   codeOf,
+  guardResponse,
   isApiError,
   kindOf,
   NETWORK_UNAVAILABLE,
