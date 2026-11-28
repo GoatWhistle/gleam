@@ -1,9 +1,11 @@
 import { clsx } from "clsx"
 import { type ReactNode, type Ref, useId, useLayoutEffect, useRef } from "react"
+import { useMediaQuery } from "../../../hooks"
 import { usePresence } from "../../../motion"
 import { ScrollArea } from "../../layout/scroll-area/scroll-area"
 import { CloseButton } from "../close-button/close-button"
 import styles from "./dialog.module.css"
+import { useSheetDrag } from "./use-sheet-drag"
 
 export type DialogLayout = "card" | "sheet" | "side"
 
@@ -40,10 +42,13 @@ export function Dialog({
   const headingRef = useRef<HTMLHeadingElement>(null)
   const titleId = useId()
   const presence = usePresence(open, "--dur-exit")
+  const narrow = useMediaQuery("(max-width: 47.99rem)")
+  const drag = useSheetDrag(dialogRef, layout === "sheet" && narrow, onClose)
   useLayoutEffect(() => {
     const dialog = dialogRef.current
     if (dialog === null) return
     if (presence.mounted && !dialog.open) {
+      dialog.style.transform = ""
       dialog.showModal()
       headingRef.current?.focus()
     }
@@ -64,7 +69,8 @@ export function Dialog({
     >
       {presence.mounted ? (
         <div className={styles.panel}>
-          <header className={styles.header}>
+          <header className={styles.header} {...drag}>
+            <span className={styles.grabber} aria-hidden="true" />
             <hgroup className={styles.heading}>
               <h2 id={titleId} ref={headingRef} tabIndex={-1} className={styles.title}>
                 {title}
