@@ -13,3 +13,4 @@ export {
   type DictationOptions,
   useDictation,
 } from "./use-dictation"
+export { useServerVoice, type VoiceLanguage } from "./use-server-voice"

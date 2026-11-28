@@ -25,7 +25,8 @@
     "home": "Go to the start page",
     "speak": "Read aloud",
     "stopSpeaking": "Stop reading",
-    "noVoice": "This browser has no voice for this language"
+    "noVoice": "This browser has no voice for this language",
+    "speechFailed": "Could not read this aloud. Try again"
   },
   "state": {
     "loading": "Loading"
@@ -50,8 +51,7 @@
       "en": "EN",
       "uz": "UZ",
       "kk": "KK",
-      "ky": "KY",
-      "hi": "HI"
+      "ky": "KY"
     }
   },
   "notFound": {

@@ -4,13 +4,20 @@ from app.adapter.embeddings.ollama import OllamaEmbeddings
 from app.adapter.embeddings.openai_embeddings import OpenAIEmbeddings
 from app.adapter.rerank.openai_rerank import OpenAIReranker
 from app.adapter.speech.openai_transcription import OpenAITranscription
+from app.adapter.speech.service_synthesis import ServiceSynthesis
 from app.settings import (
     ConfigError,
     DecisionProvider,
     EmbeddingProvider,
     Settings,
 )
-from app.usecase.interface import DecisionModel, Embeddings, Reranker, SpeechRecognizer
+from app.usecase.interface import (
+    DecisionModel,
+    Embeddings,
+    Reranker,
+    SpeechRecognizer,
+    SpeechSynthesizer,
+)
 
 
 def build_embeddings(settings: Settings) -> Embeddings:
@@ -54,11 +61,16 @@ def build_decision_model(settings: Settings) -> DecisionModel:
 
 
 def build_speech(settings: Settings) -> SpeechRecognizer | None:
-    if settings.speech_url is None or settings.speech_api_key is None:
+    if settings.speech_url is None:
         return None
     return OpenAITranscription(
         settings.speech_url,
-        settings.speech_api_key,
         settings.speech_model,
         settings.speech_timeout_s,
     )
+
+
+def build_synthesis(settings: Settings) -> SpeechSynthesizer | None:
+    if settings.speech_url is None:
+        return None
+    return ServiceSynthesis(settings.speech_url, settings.speech_timeout_s)

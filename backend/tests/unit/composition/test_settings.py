@@ -55,13 +55,13 @@ def test_invalid_value_names_the_variable(env: dict[str, str], message: str) -> 
 def test_speech_provider_comes_from_environment() -> None:
     settings = load_settings(
         {
-            "SPEECH_URL": "https://stt.example/v1",
-            "SPEECH_API_KEY": "secret",
-            "SPEECH_MODEL": "whisper-1",
+            "SPEECH_URL": "http://speech:8003/v1",
+            "SPEECH_MODEL": "v4_rnnt",
             "SPEECH_TIMEOUT_S": "7",
         }
     )
 
-    assert (settings.speech_url, settings.speech_api_key) == ("https://stt.example/v1", "secret")
-    assert (settings.speech_model, settings.speech_timeout_s) == ("whisper-1", 7.0)
+    assert (settings.speech_url, settings.speech_model) == ("http://speech:8003/v1", "v4_rnnt")
+    assert settings.speech_timeout_s == 7.0
     assert Settings().speech_url is None
+    assert Settings().speech_model == "multilingual_v2_rnnt"

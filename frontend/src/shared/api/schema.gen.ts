@@ -242,6 +242,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/speech/synthesis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Synthesize Speech */
+        post: operations["synthesize_speech_api_v1_speech_synthesis_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -357,7 +374,7 @@ export interface components {
          * DictationLanguage
          * @enum {string}
          */
-        DictationLanguage: "ru" | "uz" | "kk" | "ky" | "hi";
+        DictationLanguage: "ru" | "uz" | "kk" | "ky";
         /** DraftRequest */
         DraftRequest: {
             /** Session Id */
@@ -503,6 +520,14 @@ export interface components {
             available: boolean;
             /** Languages */
             languages: components["schemas"]["DictationLanguage"][];
+            /** Voices */
+            voices: components["schemas"]["VoiceLanguage"][];
+        };
+        /** SpeechSynthesisRequest */
+        SpeechSynthesisRequest: {
+            /** Text */
+            text: string;
+            language: components["schemas"]["VoiceLanguage"];
         };
         /** SpeechTranscript */
         SpeechTranscript: {
@@ -685,6 +710,11 @@ export interface components {
              */
             risk_reasons: string[];
         };
+        /**
+         * VoiceLanguage
+         * @enum {string}
+         */
+        VoiceLanguage: "ru" | "en" | "uz" | "kk" | "ky";
         /** @enum {string} */
         Warning: "noisy_recording" | "low_confidence" | "recheck_required";
     };
@@ -1276,6 +1306,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    synthesize_speech_api_v1_speech_synthesis_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpeechSynthesisRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/wav": string;
                 };
             };
             /** @description Unprocessable Entity */

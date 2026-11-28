@@ -1,4 +1,3 @@
-const DEVANAGARI = /\p{Script=Devanagari}/u
 const CYRILLIC = /\p{Script=Cyrillic}/u
 const LATIN = /\p{Script=Latin}/u
 const UZBEK_LATIN = /[og][ʻʼ'‘’]|\b(?:va|uchun|qanday|nima|bilan|qilish|kerak)\b/iu
@@ -27,7 +26,6 @@ function cyrillicLanguage(text: string): string {
 }
 
 export function textLanguage(text: string): string | null {
-  if (DEVANAGARI.test(text)) return "hi"
   const cyrillic = countLetters(text, CYRILLIC)
   const latin = countLetters(text, LATIN)
   if (cyrillic === 0 && latin === 0) return null

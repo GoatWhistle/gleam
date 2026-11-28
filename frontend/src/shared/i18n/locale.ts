@@ -1,4 +1,4 @@
-export const LOCALES = ["ru", "en", "uz", "kk", "ky", "hi"] as const
+export const LOCALES = ["ru", "en", "uz", "kk", "ky"] as const
 
 export type Locale = (typeof LOCALES)[number]
 
@@ -12,7 +12,6 @@ export const INTL_LOCALE: Readonly<Record<Locale, string>> = {
   uz: "uz-Latn-UZ",
   kk: "kk-KZ",
   ky: "ky-KG",
-  hi: "hi-IN",
 }
 
 export function isLocale(value: unknown): value is Locale {

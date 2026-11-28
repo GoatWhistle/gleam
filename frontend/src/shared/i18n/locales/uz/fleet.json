@@ -1,18 +1,58 @@
 {
   "title": "Avtopark",
-  "description": "Mashinalarning oxirgi tekshiruv boʻyicha holati. Avval karantin, guruh ichida mashinalar ogʻish bahosi boʻyicha tartiblangan.",
+  "description": "Har bir mashinaning oxirgi tekshiruv boʻyicha holati, eng shoshilinchlari yuqorida.",
   "summary": {
     "legend": "Avtopark mashinalarini koʻrsatish",
-    "all": "Butun avtopark",
-    "allMeaning": "Barcha mashinalar ustuvorlik boʻyicha"
+    "all": "Hammasi"
   },
-  "list": "Avtopark mashinalari ustuvorlik boʻyicha",
+  "list": "Avtopark mashinalari shoshilinchlik boʻyicha",
   "reason": {
-    "recording_failed": "Tekshiruvda xato, qayta yozish kerak",
-    "no_check": "Hali tekshiruv boʻlmagan",
-    "fault_mismatch": "Nosozlik turi dvigatelga toʻgʻri kelmaydi, tekshiruvni takrorlang"
+    "recording_failed": "Yozuvda xato",
+    "no_check": "Tekshiruv yoʻq",
+    "fault_mismatch": "Kod dvigatelga toʻgʻri kelmaydi",
+    "clean": "Ogʻish yoʻq"
   },
-  "reasons": "Asos",
+  "reasons": "Holat asosi",
+  "engines": {
+    "title": "Dvigatellar boʻyicha karantin",
+    "of": "{{total}} tadan",
+    "label": "Karantin {{quarantine}}, eʼtibor talab qiladi {{attention}}, meʼyorda {{normal}}"
+  },
+  "faults": {
+    "title": "Koʻp uchraydigan nosozliklar",
+    "description": "Har bir mashinaning oxirgi tekshiruvi boʻyicha",
+    "empty": "Oxirgi tekshiruvlarda nosozlik yoʻq",
+    "count": "Shu nosozlikli mashinalar"
+  },
+  "timeline": {
+    "title": "Haftalar boʻyicha holat",
+    "unchecked": "Tekshiruv yoʻq",
+    "week": "{{day}} gacha boʻlgan hafta: karantin {{quarantine}}, eʼtibor talab qiladi {{attention}}, meʼyorda {{normal}}, tekshiruv yoʻq {{unchecked}}",
+    "unavailable": "Haftalik maʼlumotlar mavjud emas",
+    "empty": "Hali tekshiruvlar yoʻq",
+    "change": "Hozir karantinda {{now}}, {{day}} da {{before}} edi"
+  },
+  "table": {
+    "vehicle": "Mashina",
+    "fault": "Nosozlik",
+    "score": "Ogʻish",
+    "checked": "Tekshiruv",
+    "ticket": "Ariza",
+    "noTicket": "Ariza yoʻq",
+    "noScore": "Baho yoʻq",
+    "showNormal": "Meʼyordagi mashinalarni koʻrsatish"
+  },
+  "history": {
+    "label": "Mashina tarixi",
+    "checks": "Xronologiya",
+    "chart": "Tekshiruvlar boʻyicha ogʻish bahosi",
+    "noScore": "yoʻq",
+    "tickets": "Defektovka arizalari",
+    "awaiting": "Joriy nosozlik boʻyicha yuborilmagan",
+    "noTickets": "Yuborilganlari yoʻq",
+    "open": "Mashinani ochish",
+    "unavailable": "Mashina tarixi mavjud emas"
+  },
   "unavailable": {
     "title": "Avtopark xulosasi ochilmadi"
   },
@@ -24,5 +64,16 @@
     "title": "Bu guruhda mashina yoʻq",
     "description": "Boshqa guruhni yoki butun avtoparkni tanlang."
   },
-  "refreshFailed": "Xulosani yangilab boʻlmadi"
+  "refreshFailed": "Xulosani yangilab boʻlmadi",
+  "views": {
+    "label": "Koʻrinish",
+    "queue": "Navbat",
+    "analytics": "Tahlil"
+  },
+  "rising": {
+    "title": "Yomonlashmoqda",
+    "description": "Ogʻish oʻsib bormoqda, lekin mashina hali karantinda emas",
+    "range": "{{from}} dan {{to}} gacha",
+    "empty": "Bunday mashinalar yoʻq"
+  }
 }

@@ -73,6 +73,25 @@ services:
       retries: 5
     restart: unless-stopped
 
+  speech:
+    image: ${COMPOSE_PROJECT_NAME:-app}-speech:${TAG:-latest}
+    pull_policy: never
+    environment:
+      SPEECH_MODEL: ${SPEECH_MODEL:-multilingual_v2_rnnt}
+      SPEECH_VOICES: ${SPEECH_VOICES:-}
+    volumes:
+      - speech-models:/models
+    ports:
+      - "127.0.0.1:${SPEECH_PORT:-8003}:8003"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30m
+      start_interval: 5s
+    restart: unless-stopped
+
   backend:
     image: ${COMPOSE_PROJECT_NAME:-app}-backend:${TAG:-latest}
     pull_policy: never
@@ -87,6 +106,8 @@ services:
       FLEET_PATH: /data/fleet/vehicles.json
       FAULT_TYPES_PATH: /data/fleet/fault_types.json
       MANUALS_DIR: /data/manuals
+      SPEECH_URL: ${SPEECH_URL:-http://speech:8003/v1}
+      SPEECH_MODEL: ${SPEECH_MODEL:-multilingual_v2_rnnt}
     volumes:
       - ./external/neurodvs-mock/data:/data/fleet:ro
       - ./data/manuals:/data/manuals:ro
@@ -99,6 +120,8 @@ services:
         condition: service_healthy
       ollama:
         condition: service_healthy
+      speech:
+        condition: service_started
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     healthcheck:
@@ -130,3 +153,4 @@ services:
 volumes:
   pgdata:
   ollama-models:
+  speech-models:

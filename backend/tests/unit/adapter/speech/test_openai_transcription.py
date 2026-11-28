@@ -14,7 +14,7 @@ Handler = Callable[[httpx.Request], httpx.Response]
 def transcribe(handle: Handler, language: DictationLanguage = DictationLanguage.RU) -> str:
     async def run() -> str:
         speech = OpenAITranscription(
-            "http://stt/v1", "secret", "whisper", transport=httpx.MockTransport(handle)
+            "http://speech/v1", "multilingual_v2_rnnt", transport=httpx.MockTransport(handle)
         )
         try:
             return await speech.transcribe(b"RIFF-audio", language)
@@ -35,22 +35,23 @@ def test_audio_goes_as_multipart_with_model_and_language() -> None:
     request = seen[0]
     body = request.read()
     assert request.url.path == "/v1/audio/transcriptions"
-    assert request.headers["Authorization"] == "Bearer secret"
-    assert b'name="model"\r\n\r\nwhisper' in body
+    assert "Authorization" not in request.headers
+    assert b'name="model"\r\n\r\nmultilingual_v2_rnnt' in body
     assert b'name="language"\r\n\r\nru' in body
     assert b'filename="speech.wav"' in body and b"RIFF-audio" in body
 
 
-def test_language_whisper_lacks_is_left_to_detection() -> None:
+@pytest.mark.parametrize("language", list(DictationLanguage))
+def test_every_dictation_language_is_named_to_the_model(language: DictationLanguage) -> None:
     seen: list[bytes] = []
 
     def handle(request: httpx.Request) -> httpx.Response:
         seen.append(request.read())
         return httpx.Response(200, json={"text": "Салам"})
 
-    transcribe(handle, DictationLanguage.KY)
+    transcribe(handle, language)
 
-    assert b'name="language"' not in seen[0]
+    assert f'name="language"\r\n\r\n{language.value}'.encode() in seen[0]
 
 
 @pytest.mark.parametrize(

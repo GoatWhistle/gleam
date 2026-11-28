@@ -9,16 +9,6 @@ import enManual from "./locales/en/manual.json"
 import enTicket from "./locales/en/ticket.json"
 import enVehicle from "./locales/en/vehicle.json"
 import enWorkspace from "./locales/en/workspace.json"
-import hiCommon from "./locales/hi/common.json"
-import hiErrors from "./locales/hi/errors.json"
-import hiFleet from "./locales/hi/fleet.json"
-import hiHealth from "./locales/hi/health.json"
-import hiHistory from "./locales/hi/history.json"
-import hiHome from "./locales/hi/home.json"
-import hiManual from "./locales/hi/manual.json"
-import hiTicket from "./locales/hi/ticket.json"
-import hiVehicle from "./locales/hi/vehicle.json"
-import hiWorkspace from "./locales/hi/workspace.json"
 import kkCommon from "./locales/kk/common.json"
 import kkErrors from "./locales/kk/errors.json"
 import kkFleet from "./locales/kk/fleet.json"
@@ -142,19 +132,6 @@ const ky = {
   workspace: kyWorkspace,
 }
 
-const hi = {
-  common: hiCommon,
-  errors: hiErrors,
-  fleet: hiFleet,
-  health: hiHealth,
-  history: hiHistory,
-  home: hiHome,
-  manual: hiManual,
-  ticket: hiTicket,
-  vehicle: hiVehicle,
-  workspace: hiWorkspace,
-}
-
 export type Dictionary = typeof en
 
-export const resources = { en, ru, uz, kk, ky, hi } satisfies Record<Locale, Dictionary>
+export const resources = { en, ru, uz, kk, ky } satisfies Record<Locale, Dictionary>

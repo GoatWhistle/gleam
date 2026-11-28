@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { ServerVoiceContext } from "@/shared/hooks"
 import { createI18n, LocaleProvider } from "@/shared/i18n"
 import common from "@/shared/i18n/locales/en/common.json"
 import { SpeakButton } from "@/shared/ui"
@@ -56,5 +57,19 @@ describe("SpeakButton", () => {
     show("uz")
     fireEvent.click(screen.getByRole("button", { name: common.action.speak }))
     expect(await screen.findByText(common.action.noVoice)).toBeTruthy()
+  })
+
+  it("says so when the server voice fails to speak", async () => {
+    installSynthesis("en-US")
+    const voice = { languages: ["en"], load: () => Promise.reject(new Error("503")) }
+    render(
+      <LocaleProvider instance={createI18n("en")}>
+        <ServerVoiceContext value={voice}>
+          <SpeakButton text="Torque 50" lang="en" />
+        </ServerVoiceContext>
+      </LocaleProvider>,
+    )
+    fireEvent.click(screen.getByRole("button", { name: common.action.speak }))
+    expect(await screen.findByText(common.action.speechFailed)).toBeTruthy()
   })
 })

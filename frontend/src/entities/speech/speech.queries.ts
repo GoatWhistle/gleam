@@ -12,6 +12,7 @@ export interface TranscriptionInput {
 export const speechKeys = {
   status: ["speech-status"] as const,
   transcription: ["speech-transcription"] as const,
+  synthesis: (language: string, text: string) => ["speech-synthesis", language, text] as const,
 }
 
 export function useSpeechStatus() {
