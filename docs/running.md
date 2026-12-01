@@ -2,8 +2,8 @@
 
 > Как поднять стенд из чистого клона, какие переменные он читает и как прогнать проверки. Compose
 > поднимает PostgreSQL с pgvector, миграции, Ollama, заглушки заказчика Mock ML и Mock ТОиР, сервис
-> речи, бэкенд и фронтенд. Данные парка и руководств уже лежат в репозитории, платные ключи для
-> основного сценария не нужны.
+> речи, бэкенд и фронтенд. Данные парка входят в репозиторий. Для поиска по руководствам понадобятся PDF заказчика.
+> Локальные модели работают без платных ключей.
 
 **Читайте, если** вы запускаете стенд · **Связано:** [архитектура](architecture.md) · [API](api.md) ·
 [зависимости](dependencies.md)
@@ -19,24 +19,22 @@ cp .env.example .env
 docker buildx bake
 docker compose up -d
 docker compose exec backend python -m app.cli seed-fleet
-docker compose exec backend python -m app.cli build-index
 ```
 
-Стенд работает уже без моделей Ollama: вердикты, заявки, ответы фрагментами руководства со страницами,
-поиск по словам. Поиск по смыслу и ответы языковой модели включаются после скачивания моделей
-(5,9 ГБ), перезапуск не нужен:
+`seed-fleet` загружает машины и номера проверок из реестра заказчика и запрашивает результаты у Mock ML. Команду можно повторять.
+
+Чтобы включить поиск и цитаты, [извлеките текст из руководств заказчика](../data/manuals/README.md). Затем скачайте модель эмбеддингов и соберите индекс. Команда `build-index` заменяет индекс целиком.
 
 ```bash
 docker compose exec ollama ollama pull bge-m3
-docker compose exec ollama ollama pull qwen2.5:7b-instruct
+docker compose exec backend python -m app.cli build-index
 ```
 
-`seed-fleet` загружает 50 машин и номера проверок из файла заказчика, затем запрашивает результат
-каждой проверки у Mock ML. `build-index` режет тексты руководств на фрагменты и берёт их векторы из
-кэша `data/manuals/embeddings/`: сборка заняла 12,6 с и не обращается к Ollama. Без кэша векторы
-считает Ollama, на CPU это заняло 34 мин 43 с для 3176 фрагментов (машина разработчика,
-2026-11-26). Обе команды можно повторять: `seed-fleet` не дублирует записи, `build-index` заменяет
-индекс целиком.
+Если нужны развёрнутые ответы локальной языковой модели, при `LANGUAGE_MODEL=ollama` скачайте её отдельно.
+
+```bash
+docker compose exec ollama ollama pull qwen2.5:7b-instruct
+```
 
 Интерфейс: http://localhost:8080, API: http://localhost:8000, Swagger: http://localhost:8000/docs.
 Образы бэкенда, фронтенда, заглушек и сервиса речи собирает `docker-bake.hcl`. Образы PostgreSQL,
@@ -106,13 +104,14 @@ uv run uvicorn app.main:create_app --factory --reload
 Неизвестное значение останавливает запуск с ошибкой, где названа переменная и допустимые значения.
 `LANGUAGE_MODEL=deepseek` без `DEEPSEEK_API_KEY` останавливает запуск с ошибкой о пропущенном ключе.
 
-## Как проверить фронтенд и презентацию?
+## Как проверить фронтенд?
 
-Из корня, каждую команду отдельно:
+Из корня репозитория:
 
 ```bash
-(cd frontend && npm run verify)
-(cd presentation && npm ci && npm run build)
+cd frontend
+npm ci
+npm run verify
 ```
 
 Телефонные сценарии проверяет Playwright на ширине 320 и 375 px. Без `E2E_BASE_URL` он сам поднимает
@@ -120,7 +119,7 @@ uv run uvicorn app.main:create_app --factory --reload
 стенд не меняет. Нужен Chromium для Playwright (`npx playwright install chromium`):
 
 ```bash
-(cd frontend && E2E_BASE_URL=http://localhost:8080 npm run e2e -- e2e/mobile.spec.ts)
+E2E_BASE_URL=http://localhost:8080 npm run e2e -- e2e/mobile.spec.ts
 ```
 
 ## Как проверить бэкенд?

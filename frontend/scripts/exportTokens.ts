@@ -111,7 +111,8 @@ function copyFonts(frontendRoot: string, target: string): string {
 export function tokenCss(frontendRoot: string): string {
   const css = buildTokenCss(readTokenSources(frontendRoot))
   const gaps = contractGaps(css)
-  if (gaps.length > 0) throw new Error(`tokens:export: deck contract is missing ${gaps.join(", ")}`)
+  if (gaps.length > 0)
+    throw new Error(`tokens:export: token contract is missing ${gaps.join(", ")}`)
   return css
 }
 
@@ -124,7 +125,7 @@ export function exportTokens(frontendRoot: string, target: string, withFonts: bo
 }
 
 const frontendRoot = resolve(fileURLToPath(new URL("..", import.meta.url)))
-const DEFAULT_TARGET = join(frontendRoot, "..", "presentation", "src", "core", "css", "tokens.css")
+const DEFAULT_TARGET = join(frontendRoot, "dist", "tokens.css")
 
 function option(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`)

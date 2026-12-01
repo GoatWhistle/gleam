@@ -28,14 +28,14 @@ describe("exportTokens", () => {
     expect(() => buildTokenCss(sources.slice(1))).toThrow(/palette\.css/)
   })
 
-  it("emits both themes on plain attribute selectors for the deck", () => {
+  it("emits both themes on plain attribute selectors", () => {
     const css = tokenCss(ROOT)
     expect(css).toMatch(/:root,\s*\[data-theme="light"\]\s*\{/)
     expect(css).toMatch(/(^|\n)\[data-theme="dark"\]\s*\{/)
     expect(css).not.toContain(":root[data-theme")
   })
 
-  it("covers the deck contract and names the gaps", () => {
+  it("covers the token contract and names the gaps", () => {
     expect(contractGaps(tokenCss(ROOT))).toEqual([])
     const bare = ':root { --font-sans: x; }\n:root,\n[data-theme="light"] { --surface-base: x; }'
     const gaps = contractGaps(bare)
